@@ -7,7 +7,7 @@ One page for when the panel misbehaves. Details of what is still unproven agains
 | Blank panel, or "no Supabase config" | The Pages deploy did not get `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Add those GitHub Actions secrets and re-run the Pages workflow. |
 | Sign-in window never returns | The redirect URL on the OAuth app must be exactly `https://elitoutback.github.io/outback-cabinet-library/oauth/callback.html` (and the `/test/oauth/callback.html` URL if you use the test panel). Allow pop-ups. Third-party cookies must be allowed for Onshape apps ([OAuth guide](https://onshape-public.github.io/docs/auth/oauth/)). |
 | "Sign-in expired" or immediate 401 | The refresh token was revoked or the client secret changed. Sign in again. If it keeps failing, Bubba rotates `ONSHAPE_CLIENT_SECRET` and redeploys the function. |
-| Browse only, cannot insert or save | Your email or Onshape user id is not in `save_allowlist`. Bubba adds a row. Sign out and sign in after that. |
+| Cannot save to the library | You can still browse and insert. Saving needs your email or Onshape user id in `save_allowlist` (or the `SAVE_ALLOWLIST` secret). Bubba adds a row if you should be able to save. Sign out and sign in after that. |
 | Library is empty | The signed-in user cannot read document `ffb2d7d79c6f1acfbfdcffac`, or the category tabs are not Part Studios. Share the company document with the user. |
 | Library is stale | Click **Refresh library**. A save already clears the cache. |
 | "no Job Settings feature" | The open Part Studio needs a feature whose name contains "Job Settings" (the usual name is `01 Job Settings`) before an insert. |

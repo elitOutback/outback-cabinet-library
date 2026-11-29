@@ -1,6 +1,6 @@
 /**
- * Team access list. Approved users may insert and save.
- * Everyone else who can sign in may browse only.
+ * Team access list. Anyone signed in may browse and insert.
+ * Only people on this list may save a cabinet into the library.
  */
 
 export function normalizeEmail(email) {

@@ -80,7 +80,7 @@ function render() {
     box.className = "user";
     box.innerHTML = `<strong></strong><span></span>`;
     box.querySelector("strong").textContent = state.user.name || state.user.email || "Signed in";
-    box.querySelector("span").textContent = state.canEdit ? "Can insert and save" : "Browse only";
+    box.querySelector("span").textContent = state.canEdit ? "Can save to the library" : "Can browse and insert";
     const out = document.createElement("button");
     out.className = "tiny";
     out.textContent = "Sign out";
@@ -196,10 +196,8 @@ function cabinetCard(category, cabinet) {
   meta.textContent = `${cabinet.featureCount} features`;
   const button = document.createElement("button");
   button.textContent = "Insert";
-  button.disabled = !state.canEdit;
   button.addEventListener("click", () => startInsert(category, cabinet, card));
   body.append(title, size, meta, button);
-  if (!state.canEdit) body.append(note("Browse only. Ask Bubba to add you to the allow list before inserting."));
   card.append(image, body);
   api.thumbnail(category.elementId, cabinet.id).then((thumb) => {
     const img = document.createElement("img");
@@ -323,7 +321,7 @@ function waitForPoint() {
 
 function renderSave() {
   if (!state.canEdit) {
-    app.append(note("You can browse the library. Saving is limited to people on the Outback allow list."));
+    app.append(note("You can browse and insert. Saving to the library is limited to people on the shop list. Ask Bubba to add you if you need to save."));
     return;
   }
   if (!ctx.documentId || ctx.workspaceOrVersion === "v") {

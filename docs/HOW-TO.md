@@ -4,7 +4,7 @@ Open a Part Studio workspace in the job. Open the right-side panel and choose **
 
 Versions are read-only. If the tab is a version, switch to a workspace before inserting or saving.
 
-People on the shop allow list can insert and save. Everyone else can browse.
+Anyone who signs in can browse and insert. Only people on the shop allow list can save a cabinet into the library. If you are not on that list, the Save tab explains that and does not offer the save form.
 
 ## Browse
 
@@ -27,7 +27,7 @@ On the test panel, **Preview insert** shows the warnings without writing feature
 
 ## Save this cabinet
 
-Open the job, not the library. Choose the **Save** tab.
+Open the job, not the library. Choose the **Save** tab. This tab is only for people on the shop allow list.
 
 1. Load the cabinets in this Part Studio.
 2. Choose the cabinet.

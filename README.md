@@ -48,14 +48,14 @@ Bubba creates the Supabase project in the existing **Outback Customs** org (free
    | `SAVE_ALLOWLIST` | Comma-separated emails or Onshape user ids, used in addition to the table below. |
    | `EXTRA_ORIGINS` | Extra browser origins allowed to call the function, comma-separated. |
 
-5. Add the people who may insert and save. Everyone else can browse after they sign in.
+5. Add the people who may save cabinets into the library. Anyone who signs in can browse and insert. Only rows in this table, plus the `SAVE_ALLOWLIST` secret, can save.
 
    ```sql
    insert into save_allowlist (email, note)
    values ('eli@example.com', 'Eli'), ('bubba@example.com', 'Bubba');
    ```
 
-   Use the email Onshape returns for that user. If a person has no email on the session, insert `onshape_user_id` instead (the id is shown in the panel after sign-in fails the allow list, and in `app_sessions`).
+   Use the email Onshape returns for that user. If a person has no email on the session, insert `onshape_user_id` instead (it is stored on `app_sessions` after they sign in).
 
 6. In this GitHub repo, add Actions secrets (Settings → Secrets and variables → Actions):
 
@@ -122,7 +122,7 @@ Register the OAuth application on the **company** account, not under My Account.
    The `{$...}` tokens are the ones documented for the element right panel. Onshape also appends `server`, `companyId`, `userId`, `locale`, and `clientId`. ([Extensions](https://onshape-public.github.io/docs/app-dev/extensions/))
 
 4. Assign the app to the Outback team in Developer settings. Each person still has to click **Sign in** in the panel once and choose Authorize. They can revoke that later under My account → Applications.
-5. Confirm the CABINET LIBRARY document is owned by the company and shared with the people who will browse it. Saving and inserting also require the allow list Bubba maintains.
+5. Confirm the CABINET LIBRARY document is owned by the company and shared with the people who will use it. Anyone who can open it can browse and insert after they sign in. Saving into the library also requires the allow list Bubba maintains.
 6. After the first real insert, open the new features and confirm the base sketch landed on the point you picked and that Job Settings points at the job's feature, not the library's. The checks in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) are the ones that could not be run without a signed-in Onshape account.
 
 ## Library shape the panel expects

@@ -87,6 +87,12 @@ test("sign-in exchange stores tokens and a user off the allow list cannot save",
   const signedIn = await exchange.json();
   assert.equal(signedIn.user.email, "shop@outback.example");
   assert.equal(signedIn.canEdit, false);
+  const insert = await handleRequest(request("/insert", {
+    method: "POST",
+    headers: { "x-outback-session": signedIn.sessionToken, origin: "https://elitoutback.github.io" },
+    body: {},
+  }), deps);
+  assert.equal(insert.status, 400);
   const save = await handleRequest(request("/save", {
     method: "POST",
     headers: { "x-outback-session": signedIn.sessionToken, origin: "https://elitoutback.github.io" },

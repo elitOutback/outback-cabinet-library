@@ -658,9 +658,6 @@ export async function handleRequest(request, deps) {
     }
     if (request.method === "POST" && route === "/insert") {
       const session = await requireSession(request, deps);
-      if (!(await approved(session, deps))) {
-        throw new HttpError(403, "Your Onshape user can browse the library. Saving and inserting are limited to the Outback allow list.");
-      }
       const body = await readJson(request);
       const target = body.target || {};
       if (![target.documentId, target.workspaceId, target.elementId].every((id) => isOnshapeId(id || ""))) {
@@ -762,7 +759,7 @@ export async function handleRequest(request, deps) {
     if (request.method === "POST" && route === "/save") {
       const session = await requireSession(request, deps);
       if (!(await approved(session, deps))) {
-        throw new HttpError(403, "Your Onshape user can browse the library. Saving is limited to the Outback allow list.");
+        throw new HttpError(403, "You can browse and insert. Saving to the library is limited to people on the shop list.");
       }
       const body = await readJson(request);
       const source = body.source || {};
