@@ -1,0 +1,120 @@
+function headers(serviceKey, prefer) {
+  return {
+    apikey: serviceKey,
+    authorization: `Bearer ${serviceKey}`,
+    "content-type": "application/json",
+    ...(prefer ? { prefer } : {}),
+  };
+}
+
+async function rest(db, path, { method = "GET", body, prefer } = {}) {
+  const response = await db.fetch(`${db.url}/rest/v1/${path}`, {
+    method,
+    headers: headers(db.serviceKey, prefer),
+    body: body == null ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Database ${method} failed (${response.status}). ${text.slice(0, 280)}`);
+  }
+  if (!text) return null;
+  return JSON.parse(text);
+}
+
+export function createDb({ url, serviceKey, fetchImpl }) {
+  const db = { url: url.replace(/\/$/, ""), serviceKey, fetch: fetchImpl };
+  return {
+    async saveState(state, returnTo, server) {
+      await rest(db, "oauth_states", {
+        method: "POST",
+        prefer: "return=minimal",
+        body: { state, return_to: returnTo, server },
+      });
+    },
+    async consumeState(state) {
+      const rows = await rest(db, `oauth_states?state=eq.${encodeURIComponent(state)}&select=state,return_to,server,created_at`);
+      const row = rows?.[0];
+      if (!row) return null;
+      await rest(db, `oauth_states?state=eq.${encodeURIComponent(state)}`, { method: "DELETE", prefer: "return=minimal" });
+      return row;
+    },
+    async insertSession(row) {
+      const rows = await rest(db, "app_sessions", {
+        method: "POST",
+        prefer: "return=representation",
+        body: row,
+      });
+      return rows?.[0] || null;
+    },
+    async sessionByHash(tokenHash) {
+      const rows = await rest(
+        db,
+        `app_sessions?token_hash=eq.${encodeURIComponent(tokenHash)}&select=*`,
+      );
+      return rows?.[0] || null;
+    },
+    async updateSession(id, patch) {
+      const rows = await rest(db, `app_sessions?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        prefer: "return=representation",
+        body: patch,
+      });
+      return rows?.[0] || null;
+    },
+    async deleteSession(id) {
+      await rest(db, `app_sessions?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        prefer: "return=minimal",
+      });
+    },
+    async allowlist() {
+      return (await rest(db, "save_allowlist?select=email,onshape_user_id,note")) || [];
+    },
+    async cacheGet(cacheKey) {
+      const rows = await rest(
+        db,
+        `library_cache?cache_key=eq.${encodeURIComponent(cacheKey)}&select=cache_key,microversion,payload,updated_at`,
+      );
+      return rows?.[0] || null;
+    },
+    async cachePut(cacheKey, microversion, payload) {
+      await rest(db, "library_cache?on_conflict=cache_key", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=minimal",
+        body: {
+          cache_key: cacheKey,
+          microversion,
+          payload,
+          updated_at: new Date().toISOString(),
+        },
+      });
+    },
+    async cacheDelete(cacheKey) {
+      await rest(db, `library_cache?cache_key=eq.${encodeURIComponent(cacheKey)}`, {
+        method: "DELETE",
+        prefer: "return=minimal",
+      });
+    },
+    async thumbnailGet(cacheKey) {
+      const rows = await rest(
+        db,
+        `thumbnail_cache?cache_key=eq.${encodeURIComponent(cacheKey)}&select=cache_key,microversion,content_type,content_base64`,
+      );
+      return rows?.[0] || null;
+    },
+    async thumbnailPut(row) {
+      await rest(db, "thumbnail_cache?on_conflict=cache_key", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=minimal",
+        body: { ...row, updated_at: new Date().toISOString() },
+      });
+    },
+    async touchHeartbeat() {
+      await rest(db, "heartbeat?on_conflict=id", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=minimal",
+        body: { id: 1, pinged_at: new Date().toISOString() },
+      });
+    },
+  };
+}
