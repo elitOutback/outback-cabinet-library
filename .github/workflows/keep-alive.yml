@@ -1,0 +1,25 @@
+name: Keep alive
+
+on:
+  schedule:
+    # Monday and Thursday, 15:00 UTC. Supabase free projects pause after
+    # about 7 days without activity. Two pings a week still land inside
+    # that window if one run fails.
+    - cron: "0 15 * * 1,4"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the Supabase project
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          KEEPALIVE_TOKEN: ${{ secrets.KEEPALIVE_TOKEN }}
+        run: |
+          curl --fail-with-body -sS \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "x-keep-alive-token: $KEEPALIVE_TOKEN" \
+            "$SUPABASE_URL/functions/v1/api/keep-alive"

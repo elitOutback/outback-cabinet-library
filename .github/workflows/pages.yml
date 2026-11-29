@@ -1,0 +1,46 @@
+name: Pages
+
+on:
+  push:
+    branches: [main, test]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write panel config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          CHANNEL: ${{ github.ref_name == 'test' && 'test' || 'live' }}
+        run: node scripts/write-config.mjs
+      - name: Stage site
+        run: |
+          rm -rf dist
+          mkdir dist
+          cp -a frontend/. dist/
+          rm -f dist/config.example.js
+          touch dist/.nojekyll
+      - name: Deploy live panel
+        if: github.ref_name == 'main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          keep_files: true
+      - name: Deploy test panel
+        if: github.ref_name == 'test'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: test
+          keep_files: true
