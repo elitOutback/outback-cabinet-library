@@ -185,6 +185,7 @@ function renderBrowse() {
   refresh.addEventListener("click", () => loadLibrary(true, refresh));
   controls.append(refresh);
   app.append(pickers, controls);
+  if (state.canEdit && state.library) app.append(updateToolsBox());
   const cards = document.createElement("div");
   cards.id = "cards";
   app.append(cards);
@@ -705,6 +706,102 @@ async function loadLibrary(refresh, button) {
   } finally {
     button.disabled = false;
   }
+}
+
+/**
+ * "Update all to latest tools": first a preview (no writes) of what would move to the newest
+ * cabinet tools version, then a confirm, then the update and a summary per cabinet.
+ */
+function updateToolsBox() {
+  const box = document.createElement("div");
+  box.className = "tools-box";
+  const button = document.createElement("button");
+  button.className = "secondary";
+  button.textContent = "Update all to latest tools";
+  const out = document.createElement("div");
+  box.append(button, out);
+  const summary = (result) => {
+    const lines = [];
+    for (const tab of result.tabs) {
+      for (const cabinet of tab.cabinets) {
+        const from = cabinet.from.length ? ` from ${cabinet.from.join(", ")}` : "";
+        let line = `${tab.tab} / ${cabinet.name}: ${cabinet.status}${cabinet.features ? ` (${cabinet.features} feature${cabinet.features === 1 ? "" : "s"}${from})` : ""}`;
+        if (cabinet.kept.length) line += `; kept on its old version (tool not in ${result.toolVersion.name}): ${cabinet.kept.join(", ")}`;
+        if (cabinet.errors.length) line += `; ${cabinet.errors.join("; ")}`;
+        lines.push(line);
+      }
+      if (tab.note) lines.push(`${tab.tab}: ${tab.note}`);
+      if (tab.stillErroring?.length) lines.push(`${tab.tab}: still showing errors: ${tab.stillErroring.join(", ")}`);
+    }
+    return lines;
+  };
+  const show = (kind, head, lines) => {
+    out.innerHTML = "";
+    const node = document.createElement("div");
+    node.className = kind;
+    const title = document.createElement("div");
+    title.textContent = head;
+    node.append(title);
+    if (lines.length) {
+      const list = document.createElement("ul");
+      for (const line of lines) {
+        const item = document.createElement("li");
+        item.textContent = line;
+        list.append(item);
+      }
+      node.append(list);
+    }
+    out.append(node);
+    return node;
+  };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    show("note", "Checking which library cabinets are on older tools...", []);
+    try {
+      const preview = await api.updateTools(true);
+      const lines = summary(preview);
+      if (!lines.length) {
+        show("ok", `Every library cabinet already uses the newest tools (${preview.toolVersion.name}).`, []);
+        button.disabled = false;
+        return;
+      }
+      const node = show("warn", `These move to the newest tools, ${preview.toolVersion.name}. This changes the CABINET LIBRARY document. Any cabinet that errors is put back the way it was.`, lines);
+      const row = document.createElement("div");
+      row.className = "row";
+      const yes = document.createElement("button");
+      yes.textContent = `Yes, update to ${preview.toolVersion.name}`;
+      const no = document.createElement("button");
+      no.className = "secondary";
+      no.textContent = "Cancel";
+      row.append(yes, no);
+      node.append(row);
+      no.addEventListener("click", () => {
+        out.innerHTML = "";
+        button.disabled = false;
+      });
+      yes.addEventListener("click", async () => {
+        yes.disabled = true;
+        no.disabled = true;
+        show("note", `Updating to ${preview.toolVersion.name}... this takes a bit.`, []);
+        try {
+          const result = await api.updateTools(false);
+          const bad = result.tabs.some((tab) => tab.cabinets.some((cabinet) => cabinet.errors.length) || tab.stillErroring?.length);
+          show(bad ? "warn" : "ok", `Library update to ${result.toolVersion.name} done.`, summary(result));
+          state.library = await api.library(true).catch(() => state.library);
+          drawPickers();
+          drawCards();
+        } catch (error) {
+          show("error", error.message, []);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    } catch (error) {
+      show("error", error.message, []);
+      button.disabled = false;
+    }
+  });
+  return box;
 }
 
 function check(text, value, checked, locked) {

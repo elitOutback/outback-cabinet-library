@@ -147,3 +147,9 @@ h3 { margin: 4px 0; font-size: 13px; }
 .folder-pickers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .folder-pickers select { width: auto; max-width: 100%; }
 .card img { object-fit: contain; background: #fff; }
+.tools-box { margin: 6px 0 10px; }
+.tools-box ul { margin: 6px 0; padding-left: 18px; }
+.tools-box li { margin: 2px 0; }
+.tools-box .warn { background: #fbf0d9; color: var(--warn); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+.tools-box .ok, .tools-box .note, .tools-box .error { margin-top: 6px; }
+.tools-box .row { margin-top: 8px; }
