@@ -1,6 +1,7 @@
 import { api, channel, sessionToken, setSessionToken } from "./api.js";
 import { connectOnshape, readContext } from "./onshape.js";
 import { extractSelection } from "./selection.js";
+import { folderTree, resolveBrowse, tabsUnder } from "./folders.js";
 
 const ctx = readContext();
 const state = {
@@ -8,7 +9,7 @@ const state = {
   canEdit: false,
   tab: "browse",
   library: null,
-  categoryId: "",
+  browsePicks: loadPicks(),
   query: "",
   job: null,
   picking: null,
@@ -47,7 +48,11 @@ const bridge = connectOnshape(ctx, (message) => {
   const selection = extractSelection(message);
   if (selection === "cleared") {
     state.vertex = null;
-  } else if (selection && (!selection.entityType || selection.entityType === "VERTEX")) {
+  } else if (selection && selection.entityType && selection.entityType !== "VERTEX") {
+    // Something other than a point was clicked last: forget the older point so an insert can't
+    // quietly use a pick from before (the model may have changed since).
+    state.vertex = null;
+  } else if (selection) {
     state.vertex = selection;
     if (state.picking) {
       const pending = state.picking;
@@ -143,14 +148,29 @@ function render() {
   else renderBrowse();
 }
 
+function loadPicks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("outback-browse-picks") || "[]");
+    return Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePicks() {
+  try {
+    localStorage.setItem("outback-browse-picks", JSON.stringify(state.browsePicks));
+  } catch {
+    // private mode: just don't remember
+  }
+}
+
 function renderBrowse() {
+  const pickers = document.createElement("div");
+  pickers.id = "folder-pickers";
+  pickers.className = "folder-pickers";
   const controls = document.createElement("div");
   controls.className = "row";
-  const select = document.createElement("select");
-  select.addEventListener("change", () => {
-    state.categoryId = select.value;
-    render();
-  });
   const search = document.createElement("input");
   search.placeholder = "Search cabinets";
   search.value = state.query;
@@ -158,12 +178,13 @@ function renderBrowse() {
     state.query = search.value;
     drawCards();
   });
-  controls.append(select, search);
+  controls.append(search);
   const refresh = document.createElement("button");
   refresh.className = "secondary";
   refresh.textContent = state.library ? "Refresh library" : "Load library";
   refresh.addEventListener("click", () => loadLibrary(true, refresh));
-  app.append(controls, refresh);
+  controls.append(refresh);
+  app.append(pickers, controls);
   const cards = document.createElement("div");
   cards.id = "cards";
   app.append(cards);
@@ -171,61 +192,61 @@ function renderBrowse() {
     loadLibrary(false, refresh);
     return;
   }
-  fillCategories(select);
+  drawPickers();
   drawCards();
 }
 
-/** Folder name shown for a tab: its folder path in the CABINET LIBRARY tab bar. */
+/** Where Browse is pointed now: the picked tab, or the folder still waiting for a pick. */
+function browseView() {
+  const view = resolveBrowse(folderTree(state.library?.categories || []), state.browsePicks);
+  state.browsePicks = view.picks;
+  return view;
+}
+
+/** One dropdown per folder level; a new one appears under each folder you pick. */
+function drawPickers() {
+  const host = document.querySelector("#folder-pickers");
+  if (!host || !state.library) return;
+  host.innerHTML = "";
+  const view = browseView();
+  view.levels.forEach((level, depth) => {
+    const select = document.createElement("select");
+    select.dataset.level = String(depth);
+    if (!level.value) {
+      const blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = depth === 0 ? "Pick a folder" : `Pick in ${level.node.name}`;
+      select.append(blank);
+    }
+    for (const choice of level.choices) {
+      const option = document.createElement("option");
+      option.value = choice.value;
+      option.textContent = choice.label;
+      select.append(option);
+    }
+    select.value = level.value;
+    select.addEventListener("change", () => {
+      state.browsePicks = [...state.browsePicks.slice(0, depth), select.value].filter(Boolean);
+      savePicks();
+      drawPickers();
+      drawCards();
+    });
+    if (depth) select.style.marginLeft = `${Math.min(depth, 4) * 12}px`;
+    host.append(select);
+  });
+}
+
+/** Folder path shown for a tab: its folders in the CABINET LIBRARY tab bar. */
 function folderName(category) {
   return (category.folderPath || []).join(" / ");
 }
 
-/** Category picker grouped by the library's tab folders; each folder can also be shown whole. */
-function fillCategories(select) {
-  select.innerHTML = "";
-  const groups = [];
-  for (const category of state.library.categories) {
-    const name = folderName(category);
-    let group = groups.find((item) => item.name === name);
-    if (!group) {
-      group = { name, categories: [] };
-      groups.push(group);
-    }
-    group.categories.push(category);
-  }
-  const values = [];
-  for (const group of groups) {
-    const host = group.name ? document.createElement("optgroup") : select;
-    if (group.name) host.label = `📁 ${group.name}`;
-    if (group.name && group.categories.length > 1) {
-      const all = document.createElement("option");
-      all.value = `folder:${group.name}`;
-      const count = group.categories.reduce((sum, item) => sum + item.cabinetCount, 0);
-      all.textContent = `All in ${group.name} (${count})`;
-      host.append(all);
-      values.push(all.value);
-    }
-    for (const category of group.categories) {
-      const option = document.createElement("option");
-      option.value = category.elementId;
-      option.textContent = `${category.name} (${category.cabinetCount})`;
-      host.append(option);
-      values.push(option.value);
-    }
-    if (host !== select) select.append(host);
-  }
-  if (!values.includes(state.categoryId)) state.categoryId = values[0] || "";
-  select.value = state.categoryId;
-}
-
-/** The tabs the picker points at: one tab, or every tab in a folder. */
+/** The tabs whose cabinets show: the picked tab; when searching, every tab in the picked folder. */
 function shownCategories() {
-  const list = state.library?.categories || [];
-  if (state.categoryId.startsWith("folder:")) {
-    const name = state.categoryId.slice("folder:".length);
-    return list.filter((category) => folderName(category) === name);
-  }
-  return list.filter((category) => category.elementId === state.categoryId);
+  const view = browseView();
+  if (view.tab) return [view.tab];
+  if (state.query.trim()) return view.folder ? tabsUnder(view.folder) : state.library?.categories || [];
+  return [];
 }
 
 function drawCards() {
@@ -233,8 +254,13 @@ function drawCards() {
   if (!cards || !state.library) return;
   cards.innerHTML = "";
   const categories = shownCategories();
-  if (!categories.length) {
+  if (!state.library.categories.length) {
     cards.append(note("No category tabs were found. Part Studio tabs in CABINET LIBRARY become categories."));
+    return;
+  }
+  if (!categories.length) {
+    const view = browseView();
+    cards.append(note(view.folder && view.folder.name ? `Pick a tab in ${view.folder.name} to see its cabinets.` : "Pick a folder to see its cabinets."));
     return;
   }
   const query = state.query.trim().toLowerCase();
@@ -371,6 +397,11 @@ function insertForm(category, cabinet) {
       setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
       bridge.showBubble(`Inserted ${cabinet.name}.`);
     } catch (error) {
+      // a stale or wrong pick: forget it so the next insert waits for a fresh click
+      if (error.status === 400 && /picked point|not a point/.test(error.message || "")) {
+        state.vertex = null;
+        updatePickStatus();
+      }
       setStatus("error", error.message);
     } finally {
       state.busy = false;
