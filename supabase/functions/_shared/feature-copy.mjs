@@ -311,6 +311,8 @@ function buildCopy({
   keepOverrideKeys,
   roomNames,
   mode,
+  anchorPoint = null,
+  extraFeatures = [],
 }) {
   const warnings = [];
   const all = cabinet.features;
@@ -375,7 +377,11 @@ function buildCopy({
   let mainKey = null;
   if (mainSketch) {
     const faceEntityId = face && face.sketchFeatureId === mainSketch.featureId ? face.entityId : null;
-    mainCorner = backLeftCorner(mainSketch, faceEntityId);
+    // A named connector lands on the pick in plan; the cabinet keeps the height it was saved at
+    // (its sketch's own offset), the same as a back left corner insert.
+    mainCorner = anchorPoint
+      ? { x: anchorPoint.x, y: anchorPoint.y, source: `connector:${anchorPoint.name || ""}` }
+      : backLeftCorner(mainSketch, faceEntityId);
     mainKey = originKey(mainSketch);
   }
   for (const sketch of anchors) {
@@ -387,7 +393,14 @@ function buildCopy({
     placements.push({
       sketch: sketch.name,
       main: sketch === mainSketch,
-      ...anchorSketch(sketch, { faceEntityId: null, originQuery, warnings, shown, pickWorld, cornerOverride: same ? mainCorner : null }),
+      ...anchorSketch(sketch, {
+        faceEntityId: null,
+        originQuery,
+        warnings,
+        shown,
+        pickWorld,
+        cornerOverride: same ? mainCorner : null,
+      }),
     });
   }
 
@@ -432,10 +445,13 @@ function buildCopy({
     if (main && sourceId === main.sourceId) item.mainSketch = true;
     return item;
   });
+  for (const extra of extraFeatures) {
+    items.push({ sourceId: null, name: extra.name || "Mate connector", feature: structuredClone(extra), added: true });
+  }
   return { ok: true, items, warnings, placements, label, main: faceSketchIds.size ? main : null };
 }
 
-export function planSave({ cabinet, featureIds, sourceJobSettingsId, libraryJobSettingsId, name, namespaceFor, specsByType, keepOverrideKeys, roomNames }) {
+export function planSave({ cabinet, featureIds, sourceJobSettingsId, libraryJobSettingsId, name, namespaceFor, specsByType, keepOverrideKeys, roomNames, connectors = [] }) {
   const jobMap = new Map();
   if (sourceJobSettingsId && libraryJobSettingsId) jobMap.set(sourceJobSettingsId, libraryJobSettingsId);
   return buildCopy({
@@ -449,6 +465,7 @@ export function planSave({ cabinet, featureIds, sourceJobSettingsId, libraryJobS
     keepOverrideKeys,
     roomNames,
     mode: "save",
+    extraFeatures: connectors,
   });
 }
 
@@ -457,7 +474,7 @@ export function planSave({ cabinet, featureIds, sourceJobSettingsId, libraryJobS
  * from that Part Studio, so it is valid there). No pick = the cabinet lands with its back left
  * corner on the Origin, as saved.
  */
-export function planInsert({ cabinet, libraryJobSettingsId, targetJobSettingsId, room, pickId, pickWorld, namespaceFor }) {
+export function planInsert({ cabinet, libraryJobSettingsId, targetJobSettingsId, room, pickId, pickWorld, namespaceFor, anchorPoint = null }) {
   const jobMap = new Map();
   if (libraryJobSettingsId && targetJobSettingsId) jobMap.set(libraryJobSettingsId, targetJobSettingsId);
   const originQuery = pickId
@@ -471,6 +488,7 @@ export function planInsert({ cabinet, libraryJobSettingsId, targetJobSettingsId,
     pickWorld,
     room: String(room || "").trim(),
     mode: "insert",
+    anchorPoint,
   });
   if (plan.ok && !targetJobSettingsId) {
     plan.warnings.push("This Part Studio has no Job Settings feature, so the cabinet uses the tool defaults. Add a Job Settings feature above it if the job needs its own settings.");
