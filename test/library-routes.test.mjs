@@ -227,7 +227,7 @@ test("library load, insert, and save call the document-id helpers with deps", as
   assert.equal(save.status, 200, saved.error);
   assert.equal(saved.ok, true);
   assert.equal(saved.category, "Kitchen Base");
-  assert.equal(saved.featureIds.length, 6);
+  assert.equal(saved.featureIds.length, 7);
   assert.equal(saved.toolVersion.id, versionId);
 });
 

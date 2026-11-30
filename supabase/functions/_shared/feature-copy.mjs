@@ -37,6 +37,7 @@ import {
   worldToSketch,
 } from "./sketch-placement.mjs";
 import { resetOverrides } from "./overrides.mjs";
+import { frontCenterConnector, isBuiltInBackLeftConnector } from "./connectors.mjs";
 
 export { isSketchFeature, isJobSettingsFeature, groupCabinets } from "./cabinet-graph.mjs";
 
@@ -336,7 +337,14 @@ function buildCopy({
       }
     }
   }
-  const features = structuredClone(all.filter((feature) => chosen.has(feature.featureId)));
+  let features = structuredClone(all.filter((feature) => chosen.has(feature.featureId)));
+  if (mode === "save") {
+    const before = features.length;
+    features = features.filter((feature) => !isBuiltInBackLeftConnector(feature));
+    if (features.length !== before) {
+      warnings.push("The built-in Back left corner mate connector was not saved. Front center is added instead. Other connectors are kept.");
+    }
+  }
   const label = cabinet.label || cabinetLabel(root, cabinet.ordinal || 1);
 
   if (mode === "save" && specsByType && keepOverrideKeys) {
@@ -446,7 +454,16 @@ function buildCopy({
     if (anchorIdSet.has(sourceId)) item.anchorSketch = true;
     return item;
   });
-  for (const extra of extraFeatures) {
+  const extras = [...extraFeatures];
+  if (mode === "save") {
+    const already = [...features, ...extras].some((feature) => feature?.featureType === "mateConnector" && /^front center$/i.test(String(feature.name || "").trim()));
+    if (!already) {
+      const made = frontCenterConnector({ features });
+      if (made.feature) extras.unshift(made.feature);
+      else if (made.warning) warnings.push(made.warning);
+    }
+  }
+  for (const extra of extras) {
     items.push({ sourceId: null, name: extra.name || "Mate connector", feature: structuredClone(extra), added: true });
   }
   return { ok: true, items, warnings, placements, label, main: faceSketchIds.size ? main : null };

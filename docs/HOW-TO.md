@@ -6,6 +6,10 @@ Versions are read-only. If the tab is a version, switch to a workspace before in
 
 Anyone who signs in can browse and insert. Only people on the shop allow list can save a cabinet into the library. If you are not on that list, the Save tab explains that and does not offer the save form.
 
+To give a teammate the panel: Company settings, then Applications, and assign that user or a team to Outback Cabinet Library. They still click Sign in once.
+
+A read-only teammate should be shared on the library document and the tools document as Can view, and left off `save_allowlist`. They can browse and insert into their own jobs. They cannot save into the library.
+
 ## Browse
 
 Pick a category. Categories are the Part Studio tabs in CABINET LIBRARY, such as Kitchen Base. The picker is grouped by the tab folders in CABINET LIBRARY (📁 Gooseneck, 📁 Main, ...), in the same order as the tab bar. A folder with more than one tab also has an **All in ...** choice that shows every cabinet in that folder. Tabs that are not in a folder are listed on their own. Moving a tab into a folder shows up after **Refresh library**. Each card shows the cabinet name (the **Cabinet name** on its Cabinet Shape), its type and size, whether it has doors or drawers, the room it was saved from, and a thumbnail. A cabinet is its Cabinet Shape plus every feature built on it, so drawers and obstacles drawn on their own sketches stay with their cabinet.
@@ -16,7 +20,9 @@ Pick a category. Categories are the Part Studio tabs in CABINET LIBRARY, such as
 
 Every card has a **Room** box and two buttons. A cabinet that has named mate connectors also has an **Insert by** list.
 
-- **Insert by**: the point of the cabinet that lands on your pick. It lists the cabinet's named mate connectors (for example "Front Left Corner") plus **Back left corner**. The first connector is chosen for you, so a cabinet with one connector uses it without you doing anything. A cabinet with no connectors has no list and uses the back left corner, as before.
+- **Insert by**: the point of the cabinet that lands on your pick. **Front center** is chosen when the cabinet has it. Other connectors you added, such as Center-Center, stay in the list. **Back left corner** is still there if you want the old point.
+- **Insert**: Parts only puts the cabinet in the Part Studio and stops. Full assembly also builds the Cab N assemblies and a drawing. The line under the buttons ends with the Onshape call count for that action.
+- **Library document** at the top is the document the panel reads. It is remembered in this browser. The default is the company CABINET LIBRARY. Change it only when you mean to.
 - **Insert at picked point**: click a corner (vertex) in the model first, then press the button. If no point is picked yet, the panel asks you to click one and waits up to a minute. The chosen point lands on that vertex.
 - **Insert at origin**: no pick. The chosen point lands on the Part Studio origin.
 
@@ -46,7 +52,7 @@ Open the job, not the library. Choose the **Save** tab. This tab is only for peo
 2. Choose the cabinet.
 3. Uncheck any feature you do not want in the library. The Cabinet Shape and its base sketch are needed and stay checked. Unchecking a feature also unchecks the features built on it. A feature that has an error in the job is left out.
 4. Under **Settings changed from the tool defaults** the panel lists only the settings this cabinet changed, grouped by tool, for example "Door / Drawer: Front type: Drawer (1 of 2)". Leave one checked to save it as it is; uncheck it to save the tool default instead.
-5. Optional: under **Insert points (named mate connectors)** add the points the cabinet can be inserted by. Type a name that says where the point is, click a corner of the cabinet's sketch in the model, and press **Add mate connector at picked point** (if nothing is picked yet it waits for your click). Add as many as you want; **Remove** drops one before saving. Connectors already on the cabinet are listed and are saved with it.
+5. Optional: under **Insert points (named mate connectors)** add extra points, such as Center-Center. Save does not keep a connector named Back left corner. It adds one connector named Front center, at the middle of the front edge, if the cabinet does not already have one. Connectors you named yourself are kept.
 6. Name the cabinet and choose the library tab.
 7. Click **Save this cabinet**.
 

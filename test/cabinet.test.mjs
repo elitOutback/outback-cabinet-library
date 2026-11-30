@@ -84,7 +84,7 @@ test("save points the tools at a saved version, sits the cabinet on the origin, 
     roomNames: roomNamesOf(features[0]),
   });
   assert.equal(plan.ok, true, plan.error);
-  assert.equal(plan.items.length, 6);
+  assert.equal(plan.items.length, 7);
   for (const item of plan.items) assert.equal(item.feature.featureId, undefined);
   const namespaces = collectNamespaces(plan.items.map((item) => item.feature));
   assert.ok([...namespaces].every((ns) => ns === "" || ns.startsWith(`d${TOOLS_DOC}::v${VERSION}::`)), [...namespaces].join(" "));
