@@ -111,7 +111,7 @@ export const PLANE_SCRIPT = `function(context is Context, queries) {
 export function vertexScript(pickId) {
   if (!/^[A-Za-z0-9+/._-]{1,64}$/.test(String(pickId || ""))) throw new Error("bad pick id");
   return `function(context is Context, queries) {
-  var p = evVertexPoint(context, { "vertex" : qTransient("${pickId}" as TransientId) });
+  var p = evVertexPoint(context, { "vertex" : { "queryType" : QueryType.TRANSIENT, "transientId" : "${pickId}" } as Query });
   return { "x" : p[0] / meter, "y" : p[1] / meter, "z" : p[2] / meter };
 }`;
 }

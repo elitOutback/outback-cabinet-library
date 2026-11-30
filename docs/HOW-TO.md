@@ -8,16 +8,23 @@ Anyone who signs in can browse and insert. Only people on the shop allow list ca
 
 ## Browse
 
-Pick a category. Categories are the Part Studio tabs in CABINET LIBRARY, such as Kitchen Base. Each card shows the cabinet name (the **Cabinet name** on its Cabinet Shape), its type and size, whether it has doors or drawers, the room it was saved from, and a thumbnail. A cabinet is its Cabinet Shape plus every feature built on it, so drawers and obstacles drawn on their own sketches stay with their cabinet.
+Pick a category. Categories are the Part Studio tabs in CABINET LIBRARY, such as Kitchen Base. The picker is grouped by the tab folders in CABINET LIBRARY (📁 Gooseneck, 📁 Main, ...), in the same order as the tab bar. A folder with more than one tab also has an **All in ...** choice that shows every cabinet in that folder. Tabs that are not in a folder are listed on their own. Moving a tab into a folder shows up after **Refresh library**. Each card shows the cabinet name (the **Cabinet name** on its Cabinet Shape), its type and size, whether it has doors or drawers, the room it was saved from, and a thumbnail. A cabinet is its Cabinet Shape plus every feature built on it, so drawers and obstacles drawn on their own sketches stay with their cabinet.
 
 **Refresh library** forces a new read. You do not need it for ordinary browsing. The list is cached until the library document changes.
 
 ## Insert
 
-Every card has a **Room** box and two buttons.
+Every card has a **Room** box and two buttons. A cabinet that has named mate connectors also has an **Insert by** list.
 
-- **Insert at picked point**: click a corner (vertex) in the model first, then press the button. If no point is picked yet, the panel asks you to click one and waits up to a minute. The cabinet's back left corner lands on that point.
-- **Insert at origin**: no pick. The back left corner lands on the Part Studio origin.
+- **Insert by**: the point of the cabinet that lands on your pick. It lists the cabinet's named mate connectors (for example "Front Left Corner") plus **Back left corner**. The first connector is chosen for you, so a cabinet with one connector uses it without you doing anything. A cabinet with no connectors has no list and uses the back left corner, as before.
+- **Insert at picked point**: click a corner (vertex) in the model first, then press the button. If no point is picked yet, the panel asks you to click one and waits up to a minute. The chosen point lands on that vertex.
+- **Insert at origin**: no pick. The chosen point lands on the Part Studio origin.
+
+The chosen point lands on the pick in plan (X and Y of the cabinet's sketch). The cabinet keeps the height it was saved at, the same as before: Storage Console still comes in 44 1/2" up because its sketch is offset that much.
+
+### Named mate connectors
+
+A named mate connector is a Mate Connector feature in the library cabinet, on a point of the cabinet's sketch. Name it for where it is, for example "Front Left Corner" or "Wall End", so the name in the list tells you which point lands on the pick. Add them in the library tab with Onshape's Mate Connector tool (pick a sketch point, owner part = the cabinet), or with the Save tab (below). The connector is copied with the cabinet, so it is in the job after an insert too.
 
 The line above the buttons says whether a point is picked right now. The status line under them says what happened, with any warnings.
 
@@ -39,8 +46,11 @@ Open the job, not the library. Choose the **Save** tab. This tab is only for peo
 2. Choose the cabinet.
 3. Uncheck any feature you do not want in the library. The Cabinet Shape and its base sketch are needed and stay checked. Unchecking a feature also unchecks the features built on it. A feature that has an error in the job is left out.
 4. Under **Settings changed from the tool defaults** the panel lists only the settings this cabinet changed, grouped by tool, for example "Door / Drawer: Front type: Drawer (1 of 2)". Leave one checked to save it as it is; uncheck it to save the tool default instead.
-5. Name the cabinet and choose the library tab.
-6. Click **Save this cabinet**.
+5. Optional: under **Insert points (named mate connectors)** add the points the cabinet can be inserted by. Type a name that says where the point is, click a corner of the cabinet's sketch in the model, and press **Add mate connector at picked point** (if nothing is picked yet it waits for your click). Add as many as you want; **Remove** drops one before saving. Connectors already on the cabinet are listed and are saved with it.
+6. Name the cabinet and choose the library tab.
+7. Click **Save this cabinet**.
+
+The point has to be a point of the cabinet's own sketch (a corner of a part sitting right on that sketch corner also counts). Anything else is refused with a message, before anything is written.
 
 Before saving, create a version of the document that holds the cabinet tools if you changed a Feature Studio. The library copy points at a saved version of the tools, because the library document does not contain them. If the tools changed after the newest version, the save still works and says which version it used.
 

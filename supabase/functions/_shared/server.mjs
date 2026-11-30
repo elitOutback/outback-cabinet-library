@@ -16,6 +16,8 @@ import {
   thumbnailHref,
   workspaceIdOf,
 } from "./fs-parse.mjs";
+import { connectorFrameScript, connectorInSketch, matchPicksScript, namedConnectorFeature, namedConnectorsOf } from "./connectors.mjs";
+import { isSketchFeature, mainFaceEdge, isCabinetRoot } from "./cabinet-graph.mjs";
 import { buildLibraryPayload, findCabinet, findCategory, publicJob, publicLibrary } from "./library-view.mjs";
 import {
   OAUTH_TOKEN,
@@ -283,13 +285,29 @@ async function loadLibrary(session, deps, { refresh = false } = {}) {
   if (!refresh && cacheIsFresh(cached, microversion)) {
     return { ...cached.payload, documentId, workspaceId, microversion, fromCache: true };
   }
-  const elements = await onshapeJson(
-    session,
-    deps,
-    documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`),
-  );
+  // /contents gives the tabs and the tab folders in one call; older servers only have /elements.
+  let list = [];
+  let folders = null;
+  try {
+    const contents = await onshapeJson(
+      session,
+      deps,
+      documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/contents`),
+    );
+    list = Array.isArray(contents?.elements) ? contents.elements : [];
+    folders = contents?.folders || null;
+  } catch {
+    list = [];
+  }
+  if (!list.length) {
+    const elements = await onshapeJson(
+      session,
+      deps,
+      documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`),
+    );
+    list = Array.isArray(elements) ? elements : [];
+  }
   const featuresByElementId = {};
-  const list = Array.isArray(elements) ? elements : [];
   for (const element of list) {
     const type = String(element.elementType || element.type || "").toUpperCase();
     if (type !== "PARTSTUDIO") continue;
@@ -297,7 +315,7 @@ async function loadLibrary(session, deps, { refresh = false } = {}) {
     const featuresPayload = await onshapeJson(session, deps, featuresPath(session, deps, documentId, workspaceId, elementId));
     featuresByElementId[elementId] = featuresPayload?.features || [];
   }
-  const built = buildLibraryPayload({ elements: list, featuresByElementId });
+  const built = buildLibraryPayload({ elements: list, featuresByElementId, folders });
   const payload = { ...built, documentId, workspaceId, microversion };
   await db.cachePut(key, microversion, payload);
   return { ...payload, fromCache: false };
@@ -548,6 +566,72 @@ async function sketchFrames(session, deps, where, ids) {
     { method: "POST", body: { script: sketchFrameScript(ids) } },
   );
   return payload?.result ? fsValue(payload.result) || {} : {};
+}
+
+/**
+ * New named mate connectors for Save: [{ name, pickId }] -> Mate Connector features on the
+ * cabinet's sketch points. A pick has to be a point of one of the cabinet's sketches being saved.
+ */
+async function connectorsToAdd(session, deps, source, cabinet, featureIds, wanted) {
+  const rows = (Array.isArray(wanted) ? wanted : [])
+    .map((row) => ({ name: String(row?.name || "").trim().slice(0, 80), pickId: String(row?.pickId || "") }))
+    .filter((row) => row.pickId);
+  if (!rows.length) return [];
+  if (rows.length > 12) throw new HttpError(400, "Add at most 12 mate connectors at a time.");
+  for (const row of rows) {
+    if (!row.name) throw new HttpError(400, "Every new mate connector needs a name.");
+    if (!/^[A-Za-z0-9+/._-]{1,64}$/.test(row.pickId)) throw new HttpError(400, `The point for "${row.name}" was not understood. Pick it again.`);
+  }
+  const taken = new Set(namedConnectorsOf(cabinet).map((item) => item.name.toLowerCase()));
+  for (const row of rows) {
+    if (taken.has(row.name.toLowerCase())) throw new HttpError(400, `There is already a mate connector named "${row.name}" on this cabinet.`);
+    taken.add(row.name.toLowerCase());
+  }
+  const saving = new Set(featureIds || cabinet.features.map((feature) => feature.featureId));
+  for (const id of cabinet.baseSketchIds || []) saving.add(id);
+  const sketches = cabinet.features.filter((feature) => isSketchFeature(feature) && saving.has(feature.featureId));
+  const matches = (await runScript(session, deps, source, matchPicksScript(rows.map((row) => row.pickId), sketches))) || {};
+  const root = cabinet.features.find(isCabinetRoot);
+  return rows.map((row) => {
+    const hit = matches[row.pickId];
+    if (!hit?.s || !hit?.p) {
+      throw new HttpError(400, `The point picked for "${row.name}" is not a point of this cabinet's sketch. Pick a corner of the cabinet's floor sketch.`);
+    }
+    return namedConnectorFeature({ name: row.name, sketchFeatureId: hit.s, pointId: hit.p, rootFeatureId: root?.featureId });
+  });
+}
+
+async function runScript(session, deps, where, script) {
+  const payload = await onshapeJson(
+    session,
+    deps,
+    documentPath(session.server, version(deps), `/partstudios/d/${where.documentId}/w/${where.workspaceId}/e/${where.elementId}/featurescript?rollbackBarIndex=-1`),
+    { method: "POST", body: { script } },
+  );
+  return payload?.result ? fsValue(payload.result) : null;
+}
+
+/** The sketch a cabinet is placed by (the one its main face edge is on, else its first base sketch). */
+function placementSketchId(cabinet) {
+  const root = cabinet.features.find(isCabinetRoot);
+  const face = mainFaceEdge(root);
+  const ids = new Set(cabinet.features.map((feature) => feature.featureId));
+  if (face?.sketchFeatureId && ids.has(face.sketchFeatureId)) return face.sketchFeatureId;
+  return cabinet.baseSketchIds?.[0] || null;
+}
+
+/**
+ * Where a named connector sits in the cabinet's placement sketch, measured in the library tab:
+ * { x, y, dz, name } in meters, or throws a readable error.
+ */
+async function connectorAnchor(session, deps, where, cabinet, connector) {
+  const sketchId = placementSketchId(cabinet);
+  if (!sketchId) throw new HttpError(400, "This cabinet has no sketch to place it by.");
+  const frames = await runScript(session, deps, where, connectorFrameScript(connector.id, sketchId));
+  if (!frames?.c) throw new HttpError(400, `Mate connector "${connector.name}" could not be read in the library tab. Open the tab and check it has no error.`);
+  const local = connectorInSketch(frames);
+  if (!local) throw new HttpError(400, `The sketch of ${cabinet.name} could not be measured in the library tab.`);
+  return { ...local, name: connector.name };
 }
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -859,6 +943,17 @@ export async function handleRequest(request, deps) {
       const category = findCategory(library, body.libraryElementId);
       const cabinet = findCabinet(category, body.cabinetId);
       if (!cabinet) throw new HttpError(404, "That cabinet is not in the library cache. Refresh the library and try again.");
+      // Which point of the cabinet lands on the pick: a named mate connector saved with it, or the
+      // back left corner. No choice sent = the first connector when there is one.
+      const connectors = namedConnectorsOf(cabinet);
+      let connector = null;
+      if (body.connectorId === "corner") connector = null;
+      else if (typeof body.connectorId === "string" && body.connectorId) {
+        connector = connectors.find((item) => item.id === body.connectorId) || null;
+        if (!connector) throw new HttpError(404, "That mate connector is not on this cabinet any more. Refresh the library and pick again.");
+      } else if (connectors.length) connector = connectors[0];
+      const librarySource = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
+      const anchorPoint = connector ? await connectorAnchor(session, deps, librarySource, cabinet, connector) : null;
       const targetFeatures = await onshapeJson(session, deps, featuresPath(session, deps, target.documentId, target.workspaceId, target.elementId));
       const targetGrouped = groupCabinets(targetFeatures?.features || []);
       const ns = await insertNamespaceMap(session, deps, target, collectNamespaces(cabinet.features));
@@ -868,6 +963,7 @@ export async function handleRequest(request, deps) {
         targetJobSettingsId: targetGrouped.jobSettingsFeatureId,
         room: body.room,
         pickId,
+        anchorPoint,
         namespaceFor: namespaceMapper(ns.map, { rejectLocal: true }),
       };
       let plan = planInsert(planArgs);
@@ -885,12 +981,12 @@ export async function handleRequest(request, deps) {
           features: plan.items.map((item) => item.name),
           warnings,
           placements: plan.placements,
+          connector: connector ? { id: connector.id, name: connector.name, at: anchorPoint } : null,
           toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
           items: body.debug ? plan.items : undefined,
         }, 200, cors);
       }
       const warningsBefore = [];
-      const librarySource = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
       const result = await postFeatureList(session, deps, target, plan.items, { source: librarySource, main: plan.main, warnings: warningsBefore });
       warnings.push(...warningsBefore);
       for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the feature list. Open it to see why.`);
@@ -902,6 +998,7 @@ export async function handleRequest(request, deps) {
         warnings,
         placements: plan.placements,
         placedAtPick: Boolean(pickId),
+        connector: connector ? connector.name : null,
         toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
       }, 200, cors);
     }
@@ -936,7 +1033,9 @@ export async function handleRequest(request, deps) {
       }
       const ns = await saveNamespaceMap(session, deps, source, collectNamespaces(cabinet.features));
       const specs = await specsFor(session, deps, source, cabinet.features);
+      const added = await connectorsToAdd(session, deps, source, cabinet, featureIds, body.connectors);
       const plan = planSave({
+        connectors: added,
         cabinet,
         featureIds,
         sourceJobSettingsId: grouped.jobSettingsFeatureId,

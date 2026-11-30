@@ -68,7 +68,7 @@ function describeMessage(message) {
 function updatePickStatus() {
   document.querySelectorAll("[data-pick-status]").forEach((node) => {
     node.textContent = state.vertex
-      ? "A point is picked in the model. Insert at picked point puts the cabinet's back left corner there."
+      ? "A point is picked in the model. Insert at picked point puts the chosen insert point there."
       : "No point picked yet. Click a corner (vertex) in the model, or use Insert at origin.";
     node.className = state.vertex ? "ok" : "note";
   });
@@ -175,34 +175,83 @@ function renderBrowse() {
   drawCards();
 }
 
+/** Folder name shown for a tab: its folder path in the CABINET LIBRARY tab bar. */
+function folderName(category) {
+  return (category.folderPath || []).join(" / ");
+}
+
+/** Category picker grouped by the library's tab folders; each folder can also be shown whole. */
 function fillCategories(select) {
   select.innerHTML = "";
+  const groups = [];
   for (const category of state.library.categories) {
-    const option = document.createElement("option");
-    option.value = category.elementId;
-    option.textContent = `${category.name} (${category.cabinetCount})`;
-    select.append(option);
+    const name = folderName(category);
+    let group = groups.find((item) => item.name === name);
+    if (!group) {
+      group = { name, categories: [] };
+      groups.push(group);
+    }
+    group.categories.push(category);
   }
-  if (!state.categoryId && state.library.categories[0]) state.categoryId = state.library.categories[0].elementId;
+  const values = [];
+  for (const group of groups) {
+    const host = group.name ? document.createElement("optgroup") : select;
+    if (group.name) host.label = `📁 ${group.name}`;
+    if (group.name && group.categories.length > 1) {
+      const all = document.createElement("option");
+      all.value = `folder:${group.name}`;
+      const count = group.categories.reduce((sum, item) => sum + item.cabinetCount, 0);
+      all.textContent = `All in ${group.name} (${count})`;
+      host.append(all);
+      values.push(all.value);
+    }
+    for (const category of group.categories) {
+      const option = document.createElement("option");
+      option.value = category.elementId;
+      option.textContent = `${category.name} (${category.cabinetCount})`;
+      host.append(option);
+      values.push(option.value);
+    }
+    if (host !== select) select.append(host);
+  }
+  if (!values.includes(state.categoryId)) state.categoryId = values[0] || "";
   select.value = state.categoryId;
+}
+
+/** The tabs the picker points at: one tab, or every tab in a folder. */
+function shownCategories() {
+  const list = state.library?.categories || [];
+  if (state.categoryId.startsWith("folder:")) {
+    const name = state.categoryId.slice("folder:".length);
+    return list.filter((category) => folderName(category) === name);
+  }
+  return list.filter((category) => category.elementId === state.categoryId);
 }
 
 function drawCards() {
   const cards = document.querySelector("#cards");
   if (!cards || !state.library) return;
   cards.innerHTML = "";
-  const category = state.library.categories.find((item) => item.elementId === state.categoryId);
-  if (!category) {
+  const categories = shownCategories();
+  if (!categories.length) {
     cards.append(note("No category tabs were found. Part Studio tabs in CABINET LIBRARY become categories."));
     return;
   }
   const query = state.query.trim().toLowerCase();
-  const cabinets = category.cabinets.filter((cabinet) => !query || cabinet.name.toLowerCase().includes(query));
-  if (!cabinets.length) {
-    cards.append(note("No cabinets in this category yet. Save one from a job with the Save tab."));
-    return;
+  let shown = 0;
+  for (const category of categories) {
+    const cabinets = category.cabinets.filter((cabinet) => !query || cabinet.name.toLowerCase().includes(query));
+    if (!cabinets.length) continue;
+    if (categories.length > 1) {
+      const head = document.createElement("div");
+      head.className = "group-head";
+      head.textContent = category.name;
+      cards.append(head);
+    }
+    for (const cabinet of cabinets) cards.append(cabinetCard(category, cabinet));
+    shown += cabinets.length;
   }
-  for (const cabinet of cabinets) cards.append(cabinetCard(category, cabinet));
+  if (!shown) cards.append(note(query ? "No cabinet matches that search here." : "No cabinets in this category yet. Save one from a job with the Save tab."));
 }
 
 function cabinetCard(category, cabinet) {
@@ -243,6 +292,20 @@ function insertForm(category, cabinet) {
   box.className = "insert-form";
   const room = document.createElement("input");
   room.placeholder = cabinet.room ? `Room (blank keeps ${cabinet.room})` : "Room (optional)";
+  const connectors = cabinet.connectors || [];
+  const anchor = document.createElement("select");
+  for (const connector of connectors) {
+    const option = document.createElement("option");
+    option.value = connector.id;
+    option.textContent = connector.name;
+    anchor.append(option);
+  }
+  const cornerOption = document.createElement("option");
+  cornerOption.value = "corner";
+  cornerOption.textContent = "Back left corner";
+  anchor.append(cornerOption);
+  anchor.value = connectors[0]?.id || "corner";
+  const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Back left corner";
   const pickStatus = document.createElement("div");
   pickStatus.dataset.pickStatus = "1";
   const status = document.createElement("div");
@@ -285,8 +348,8 @@ function insertForm(category, cabinet) {
         if (state.vertex?.id) {
           anchorSelectionId = state.vertex.id;
         } else {
-          setStatus("note", "Click the point in the model where the cabinet's back left corner goes.");
-          bridge.showBubble("Click the point where the cabinet's back left corner should land.");
+          setStatus("note", `Click the point in the model where "${anchorName()}" goes.`);
+          bridge.showBubble(`Click the point where "${anchorName()}" should land.`);
           anchorSelectionId = await waitForPoint();
         }
       }
@@ -296,11 +359,13 @@ function insertForm(category, cabinet) {
         cabinetId: cabinet.id,
         room: room.value.trim(),
         anchorSelectionId,
+        connectorId: anchor.value,
         workspaceOrVersion: ctx.workspaceOrVersion,
         requestId: `${cabinet.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
       });
-      const where = result.placedAtPick ? "at the picked point" : "at the origin";
+      const point = result.connector ? `"${result.connector}"` : "back left corner";
+      const where = result.placedAtPick ? `with its ${point} on the picked point` : `with its ${point} on the origin`;
       const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.`];
       for (const warning of result.warnings || []) lines.push(warning);
       setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
@@ -315,6 +380,7 @@ function insertForm(category, cabinet) {
 
   atPick.addEventListener("click", () => run(true));
   atOrigin.addEventListener("click", () => run(false));
+  if (connectors.length) box.append(label("Insert by", anchor));
   box.append(label("Room", room), pickStatus, row, status);
   if (channel() === "test") {
     const debug = document.createElement("div");
@@ -330,6 +396,7 @@ function insertForm(category, cabinet) {
           cabinetId: cabinet.id,
           room: room.value.trim(),
           anchorSelectionId: state.vertex?.id || "",
+          connectorId: anchor.value,
           workspaceOrVersion: ctx.workspaceOrVersion,
           dryRun: true,
           target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
@@ -459,13 +526,86 @@ function drawSaveForm() {
       overrides.append(row);
     }
 
+    // Named mate connectors: ones already on the cabinet, plus new ones picked on its sketch.
+    const connectorBox = document.createElement("div");
+    connectorBox.className = "check-list";
+    const existing = cabinet.connectors || [];
+    connectorBox.append(note(existing.length
+      ? `Already on this cabinet: ${existing.map((item) => item.name).join(", ")}.`
+      : "No mate connectors on this cabinet yet. Without one, inserts use the back left corner."));
+    const added = [];
+    const addedList = document.createElement("div");
+    const drawAdded = () => {
+      addedList.innerHTML = "";
+      added.forEach((row, index) => {
+        const line = document.createElement("div");
+        line.className = "row";
+        const text = document.createElement("span");
+        text.textContent = `New: ${row.name}`;
+        const drop = document.createElement("button");
+        drop.className = "tiny";
+        drop.textContent = "Remove";
+        drop.addEventListener("click", () => {
+          added.splice(index, 1);
+          drawAdded();
+        });
+        line.append(text, drop);
+        addedList.append(line);
+      });
+    };
+    const mcName = document.createElement("input");
+    mcName.placeholder = "Name, e.g. Front Right Corner";
+    const mcStatus = document.createElement("div");
+    mcStatus.className = "note";
+    const addPoint = document.createElement("button");
+    addPoint.className = "secondary";
+    addPoint.textContent = "Add mate connector at picked point";
+    addPoint.addEventListener("click", async () => {
+      const text = mcName.value.trim();
+      if (!text) {
+        mcStatus.className = "status error";
+        mcStatus.textContent = "Type a name that says where the point is first.";
+        return;
+      }
+      const clash = [...existing, ...added].some((item) => item.name.toLowerCase() === text.toLowerCase());
+      if (clash) {
+        mcStatus.className = "status error";
+        mcStatus.textContent = `There is already a mate connector named "${text}".`;
+        return;
+      }
+      let pickId = state.vertex?.id || "";
+      if (!pickId) {
+        mcStatus.className = "status note";
+        mcStatus.textContent = "Click a corner of the cabinet's sketch in the model.";
+        bridge.showBubble(`Click the point for "${text}" on the cabinet's sketch.`);
+        try {
+          pickId = await waitForPoint();
+        } catch (error) {
+          mcStatus.className = "status error";
+          mcStatus.textContent = error.message;
+          return;
+        }
+      }
+      if (added.some((item) => item.pickId === pickId)) {
+        mcStatus.className = "status error";
+        mcStatus.textContent = "That point already has a new mate connector. Pick a different point.";
+        return;
+      }
+      added.push({ name: text, pickId });
+      mcName.value = "";
+      mcStatus.className = "status ok";
+      mcStatus.textContent = `"${text}" will be added when you save. Pick another point to add more.`;
+      drawAdded();
+    });
+    connectorBox.append(addedList, label("New mate connector", mcName), addPoint, mcStatus);
+
     const name = document.createElement("input");
     name.value = cabinet.name;
     const category = document.createElement("select");
     for (const item of state.library?.categories || []) {
       const option = document.createElement("option");
       option.value = item.elementId;
-      option.textContent = item.name;
+      option.textContent = folderName(item) ? `${folderName(item)} / ${item.name}` : item.name;
       category.append(option);
     }
     const status = document.createElement("div");
@@ -489,6 +629,7 @@ function drawSaveForm() {
           overrideKeys: cabinet.overrides?.specsFound ? overrideKeys : null,
           targetElementId: category.value,
           name: name.value.trim(),
+          connectors: added.map((row) => ({ name: row.name, pickId: row.pickId })),
         });
         state.library = null;
         const lines = [`Saved ${result.cabinet} into ${result.category}: ${result.featureIds?.length || 0} features.`];
@@ -509,6 +650,9 @@ function drawSaveForm() {
       h3("Settings changed from the tool defaults"),
       note("Checked settings are saved as they are. Unchecked ones go back to the tool default in the library copy."),
       overrides,
+      h3("Insert points (named mate connectors)"),
+      note("Pick a corner of the cabinet's sketch in the model and name it for where it is. When the cabinet is inserted, this point can be the one that lands on the pick."),
+      connectorBox,
       label("Name in the library", name),
       label("Library tab", category),
       save,

@@ -2,6 +2,30 @@ import { TOOL_STUDIO_NAMES } from "./constants.mjs";
 import { displayFeatureName, groupCabinets, isCabinetRoot, isSketchFeature } from "./cabinet-graph.mjs";
 import { formatCabinetSize } from "./sketch-placement.mjs";
 import { roomOf } from "./feature-copy.mjs";
+import { namedConnectorsOf } from "./connectors.mjs";
+
+/**
+ * Tab folders from GET /documents/d/{did}/w/{wid}/contents ("folders" is a tree of
+ * BTElementGroup nodes, each with groupName and groups; leaves are BTDocumentElementReference
+ * with elementId). Returns elementId -> { path: [folder names], order } in tab order.
+ */
+export function folderIndex(tree) {
+  const index = new Map();
+  let order = 0;
+  const walk = (node, path) => {
+    if (!node || typeof node !== "object") return;
+    const type = String(node.btType || "");
+    if (type.startsWith("BTDocumentElementReference") || (node.elementId && !node.groups)) {
+      if (node.elementId) index.set(node.elementId, { path, order: order++ });
+      return;
+    }
+    const name = String(node.groupName || "").trim();
+    const next = name ? [...path, name] : path;
+    for (const child of node.groups || []) walk(child, next);
+  };
+  walk(tree, []);
+  return index;
+}
 
 function elementType(element) {
   return element?.elementType || element?.type || "";
@@ -23,11 +47,13 @@ function summary(cabinet) {
     featureCount: cabinet.features.length,
     hasDrawersOrDoors: cabinet.features.some((feature) => feature.featureType === "cabinetDoorOrDrawer"),
     room: roomOf(cabinet.features.find(isCabinetRoot) || {}),
+    connectors: namedConnectorsOf(cabinet),
   };
 }
 
-export function buildLibraryPayload({ elements, featuresByElementId }) {
+export function buildLibraryPayload({ elements, featuresByElementId, folders = null }) {
   const categories = [];
+  const index = folderIndex(folders);
   for (const element of elements || []) {
     const type = String(elementType(element)).toUpperCase();
     const name = element?.name || "Untitled";
@@ -37,11 +63,14 @@ export function buildLibraryPayload({ elements, featuresByElementId }) {
     categories.push({
       elementId,
       name,
+      folderPath: index.get(elementId)?.path || [],
+      tabOrder: index.get(elementId)?.order ?? 100000 + categories.length,
       jobSettingsFeatureId: grouped.jobSettingsFeatureId,
       cabinets: grouped.cabinets.filter((cabinet) => !cabinet.features.find(isCabinetRoot)?.suppressed).map((cabinet) => ({ ...cabinet, ...summary(cabinet) })),
     });
   }
-  return { categories, toolStudios: [] };
+  categories.sort((a, b) => a.tabOrder - b.tabOrder);
+  return { categories, toolStudios: [], hasFolders: categories.some((category) => category.folderPath.length) };
 }
 
 export function publicLibrary(payload) {
@@ -50,9 +79,11 @@ export function publicLibrary(payload) {
     workspaceId: payload.workspaceId,
     microversion: payload.microversion,
     fromCache: Boolean(payload.fromCache),
+    hasFolders: Boolean(payload.hasFolders),
     categories: (payload.categories || []).map((category) => ({
       elementId: category.elementId,
       name: category.name,
+      folderPath: category.folderPath || [],
       cabinetCount: category.cabinets.length,
       cabinets: category.cabinets.map((cabinet) => ({
         id: cabinet.id,
@@ -62,6 +93,7 @@ export function publicLibrary(payload) {
         featureCount: cabinet.featureCount,
         hasDrawersOrDoors: cabinet.hasDrawersOrDoors,
         room: cabinet.room || "",
+        connectors: cabinet.connectors || [],
       })),
     })),
   };
