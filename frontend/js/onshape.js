@@ -47,12 +47,12 @@ export function connectOnshape(ctx, onMessage) {
 
   return {
     post,
-    requestVertex() {
+    requestVertex(types = ["VERTEX"]) {
       const messageId = `pick-${Date.now()}`;
       post({
         messageName: "requestSelection",
         messageId,
-        entityTypeSpecifier: ["VERTEX"],
+        entityTypeSpecifier: types,
         requiredSelectionCount: 1,
       });
       return messageId;

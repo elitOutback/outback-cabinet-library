@@ -9,6 +9,8 @@ import {
   namedConnectorsOf,
   sketchPointIds,
   sketchPointQueryString,
+  sketchEntityQueryString,
+  sketchCurveIds,
 } from "../supabase/functions/_shared/connectors.mjs";
 import { buildLibraryPayload, folderIndex, publicLibrary } from "../supabase/functions/_shared/library-view.mjs";
 import { sketchEntityOfQuery, splitCompressed } from "../supabase/functions/_shared/query-codec.mjs";
@@ -118,4 +120,45 @@ test("connector spot in sketch coordinates and the pick-matching script", () => 
   const script = matchPicksScript(["JFU"], [{ featureId: "FsketchA00000000_1", entities: [{ startPointId: "a.start", endPointId: "a.end" }] }]);
   assert.ok(script.includes('"transientId" : pick') && script.includes('["FsketchA00000000_1", "a.start"]'));
   assert.throws(() => matchPicksScript(["bad id\""], []));
+});
+
+test("a connector can sit on any point or line of the cabinet's sketches", () => {
+  const edge = sketchEntityQueryString("F2BRHIJ7mc8SHqZ_70", "J6QycfFV1JXq.bottom", "EDGE");
+  assert.ok(edge.includes("EDGE") && !edge.includes("VERTEX"));
+  assert.deepEqual(sketchEntityOfQuery(edge), { entityId: "J6QycfFV1JXq.bottom", sketchFeatureId: "F2BRHIJ7mc8SHqZ_70" });
+  assert.equal(sketchEntityQueryString("FdJnBmtqls3NwN3_0", "RK46sVRHE0YK.0.start", "VERTEX"), ELI_ORIGIN);
+  assert.throws(() => sketchEntityQueryString("FdJnBmtqls3NwN3_0", "x", "FACE"));
+  const mid = namedConnectorFeature({ name: "Center-Center", sketchFeatureId: "F2BRHIJ7mc8SHqZ_70", edgeId: "J6QycfFV1JXq.bottom", inference: "MID_POINT", rootFeatureId: "FQA8mmSOdrz1QlO_70" });
+  const byId = Object.fromEntries(mid.parameters.map((item) => [item.parameterId, item]));
+  assert.equal(byId.entityInferenceType.value, "MID_POINT");
+  assert.equal(byId.originQuery.queries[0].queryString, edge);
+  const arc = namedConnectorFeature({ name: "Hole", sketchFeatureId: "F2BRHIJ7mc8SHqZ_70", edgeId: "c1", inference: "CENTER" });
+  assert.equal(Object.fromEntries(arc.parameters.map((item) => [item.parameterId, item])).entityInferenceType.value, "CENTER");
+
+  const sketch = {
+    featureId: "F2BRHIJ7mc8SHqZ_70",
+    entities: [
+      { btType: "BTMSketchCurveSegment-155", entityId: "J6QycfFV1JXq.bottom", startPointId: "J6QycfFV1JXq.bottom.start", endPointId: "J6QycfFV1JXq.bottom.end", isConstruction: true },
+      { btType: "BTMSketchCurve-4", entityId: "c1", centerId: "c1.center" },
+      { btType: "BTMSketchPoint-158", entityId: "AYsRAtO3mUlq.middle", isConstruction: true },
+    ],
+  };
+  assert.deepEqual(sketchPointIds(sketch), ["J6QycfFV1JXq.bottom.start", "J6QycfFV1JXq.bottom.end", "c1.center", "AYsRAtO3mUlq.middle"]);
+  assert.deepEqual(sketchCurveIds(sketch), ["J6QycfFV1JXq.bottom", "c1"]);
+  const script = matchPicksScript(["ZoTBo", "AYsRAtO3mUlq.middle"], [sketch]);
+  assert.match(script, /"AYsRAtO3mUlq\.middle"/);
+  assert.match(script, /var curves = \[\["F2BRHIJ7mc8SHqZ_70", "J6QycfFV1JXq\.bottom"\]/);
+  assert.match(script, /MID_POINT/);
+});
+
+test("a midpoint connector is re-pointed to the posted sketch too", () => {
+  const features = jobFeatures();
+  const cabinet = groupCabinets(features).cabinets.find((item) => item.rootId === "FshapeA000000000_1");
+  const added = namedConnectorFeature({ name: "Front Middle", sketchFeatureId: "FsketchA00000000_1", edgeId: "FsketchA00000000_1front", inference: "MID_POINT", rootFeatureId: "FshapeA000000000_1" });
+  const plan = planSave({ cabinet, namespaceFor, connectors: [added] });
+  assert.equal(plan.ok, true, plan.error);
+  const last = plan.items[plan.items.length - 1];
+  const posted = remapFeatureRefs(structuredClone(last.feature), new Map([["FsketchA00000000_1", "Fs1"], ["FshapeA000000000_1", "Fr1"]]));
+  const origin = posted.parameters.find((item) => item.parameterId === "originQuery").queries[0].queryString;
+  assert.ok(splitCompressed(origin).body.includes("Fs1wireOp") && origin.includes("EDGE"));
 });

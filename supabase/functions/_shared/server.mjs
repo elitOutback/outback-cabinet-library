@@ -727,12 +727,20 @@ async function connectorsToAdd(session, deps, source, cabinet, featureIds, wante
   const matches = (await runScript(session, deps, source, matchPicksScript(rows.map((row) => row.pickId), sketches))) || {};
   const root = cabinet.features.find(isCabinetRoot);
   return rows.map((row) => {
-    const hit = matches[row.pickId];
-    if (!hit?.s || !hit?.p) {
-      throw new HttpError(400, `The point picked for "${row.name}" is not a point of this cabinet's sketch. Pick a corner of the cabinet's floor sketch.`);
-    }
-    return namedConnectorFeature({ name: row.name, sketchFeatureId: hit.s, pointId: hit.p, rootFeatureId: root?.featureId });
+    const hit = matches[row.pickId] || { kind: "missing" };
+    if (hit.s && hit.p) return namedConnectorFeature({ name: row.name, sketchFeatureId: hit.s, pointId: hit.p, rootFeatureId: root?.featureId });
+    if (hit.s && hit.e) return namedConnectorFeature({ name: row.name, sketchFeatureId: hit.s, edgeId: hit.e, inference: hit.c, rootFeatureId: root?.featureId });
+    throw new HttpError(400, pickProblem(row.name, hit.kind));
   });
+}
+
+/** Plain words for a connector pick that is not on one of the cabinet's sketches. */
+function pickProblem(name, kind) {
+  const tail = "Pick a point or line of one of this cabinet's own sketches (a line gives its midpoint, an arc its center).";
+  if (kind === "vertex") return `The point picked for "${name}" is not on any of this cabinet's sketches (it may belong to another cabinet or a part). ${tail}`;
+  if (kind === "edge") return `The edge picked for "${name}" is not a line of this cabinet's sketches. ${tail}`;
+  if (kind === "missing") return `The pick for "${name}" is not in this Part Studio any more (it changed after you clicked it). Click it again.`;
+  return `The pick for "${name}" is a ${kind || "face"}, not a point. ${tail}`;
 }
 
 function pickCheckScript(pickId) {

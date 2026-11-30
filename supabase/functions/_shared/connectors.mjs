@@ -25,11 +25,17 @@ function typeName(text) {
 
 /** query=qCompressed(...) for a sketch point, the form Onshape writes for a picked sketch vertex. */
 export function sketchPointQueryString(sketchFeatureId, pointId) {
+  return sketchEntityQueryString(sketchFeatureId, pointId, "VERTEX");
+}
+
+/** Same form for a sketch line or arc (entityType EDGE), used for connectors at a midpoint or center. */
+export function sketchEntityQueryString(sketchFeatureId, pointId, entityType = "VERTEX") {
   if (!SAFE_ID.test(sketchFeatureId) || !SAFE_POINT.test(pointId)) throw new Error("bad sketch point");
+  if (entityType !== "VERTEX" && entityType !== "EDGE") throw new Error("bad entity type");
   const tokens = [
     typeName("Query"),
     { kind: "M", raw: "5" },
-    word("entityType"), typeName("EntityType"), word("VERTEX"),
+    word("entityType"), typeName("EntityType"), word(entityType),
     word("historyType"), word("CREATION"),
     word("operationId"), typeName("Id"), { kind: "A", raw: "1" },
     { kind: "S", parts: [{ text: sketchFeatureId }, { text: "wireOp" }] },
@@ -62,7 +68,10 @@ const boolP = (parameterId, value) => ({ btType: "BTMParameterBoolean-144", para
 const qty = (parameterId, expression) => ({ btType: "BTMParameterQuantity-147", parameterId, expression, value: 0, isInteger: false });
 
 /** A top-level Mate Connector feature at a sketch point (copy of the shape of Eli's "Front Left Corner"). */
-export function namedConnectorFeature({ name, sketchFeatureId, pointId, rootFeatureId }) {
+export function namedConnectorFeature({ name, sketchFeatureId, pointId, edgeId, inference, rootFeatureId }) {
+  // A sketch point: the point itself. A sketch line: its midpoint. An arc or circle: its center.
+  const origin = edgeId ? sketchEntityQueryString(sketchFeatureId, edgeId, "EDGE") : sketchPointQueryString(sketchFeatureId, pointId);
+  const inferenceType = edgeId ? (inference === "CENTER" ? "CENTER" : "MID_POINT") : "POINT";
   return {
     btType: "BTMFeature-134",
     featureType: "mateConnector",
@@ -73,8 +82,8 @@ export function namedConnectorFeature({ name, sketchFeatureId, pointId, rootFeat
     subFeatures: [],
     parameters: [
       enumP("originType", "OriginCreationType", "ON_ENTITY"),
-      list("originQuery", [q(sketchPointQueryString(sketchFeatureId, pointId))]),
-      enumP("entityInferenceType", "EntityInferenceType", "POINT"),
+      list("originQuery", [q(origin)]),
+      enumP("entityInferenceType", "EntityInferenceType", inferenceType),
       list("secondaryOriginQuery"),
       list("originAdditionalQuery"),
       boolP("realign", false),
@@ -121,41 +130,87 @@ export function sketchPointIds(sketch) {
   return [...new Set(ids)].filter((id) => SAFE_POINT.test(id));
 }
 
+/** Every line / arc / circle id of a sketch (not points, not text). */
+export function sketchCurveIds(sketch) {
+  const ids = [];
+  for (const entity of sketch?.entities || []) {
+    if (/SketchCurve/.test(String(entity.btType || "")) && entity.entityId) ids.push(String(entity.entityId));
+  }
+  return [...new Set(ids)].filter((id) => SAFE_POINT.test(id));
+}
+
 /**
- * FeatureScript that matches picked vertices to sketch points of the cabinet. A pick matches a
- * point when it is that sketch vertex, or sits on the same spot (a part corner on the floor line
- * counts as the sketch corner under it). Returns { pickId: { s: sketchId, p: pointId } }.
+ * FeatureScript that matches picks to the cabinet's own sketches (every profile sketch of the
+ * cabinet, construction geometry too). A pick can be:
+ *   - a sketch point / vertex (line end, arc center, lone point): that point. A vertex on the same
+ *     spot counts too (a part corner sitting on a sketch corner).
+ *   - a sketch line: its midpoint. An arc or circle: its center.
+ *   - a sketch entity id instead of a model id (what a pick made while editing the sketch can send).
+ * Returns { pickId: { s, p } | { s, e, c: "MID_POINT" | "CENTER" } | { kind } } where kind says
+ * what the pick was when it is not one of the cabinet's sketch points or lines.
  */
 export function matchPicksScript(pickIds, sketches) {
   for (const id of pickIds) if (!/^[A-Za-z0-9+/._-]{1,64}$/.test(id)) throw new Error("bad pick id");
-  const rows = [];
+  const points = [];
+  const curves = [];
   for (const sketch of sketches) {
     if (!SAFE_ID.test(sketch.featureId)) continue;
-    for (const pointId of sketchPointIds(sketch)) rows.push(`["${sketch.featureId}", "${pointId}"]`);
+    for (const pointId of sketchPointIds(sketch)) points.push(`["${sketch.featureId}", "${pointId}"]`);
+    for (const curveId of sketchCurveIds(sketch)) curves.push(`["${sketch.featureId}", "${curveId}"]`);
   }
   return `function(context is Context, queries) {
   var out = {};
-  var points = [${rows.join(", ")}];
+  var points = [${points.join(", ")}];
+  var curves = [${curves.join(", ")}];
   for (var pick in [${pickIds.map((id) => `"${id}"`).join(", ")}]) {
-    var pq = { "queryType" : QueryType.TRANSIENT, "transientId" : pick } as Query;
-    if (size(evaluateQuery(context, pq)) == 0) continue;
-    var at = evVertexPoint(context, { "vertex" : pq });
-    var best = undefined;
-    var bestExact = false;
+    // a sketch entity id sent as the pick
+    var hit = undefined;
     for (var row in points) {
-      var vq = sketchEntityQuery(makeId(row[0]), EntityType.VERTEX, row[1]);
-      var found = evaluateQuery(context, vq);
-      if (size(found) == 0) continue;
-      var exact = transientQueriesToStrings(found[0]) == pick;
-      var p = evVertexPoint(context, { "vertex" : found[0] });
-      if (exact || norm(p - at) < 1e-5 * meter) {
-        if (best == undefined || (exact && !bestExact)) {
-          best = { "s" : row[0], "p" : row[1] };
-          bestExact = exact;
-        }
+      if (row[1] == pick && size(evaluateQuery(context, sketchEntityQuery(makeId(row[0]), EntityType.VERTEX, row[1]))) > 0) hit = { "s" : row[0], "p" : row[1] };
+    }
+    for (var row in curves) {
+      if (hit == undefined && row[1] == pick) {
+        var ce = evaluateQuery(context, sketchEntityQuery(makeId(row[0]), EntityType.EDGE, row[1]));
+        if (size(ce) > 0) hit = { "s" : row[0], "e" : row[1], "c" : (evCurveDefinition(context, { "edge" : ce[0] }) is Line) ? "MID_POINT" : "CENTER" };
       }
     }
-    if (best != undefined) out[pick] = best;
+    if (hit != undefined) { out[pick] = hit; continue; }
+    var pq = { "queryType" : QueryType.TRANSIENT, "transientId" : pick } as Query;
+    if (size(evaluateQuery(context, pq)) == 0) { out[pick] = { "kind" : "missing" }; continue; }
+    if (size(evaluateQuery(context, qEntityFilter(pq, EntityType.VERTEX))) > 0) {
+      var at = evVertexPoint(context, { "vertex" : pq });
+      var best = undefined;
+      var bestExact = false;
+      for (var row in points) {
+        var found = evaluateQuery(context, sketchEntityQuery(makeId(row[0]), EntityType.VERTEX, row[1]));
+        if (size(found) == 0) continue;
+        var exact = transientQueriesToStrings(found[0]) == pick;
+        var p = evVertexPoint(context, { "vertex" : found[0] });
+        if (exact || norm(p - at) < 1e-5 * meter) {
+          if (best == undefined || (exact && !bestExact)) {
+            best = { "s" : row[0], "p" : row[1] };
+            bestExact = exact;
+          }
+        }
+      }
+      out[pick] = best == undefined ? { "kind" : "vertex" } : best;
+      continue;
+    }
+    if (size(evaluateQuery(context, qEntityFilter(pq, EntityType.EDGE))) > 0) {
+      for (var row in curves) {
+        if (hit != undefined) break;
+        var ce = evaluateQuery(context, sketchEntityQuery(makeId(row[0]), EntityType.EDGE, row[1]));
+        if (size(ce) > 0 && transientQueriesToStrings(ce[0]) == pick) {
+          hit = { "s" : row[0], "e" : row[1], "c" : (evCurveDefinition(context, { "edge" : ce[0] }) is Line) ? "MID_POINT" : "CENTER" };
+        }
+      }
+      out[pick] = hit == undefined ? { "kind" : "edge" } : hit;
+      continue;
+    }
+    var kind = "face";
+    if (size(evaluateQuery(context, qBodyType(qEntityFilter(pq, EntityType.BODY), BodyType.MATE_CONNECTOR))) > 0) kind = "mate connector";
+    else if (size(evaluateQuery(context, qEntityFilter(pq, EntityType.BODY))) > 0) kind = "part";
+    out[pick] = { "kind" : kind };
   }
   return out;
 }`;
