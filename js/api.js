@@ -94,4 +94,7 @@ export const api = {
   save(body) {
     return request("/save", { method: "POST", body });
   },
+  updateTools(dryRun) {
+    return request("/library/update-tools", { method: "POST", body: { dryRun } });
+  },
 };
