@@ -392,7 +392,7 @@ function insertForm(category, cabinet) {
   template.hidden = mode.value !== "full";
   const blank = document.createElement("option");
   blank.value = "";
-  blank.textContent = "Drawing template";
+  blank.textContent = "Drawing: Landscape Letter";
   template.append(blank);
   mode.addEventListener("change", () => {
     writeSettings({ insertMode: mode.value });
@@ -400,7 +400,7 @@ function insertForm(category, cabinet) {
     if (mode.value === "full") loadTemplates(template);
   });
   if (mode.value === "full") loadTemplates(template);
-  const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Back left corner";
+  const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Front center";
   const pickStatus = document.createElement("div");
   pickStatus.dataset.pickStatus = "1";
   const status = document.createElement("div");
@@ -463,6 +463,10 @@ function insertForm(category, cabinet) {
       const point = result.connector ? `"${result.connector}"` : "back left corner";
       const where = result.placedAtPick ? `with its ${point} on the picked point` : `with its ${point} on the origin`;
       const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.${callsLine(result)}`];
+      if (result.assembly?.names) {
+        const a = result.assembly;
+        lines.push(`Built ${a.names.cabinet} (box${a.created?.units?.length ? ` + ${a.created.units.length} door/drawer` : ""})${a.created?.drawing ? `, drawing ${a.names.drawing}` : ""}${a.created?.job ? ", added to Job" : ""}. Parts took ${a.partsCalls} calls, assembly ${a.calls}.`);
+      }
       for (const warning of result.warnings || []) lines.push(warning);
       setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
       bridge.showBubble(`Inserted ${cabinet.name}.`);
@@ -523,10 +527,11 @@ function insertExtras() {
   };
 }
 
+// null = server default (Landscape Letter from Cabinet Drawings), false = no drawing
 function selectedTemplate() {
   const settings = readSettings();
-  if (!settings.drawingTemplate) return null;
-  return settings.drawingTemplate;
+  if (settings.drawingTemplate === "none") return false;
+  return settings.drawingTemplate || null;
 }
 
 function callsLine(result) {
@@ -540,18 +545,24 @@ async function loadTemplates(select) {
     select.replaceChildren();
     const blank = document.createElement("option");
     blank.value = "";
-    blank.textContent = payload.templates?.length ? "Drawing template" : (payload.note || "No Cabinet Drawing templates");
+    blank.textContent = payload.templates?.length ? `Drawing: ${payload.templates[0].name} (default)` : (payload.note || "No Cabinet Drawing templates");
     select.append(blank);
+    const none = document.createElement("option");
+    none.value = "none";
+    none.textContent = "No drawing";
+    select.append(none);
     for (const item of payload.templates || []) {
       const option = document.createElement("option");
       option.value = item.elementId;
       option.textContent = item.name;
       select.append(option);
     }
-    if (current) select.value = current;
+    const saved = readSettings().drawingTemplate;
+    if (saved === "none") select.value = "none";
+    else if (current) select.value = current;
     select.onchange = () => {
       const item = (payload.templates || []).find((row) => row.elementId === select.value);
-      writeSettings({ drawingTemplate: item || null, insertMode: "full" });
+      writeSettings({ drawingTemplate: select.value === "none" ? "none" : item || null, insertMode: "full" });
     };
   } catch (error) {
     select.options[0].textContent = error.message;

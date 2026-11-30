@@ -1,29 +1,47 @@
 /**
- * Full-assembly insert, as a list of Onshape calls. The server runs the list.
- * Nothing here calls Onshape, so the call count is testable.
+ * Full-assembly insert: the pieces the server needs to build a cabinet's
+ * assemblies and drawing after its parts are in the Part Studio. Nothing here
+ * calls Onshape, so it is unit-testable.
  *
- * Document tab folders are not in the public Documents API (the generated client
- * has no create-folder method; a 2025 Onshape forum answer says the same).
- * Tabs are named "Cab N - ..." instead. GET /documents/.../contents can read
- * folders that already exist; it does not create them.
+ * What was checked live in the test doc (2026-11-30):
+ * - Tab folders are not in the public Documents API, so tabs are named
+ *   "Cab N - Box", "Cab N - Drawer 1", ... and sit together in the tab list.
+ * - A composite part goes into an assembly by its partId (POST .../transformedinstances,
+ *   one call per assembly for any number of instances). The assembly definition only
+ *   lists composite instances with includeNonSolids=true.
+ * - Part Studio mate connectors made by the cabinet tools are referenced in a mate as
+ *   BTMPartStudioMateConnectorQuery-1324 with featureId = the connector's operation id
+ *   (e.g. "Fxxx_4.unit0.mc") and path = [subassembly instance, part instance].
+ * - Mate limits: revolute uses limitAxialZMin / limitAxialZMax, slider uses
+ *   limitZMin / limitZMax (read back from a mate Eli made in Assembly 1).
+ * - POST /drawings/.../create takes the assembly and a .dwt template blob in one call.
  */
 
 export const JOB_ASSEMBLY_NAME = "Job";
-export const LANDSCAPE_LETTER = "A";
+export const DEFAULT_TEMPLATE_NAME = /landscape letter/i;
 
-const PAIR = /^(.*) (Hinge|Slide|Center)$/;
+const PAIR = /^(.*) (Hinge|Slide|Center)( Opening)?$/;
 
-export function unitsFromConnectors(connectorNames) {
-  const names = new Set(connectorNames || []);
+/**
+ * Pair the cabinet's tool-made connectors: "Cab 13 Drawer 1 Slide" (on the drawer)
+ * with "Cab 13 Drawer 1 Slide Opening" (on the cabinet box).
+ * connectors: [{ id, name }] where id is the assembly featureId.
+ */
+export function unitsFromConnectors(connectors) {
+  const byName = new Map();
+  for (const item of connectors || []) {
+    if (item?.name && item?.id && !byName.has(item.name)) byName.set(item.name, item);
+  }
   const units = new Map();
-  for (const name of names) {
-    const match = String(name).match(PAIR);
-    if (!match || match[1] === "") continue;
-    const opening = `${match[1]} ${match[2]} Opening`;
-    if (!names.has(opening)) continue;
-    if (!units.has(match[1])) units.set(match[1], { name: match[1], pairs: [] });
+  for (const [name, item] of byName) {
+    const match = name.match(PAIR);
+    if (!match || match[3] || !match[1]) continue;
+    const opening = byName.get(`${name} Opening`);
+    if (!opening) continue;
+    const unitName = match[1];
     const kind = match[2] === "Hinge" ? "revolute" : match[2] === "Slide" ? "slider" : "fastened";
-    units.get(match[1]).pairs.push({ kind, a: name, b: opening });
+    if (!units.has(unitName)) units.set(unitName, { name: unitName, pairs: [] });
+    units.get(unitName).pairs.push({ kind, unitSide: item, boxSide: opening });
   }
   return [...units.values()].map((unit) => ({
     ...unit,
@@ -31,7 +49,16 @@ export function unitsFromConnectors(connectorNames) {
   }));
 }
 
-function tabName(number, role, unitName) {
+/** "Cab 13 Drawer 1 Slide" -> "13" */
+export function cabinetNumberFromConnectors(connectors) {
+  for (const item of connectors || []) {
+    const match = String(item?.name || "").match(/^Cab (\S+) (Door|Drawer|Rollout)\b/i);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+export function tabName(number, role, unitName) {
   const prefix = `Cab ${number}`;
   if (role === "box") return `${prefix} - Box`;
   if (role === "cabinet") return prefix;
@@ -41,87 +68,126 @@ function tabName(number, role, unitName) {
   return `${prefix} - ${word} ${index}`;
 }
 
-/**
- * Minimum Onshape calls for one full-assembly insert after the parts are in
- * the Part Studio. Retries add more and are counted when they happen.
- */
-export function assemblyPlan({
-  cabinetNumber,
-  connectorNames = [],
-  elementNames = [],
-  template = null,
-}) {
-  const units = unitsFromConnectors(connectorNames);
-  const createJob = !elementNames.includes(JOB_ASSEMBLY_NAME);
-  const steps = [
-    { op: "parts" },
-    { op: "metadata" },
-    { op: "elements" },
-  ];
-  steps.push({ op: "createAssembly", name: tabName(cabinetNumber, "box"), role: "box" });
+/** Box composite: "Kitchen Base (#13)". Unit composite: "Cab 13 Drawer 1". */
+export function compositesFor(parts, number, units) {
+  const composites = (parts || []).filter((part) => String(part.bodyType || "").toLowerCase() === "composite");
+  const box = composites.find((part) => String(part.name || "").trim().endsWith(`(#${number})`)) || null;
+  const unitParts = new Map();
   for (const unit of units) {
-    steps.push({ op: "createAssembly", name: tabName(cabinetNumber, unit.role, unit.name), role: unit.role, unit: unit.name });
+    const part = composites.find((item) => String(item.name || "").trim().toLowerCase() === unit.name.toLowerCase());
+    if (part) unitParts.set(unit.name, part);
   }
-  steps.push({ op: "createAssembly", name: tabName(cabinetNumber, "cabinet"), role: "cabinet" });
-  if (createJob) steps.push({ op: "createAssembly", name: JOB_ASSEMBLY_NAME, role: "job" });
-  steps.push({ op: "instance", into: "box" });
-  for (const unit of units) steps.push({ op: "instance", into: unit.name });
-  steps.push({ op: "instance", into: "cabinet", what: "box" });
-  for (const unit of units) steps.push({ op: "instance", into: "cabinet", what: unit.name });
-  steps.push({ op: "instance", into: "job", what: "cabinet" });
-  steps.push({ op: "definition", assembly: "cabinet" });
-  for (const unit of units) {
-    for (const pair of unit.pairs) steps.push({ op: "mate", kind: pair.kind, unit: unit.name });
-  }
-  steps.push({ op: "drawing", template: Boolean(template) });
-  steps.push({ op: "sheet", size: LANDSCAPE_LETTER });
-  return {
-    cabinetNumber: String(cabinetNumber),
-    units,
-    createJob,
-    folders: "name-prefix",
-    names: {
-      box: tabName(cabinetNumber, "box"),
-      cabinet: tabName(cabinetNumber, "cabinet"),
-      drawing: tabName(cabinetNumber, "drawing"),
-      job: JOB_ASSEMBLY_NAME,
-      units: units.map((unit) => tabName(cabinetNumber, unit.role, unit.name)),
-    },
-    steps,
-    calls: steps.length,
-  };
-}
-
-/** Parts-only insert once the library listing is warm. */
-export function partsOnlyInsertCalls({ featureCount, usesConnector = true, toolLookup = false }) {
-  return 1 + (usesConnector ? 1 : 0) + 1 + (toolLookup ? 1 : 0) + featureCount;
+  return { box, unitParts };
 }
 
 /**
- * Mate feature. Limits use the parameter ids an Onshape employee showed on a
- * limited revolute mate (limitsEnabled, limitAxialZMin, limitAxialZMax).
- * Slider uses those same ids with an inch expression. That slider mapping is
- * not a separate example in the assemblies guide.
+ * The Onshape calls a full-assembly build makes after the parts are posted:
+ * 4 reads (connectors, parts, properties, tabs), one create per assembly,
+ * one instance call per assembly, one mate per connector pair, one drawing.
  */
-export function mateFeature({ name, kind, featureIdA, featureIdB, limitExpression }) {
+export function assemblyCallCount({ unitCount, pairCount = unitCount, createJob = true, drawing = true }) {
+  const assemblies = 2 + unitCount + (createJob ? 1 : 0);
+  const instanceCalls = 1 + unitCount + 1 + 1;
+  // + 1 to copy Title 1-3 onto the cabinet assembly for the drawing's title block.
+  return 4 + assemblies + instanceCalls + pairCount + 1 + (drawing ? 1 : 0);
+}
+
+const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+/** Body for POST .../transformedinstances: every instance at its Part Studio spot. */
+export function instancesBody(instances) {
+  return { transformGroups: [{ transform: IDENTITY, instances }] };
+}
+
+export function partInstance(documentId, elementId, partId) {
+  return { documentId, elementId, partId, isAssembly: false, isWholePartStudio: false };
+}
+
+export function assemblyInstance(documentId, elementId) {
+  return { documentId, elementId, isAssembly: true };
+}
+
+/** Path of each new instance, in the order sent. */
+export function insertedPaths(response) {
+  return (response?.insertResponses || []).map((row) => row?.path || []);
+}
+
+function quantity(value, unit) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  if (/[a-z]/i.test(text)) return text;
+  const number = Number(text);
+  if (!Number.isFinite(number) || number <= 0) return null;
+  return `${number} ${unit}`;
+}
+
+/** Limit for a pair, from the unit composite's Hinge Angle / Drawer Extension. */
+export function limitFor(kind, properties) {
+  if (kind === "revolute") return quantity(properties?.["Hinge Angle"], "deg") || "110 deg";
+  if (kind === "slider") return quantity(properties?.["Drawer Extension"], "in");
+  return null;
+}
+
+/** GET /metadata/.../p -> { partId: { "Hinge Angle": "110", ... } } */
+export function propertiesByPart(metadata) {
+  const out = {};
+  for (const item of metadata?.items || []) {
+    if (!item?.partId) continue;
+    const props = {};
+    for (const property of item.properties || []) {
+      if (property?.name) props[property.name] = property.value;
+    }
+    out[item.partId] = props;
+  }
+  return out;
+}
+
+/**
+ * Onshape's standard property ids (the same on parts and assemblies, read live).
+ * Eli's Cabinet Drawings templates fill the title block from the sheet's model
+ * Title 1 / Title 2 / Title 3, so the cabinet assembly gets the box composite's values.
+ */
+export const TITLE_PROPERTY_IDS = {
+  "Title 1": "57f3fb8efa3416c06701d616",
+  "Title 2": "57f3fb8efa3416c06701d617",
+  "Title 3": "57f3fb8efa3416c06701d618",
+  Project: "57f3fb8efa3416c06701d613",
+  Description: "57f3fb8efa3416c06701d60e",
+};
+
+/** Body for POST /metadata/d/.../e/{assembly}: copy the title fields that have a value. */
+export function titleMetadataBody(boxProperties) {
+  const properties = [];
+  for (const [name, propertyId] of Object.entries(TITLE_PROPERTY_IDS)) {
+    const value = boxProperties?.[name];
+    if (value != null && String(value).trim() !== "") properties.push({ propertyId, value: String(value) });
+  }
+  return properties.length ? { properties } : null;
+}
+
+function connectorQuery(featureId, path) {
+  return { btType: "BTMPartStudioMateConnectorQuery-1324", featureId, queryData: "", path };
+}
+
+/**
+ * Mate between the unit's connector and the box's "... Opening" connector.
+ * Revolute: 0 to Hinge Angle about Z. Slider: 0 to Drawer Extension along Z.
+ */
+export function mateFeature({ name, kind, unitSide, boxSide, limitExpression }) {
   const value = kind === "slider" ? "SLIDER" : kind === "revolute" ? "REVOLUTE" : "FASTENED";
   const parameters = [
     { btType: "BTMParameterEnum-145", parameterId: "mateType", enumName: "Mate type", value, namespace: "" },
     {
       btType: "BTMParameterQueryWithOccurrenceList-67",
       parameterId: "mateConnectorsQuery",
-      queries: [featureIdA, featureIdB].map((featureId) => ({
-        btType: "BTMFeatureQueryWithOccurrence-157",
-        path: [],
-        featureId,
-        queryData: "",
-      })),
+      queries: [connectorQuery(unitSide.featureId, unitSide.path), connectorQuery(boxSide.featureId, boxSide.path)],
     },
   ];
   if (kind !== "fastened" && limitExpression) {
+    const [min, max, zero] = kind === "slider" ? ["limitZMin", "limitZMax", "0 in"] : ["limitAxialZMin", "limitAxialZMax", "0 deg"];
     parameters.push({ btType: "BTMParameterBoolean-144", parameterId: "limitsEnabled", value: true });
-    parameters.push({ btType: "BTMParameterNullableQuantity-807", parameterId: "limitAxialZMin", expression: kind === "slider" ? "0 in" : "0 deg", isNull: false });
-    parameters.push({ btType: "BTMParameterNullableQuantity-807", parameterId: "limitAxialZMax", expression: limitExpression, isNull: false });
+    parameters.push({ btType: "BTMParameterNullableQuantity-807", parameterId: min, expression: zero, isNull: false });
+    parameters.push({ btType: "BTMParameterNullableQuantity-807", parameterId: max, expression: limitExpression, isNull: false });
   }
   return {
     btType: "BTFeatureDefinitionCall-1406",
@@ -131,49 +197,71 @@ export function mateFeature({ name, kind, featureIdA, featureIdB, limitExpressio
       name,
       suppressed: false,
       namespace: "",
-      version: 2,
-      returnAfterSubfeatures: false,
-      subFeatures: [],
       parameters,
     },
   };
 }
 
-/**
- * Drawing create body. The drawings guide shows a template drawing and an
- * assembly drawing as two different examples. Both sets of fields are sent
- * together here. Whether Onshape accepts that combination was not called
- * from this environment.
- */
-export function drawingCreateBody({ name, assemblyElementId, template }) {
+/** One call: drawing of the assembly on the chosen template (verified live). */
+export function drawingCreateBody({ name, documentId, workspaceId, assemblyElementId, template }) {
   const body = {
     drawingName: name,
+    documentId,
+    workspaceId,
     elementId: assemblyElementId,
+    modelType: "assembly",
+    referenceType: 2,
     views: "one",
   };
-  if (template?.documentId) {
+  if (template?.documentId && template?.elementId) {
     body.templateDocumentId = template.documentId;
-    body.templateWorkspaceId = template.workspaceId;
+    if (template.versionId) body.templateVersionId = template.versionId;
+    else body.templateWorkspaceId = template.workspaceId;
     body.templateElementId = template.elementId;
   }
   return body;
 }
 
-export function landscapeLetterEdit(logicalId = "1") {
-  return {
-    description: "Landscape letter",
-    jsonRequests: [
-      {
-        messageName: "onshapeEditSheets",
-        formatVersion: "2021-01-01",
-        sheets: [{ logicalId, size: LANDSCAPE_LETTER }],
-      },
-    ],
-  };
+/** Template tabs of the Cabinet Drawings document: .dwt / .dwg files and drawings. */
+export function templatesFrom(elements, documentId, workspaceId) {
+  return (Array.isArray(elements) ? elements : [])
+    .filter((element) => {
+      const type = String(element.elementType || element.type || "").toUpperCase();
+      if (type === "DRAWING") return true;
+      if (type === "APPLICATION") return /drawing/i.test(String(element.dataType || ""));
+      if (type === "BLOB") return /\.dw[tg]$/i.test(String(element.name || ""));
+      return false;
+    })
+    .map((element) => ({
+      name: String(element.name || "").replace(/\.dw[tg]$/i, ""),
+      documentId,
+      workspaceId,
+      elementId: element.id || element.elementId,
+    }))
+    .sort((a, b) => Number(DEFAULT_TEMPLATE_NAME.test(b.name)) - Number(DEFAULT_TEMPLATE_NAME.test(a.name)) || a.name.localeCompare(b.name));
 }
 
-export function limitFor(kind, properties) {
-  if (kind === "revolute") return properties?.hingeAngle || "110 deg";
-  if (kind === "slider") return properties?.drawerExtension || null;
-  return null;
+/**
+ * FeatureScript: the mate connectors the given features made, as
+ * [assembly featureId, name] pairs. Ids are checked before they go in.
+ */
+export function connectorIdsScript(featureIds) {
+  const ids = (featureIds || []).filter((id) => /^[A-Za-z0-9_]{1,40}$/.test(id));
+  const list = ids.map((id) => `"${id}"`).join(", ");
+  return `function(context is Context, queries) {
+  var out = [];
+  for (var fid in [${list}]) {
+    for (var mc in evaluateQuery(context, qBodyType(qCreatedBy(makeId(fid), EntityType.BODY), BodyType.MATE_CONNECTOR))) {
+      var opId = lastModifyingOperationId(context, mc);
+      var parts = [];
+      for (var i = 0; i < size(opId); i += 1) {
+        if (opId[i] != "mateConnectorOp") parts = append(parts, opId[i]);
+      }
+      var s = "";
+      for (var i = 0; i < size(parts); i += 1) s = s ~ (i == 0 ? "" : ".") ~ parts[i];
+      out = append(out, [s, getProperty(context, { "entity" : mc, "propertyType" : PropertyType.NAME })]);
+    }
+  }
+  return out;
+}`;
 }

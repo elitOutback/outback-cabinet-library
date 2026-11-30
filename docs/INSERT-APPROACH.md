@@ -20,7 +20,9 @@ Features name the Feature Studio they come from. In a job that holds its own too
 
 The base sketch of the cabinet (the one the Cabinet Shape plan uses) is put on its own mate connector:
 
-- In the library the sketch's own mate connector sits on the origin. Save also adds one named connector, Front center, at the midpoint of the main face edge (Z up, X rotated onto that edge). A connector named Back left corner is not copied. Connectors you named are copied.
+- Floor plan sketches sit on the Top plane, with no mate connector of their own (older inserts put one at the Origin; it got in the way). Insert slides the sketch on the Top plane, or puts it on a connector only when the pick is off the floor. Save also adds one named connector, Front center, at the midpoint of the main face edge (X to the right, Z up, Y into the cabinet). A connector named Back left corner is not copied. Connectors you named are copied.
+- Full assembly (Insert: Full assembly) builds Cab N - Box, one assembly per door, drawer and rollout, the Cab N assembly with revolute (0 to Hinge Angle) and slider (0 to Drawer Extension) mates, adds Cab N to the Job assembly, and makes a Cab N drawing from the Cabinet Drawings templates (Landscape Letter unless another is picked). Title 1-3, Project and Description are copied from the box composite onto Cab N so the title block fills. The box is not fixed (Onshape ignores fix on insert by API); fix it by hand if you want.
+- `scripts/migrate-front-center.mjs` cleans an existing library: sketches back on the Top plane, Front center added. Dry run unless `--apply`; the live library also needs `--confirm-library`.
 - On insert the chosen connector's point lands on the vertex you picked. With no choice, that connector is Front center when the cabinet has one.
 
 Back left is read from the cabinet's main face (the first face picked on the Cabinet Shape): stand in front of that face; back is away from it and left is your left. Without a main face the panel uses the lowest X and highest Y of the sketch. Height offsets and rotation on a base sketch's own mate connector are kept.

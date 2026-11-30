@@ -21,6 +21,7 @@ Pick a category. Categories are the Part Studio tabs in CABINET LIBRARY, such as
 Every card has a **Room** box and two buttons. A cabinet that has named mate connectors also has an **Insert by** list.
 
 - **Insert by**: the point of the cabinet that lands on your pick. **Front center** is chosen when the cabinet has it. Other connectors you added, such as Center-Center, stay in the list. **Back left corner** is still there if you want the old point.
+- **Insert**: **Parts only** puts the parts in the Part Studio. **Full assembly** also builds the Cab N assemblies, mates, Job assembly and a drawing. Pick the drawing template under it (Landscape Letter is the default) or No drawing. Full assembly costs about 12 more Onshape calls plus 3 for each door, drawer or rollout.
 - **Insert**: Parts only puts the cabinet in the Part Studio and stops. Full assembly also builds the Cab N assemblies and a drawing. The line under the buttons ends with the Onshape call count for that action.
 - **Library document** at the top is the document the panel reads. It is remembered in this browser. The default is the company CABINET LIBRARY. Change it only when you mean to.
 - **Insert at picked point**: click a corner (vertex) in the model first, then press the button. If no point is picked yet, the panel asks you to click one and waits up to a minute. The chosen point lands on that vertex.

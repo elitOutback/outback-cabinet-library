@@ -76,7 +76,7 @@ export function isBuiltInBackLeftConnector(feature) {
   return feature?.featureType === "mateConnector" && /^back left corner$/i.test(String(feature.name || "").trim());
 }
 
-export function namedConnectorFeature({ name, sketchFeatureId, pointId, edgeId, inference, rootFeatureId, rotation }) {
+export function namedConnectorFeature({ name, sketchFeatureId, pointId, edgeId, inference, rootFeatureId, turn = null }) {
   // A sketch point: the point itself. A sketch line: its midpoint. An arc or circle: its center.
   const origin = edgeId ? sketchEntityQueryString(sketchFeatureId, edgeId, "EDGE") : sketchPointQueryString(sketchFeatureId, pointId);
   const inferenceType = edgeId ? (inference === "CENTER" ? "CENTER" : "MID_POINT") : "POINT";
@@ -97,12 +97,12 @@ export function namedConnectorFeature({ name, sketchFeatureId, pointId, edgeId, 
       boolP("realign", false),
       list("primaryAxisQuery"),
       list("secondaryAxisQuery"),
-      boolP("transform", false),
+      boolP("transform", Boolean(turn)),
       qty("translationX", "0 in"),
       qty("translationY", "0 in"),
       qty("translationZ", "0 in"),
-      enumP("rotationType", "RotationType", "ABOUT_Z"),
-      qty("rotation", rotation || "0 deg"),
+      enumP("rotationType", "RotationType", turn?.rotationType || "ABOUT_Z"),
+      qty("rotation", turn?.rotation || "0 deg"),
       boolP("allowOwnerEntity", true),
       boolP("requireOwnerPart", true),
       list("ownerPart", rootFeatureId ? [q(compositePartQueryString(rootFeatureId))] : []),
@@ -113,7 +113,7 @@ export function namedConnectorFeature({ name, sketchFeatureId, pointId, edgeId, 
       qty("ny", "0"),
       qty("nz", "0"),
       boolP("flipPrimary", false),
-      enumP("secondaryAxisType", "MateConnectorAxisType", "PLUS_X"),
+      enumP("secondaryAxisType", "MateConnectorAxisType", turn?.secondaryAxisType || "PLUS_X"),
       boolP("isForSubFeature", false),
     ],
   };
@@ -261,11 +261,40 @@ export function connectorInSketch(frames) {
 }
 
 /**
- * The one connector Save adds: midpoint of the cabinet's front (main face) edge.
- * Z up is the mate connector's default primary axis (the sketch normal). X along
- * the front is the secondary axis rotated about Z onto that edge.
- * Returns null when a Front center connector is already on the cabinet.
+ * The one connector Save adds: midpoint of the cabinet's front (main face) edge,
+ * Z up, X to your right as you face the cabinet, Y into the cabinet (the Top
+ * plane's axes for a cabinet that faces -Y).
+ *
+ * A mate connector on a line's MID_POINT starts with Z along the line. Checked live
+ * (test doc, 2026-11-30): "Reorient secondary axis" +Y then 90 deg about Y gives
+ * X = -line direction and Z = sketch normal; -Y then -90 deg gives X = +line
+ * direction. The "transform" box has to be on or the turn is ignored.
+ * Returns { feature: null } when a Front center connector is already on the cabinet.
  */
+export function frontCenterTurn(segment, outline) {
+  const ex = segment.b.x - segment.a.x;
+  const ey = segment.b.y - segment.a.y;
+  const points = outline.length ? outline : [segment.a, segment.b];
+  const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+  // Out of the front = away from the middle of the outline.
+  let ox = ey;
+  let oy = -ex;
+  const mx = (segment.a.x + segment.b.x) / 2;
+  const my = (segment.a.y + segment.b.y) / 2;
+  if (ox * (mx - cx) + oy * (my - cy) < 0) {
+    ox = -ox;
+    oy = -oy;
+  }
+  // Your right hand, standing in front looking in: (-out) x up.
+  const rx = -oy;
+  const ry = ox;
+  const lineGoesRight = ex * rx + ey * ry > 0;
+  return lineGoesRight
+    ? { secondaryAxisType: "MINUS_Y", rotationType: "ABOUT_Y", rotation: "-90 deg" }
+    : { secondaryAxisType: "PLUS_Y", rotationType: "ABOUT_Y", rotation: "90 deg" };
+}
+
 export function frontCenterConnector(cabinet) {
   const features = cabinet?.features || [];
   if (features.some((feature) => feature.featureType === "mateConnector" && /^front center$/i.test(String(feature.name || "").trim()))) {
@@ -277,13 +306,12 @@ export function frontCenterConnector(cabinet) {
     return { feature: null, warning: "No front edge was found on the Cabinet Shape, so a Front center connector was not added." };
   }
   const sketch = features.find((feature) => feature.featureId === face.sketchFeatureId);
-  const segment = sketchSegments(sketch).find((item) => item.entityId === face.entityId);
-  let rotation = "0 deg";
-  if (segment) {
-    const degrees = Math.atan2(segment.b.y - segment.a.y, segment.b.x - segment.a.x) * (180 / Math.PI);
-    const rounded = Math.round(degrees * 1000) / 1000;
-    if (Math.abs(rounded) > 0.01) rotation = `${rounded} deg`;
+  const segments = sketchSegments(sketch);
+  const segment = segments.find((item) => item.entityId === face.entityId);
+  if (!segment) {
+    return { feature: null, warning: "The front edge of the Cabinet Shape is not a straight sketch line, so a Front center connector was not added." };
   }
+  const outline = segments.filter((item) => !item.construction).flatMap((item) => [item.a, item.b]);
   return {
     feature: namedConnectorFeature({
       name: FRONT_CENTER_NAME,
@@ -291,7 +319,7 @@ export function frontCenterConnector(cabinet) {
       edgeId: face.entityId,
       inference: "MID_POINT",
       rootFeatureId: root.featureId,
-      rotation,
+      turn: frontCenterTurn(segment, outline),
     }),
   };
 }
