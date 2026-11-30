@@ -6,6 +6,7 @@ import { createDb } from "./db.mjs";
 import { featureCall, groupCabinets, planInsert, planSave, remapFeatureRefs, roomNamesOf } from "./feature-copy.mjs";
 import { translateSketchGeometry } from "./sketch-placement.mjs";
 import { collectNamespaces, externalNs, localNs, parseNs } from "./namespaces.mjs";
+import { referenceUpdates, retargetNs, retargetPlan } from "./tools-version.mjs";
 import { listOverrides, specIndex, trimSpecs } from "./overrides.mjs";
 import {
   microversionOf,
@@ -329,10 +330,10 @@ function featuresPath(session, deps, documentId, workspaceId, elementId) {
 }
 
 /** Versions of a document, newest first (cached for a few minutes). */
-async function documentVersions(session, deps, documentId) {
+async function documentVersions(session, deps, documentId, { fresh = false } = {}) {
   const db = dbOf(deps);
   const key = `versions:${documentId}`;
-  const cached = await db.cacheGet(key);
+  const cached = fresh ? null : await db.cacheGet(key);
   if (cached?.payload?.list && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < VERSION_LIST_TTL_MS) {
     return cached.payload.list;
   }
@@ -367,6 +368,128 @@ async function workspaceElements(session, deps, documentId, workspaceId) {
 }
 
 /**
+ * "Update all to latest tools": every feature in every CABINET LIBRARY tab that points at an older
+ * version of the tools document is re-pointed at the newest version, one feature at a time. Then
+ * each tab is checked: a cabinet with a feature that errors now (and did not before) is put back the
+ * way it was, so one bad cabinet doesn't break the rest. Nothing is deleted.
+ */
+async function updateLibraryTools(session, deps, { dryRun = false } = {}) {
+  const library = await loadLibrary(session, deps, { refresh: true });
+  const toolsDoc = toolsDocumentId(deps);
+  const latest = await latestTools(session, deps, { fresh: true });
+  if (!latest) throw new HttpError(409, "The cabinet tools document has no saved version yet.");
+  const versions = await documentVersions(session, deps, toolsDoc);
+  const versionName = (id) => versions.find((row) => row.id === id)?.name || `version ${String(id).slice(0, 6)}`;
+  const tabs = [];
+  let changedAny = false;
+  for (const category of library.categories) {
+    const where = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
+    const path = featuresPath(session, deps, where.documentId, where.workspaceId, where.elementId);
+    const before = await onshapeJson(session, deps, path);
+    const features = before?.features || [];
+    const plan = retargetPlan(features, toolsDoc, latest);
+    const grouped = groupCabinets(features);
+    const ownerOf = (featureId) => {
+      const cabinet = grouped.cabinets.find((item) => item.features.some((feature) => feature.featureId === featureId));
+      if (cabinet) return cabinet.name;
+      const feature = features.find((item) => item.featureId === featureId);
+      return feature?.name?.replace(/^#cabLabel\s*/, "") || "Other feature";
+    };
+    const rows = new Map();
+    const rowFor = (name) => {
+      if (!rows.has(name)) rows.set(name, { name, features: 0, from: new Set(), status: "updated", errors: [], kept: [] });
+      return rows.get(name);
+    };
+    for (const change of plan) {
+      const row = rowFor(ownerOf(change.feature.featureId));
+      if (change.missing) row.kept.push(change.feature.name || change.feature.featureId);
+      else {
+        row.features += 1;
+        change.fromVersions.forEach((id) => row.from.add(versionName(id)));
+      }
+    }
+    const todo = plan.filter((change) => !change.missing);
+    const tab = { tab: category.name, elementId: category.elementId, changed: todo.length, cabinets: [] };
+    if (!dryRun && todo.length) {
+      changedAny = true;
+      const statusBefore = statesOf(before);
+      const ok = await postReferenceUpdates(session, deps, where, referenceUpdates(todo, toolsDoc, latest.id, "forward"));
+      let afterPayload = await onshapeJson(session, deps, path);
+      let after = statesOf(afterPayload);
+      // Each changed feature should now point at the newest version.
+      const stillOld = (payload) => {
+        const now = new Map((payload?.features || []).map((feature) => [feature.featureId, feature]));
+        return todo.filter((change) => retargetPlan([now.get(change.feature.featureId)].filter(Boolean), toolsDoc, latest).some((row) => !row.missing));
+      };
+      for (const change of stillOld(afterPayload)) {
+        const row = rowFor(ownerOf(change.feature.featureId));
+        row.errors.push(`${(change.feature.name || "").replace(/^#cabLabel\s*/, "")} did not move to ${latest.name}${ok ? "" : " (Onshape refused the update)"}`);
+        row.status = "partly updated";
+      }
+      // Features that error now and didn't before, by cabinet: put those cabinets back.
+      const broken = (states) => features.filter((feature) => states[feature.featureId] === "ERROR" && statusBefore[feature.featureId] !== "ERROR");
+      const brokenOwners = new Set(broken(after).map((feature) => ownerOf(feature.featureId)));
+      if (brokenOwners.size) {
+        for (const name of brokenOwners) {
+          rowFor(name).errors.push(...broken(after).filter((feature) => ownerOf(feature.featureId) === name).map((feature) => `${(feature.name || "").replace(/^#cabLabel\s*/, "")} errored on ${latest.name}`));
+        }
+        const back = todo.filter((change) => brokenOwners.has(ownerOf(change.feature.featureId)));
+        await postReferenceUpdates(session, deps, where, referenceUpdates(back, toolsDoc, latest.id, "back"));
+        for (const name of brokenOwners) if (rowFor(name).features) rowFor(name).status = "put back";
+        afterPayload = await onshapeJson(session, deps, path);
+        after = statesOf(afterPayload);
+        if (broken(after).length) {
+          // Still broken (a shared feature like Job Settings): put the whole tab back.
+          await postReferenceUpdates(session, deps, where, referenceUpdates(todo, toolsDoc, latest.id, "back"));
+          for (const row of rows.values()) if (row.features) row.status = "put back";
+          tab.note = `Some features still errored on ${latest.name}, so this whole tab was put back the way it was.`;
+          after = statesOf(await onshapeJson(session, deps, path));
+        }
+      }
+      tab.stillErroring = broken(after).map((feature) => (feature.name || "").replace(/^#cabLabel\s*/, ""));
+    }
+    for (const row of rows.values()) {
+      tab.cabinets.push({ ...row, from: [...row.from], status: dryRun ? "would update" : row.features ? row.status : "kept" });
+    }
+    tabs.push(tab);
+  }
+  if (changedAny) await dbOf(deps).cacheDelete(cacheKey(library.documentId, library.workspaceId));
+  return { ok: true, dryRun, toolVersion: { id: latest.id, name: latest.name }, tabs };
+}
+
+function statesOf(payload) {
+  const out = {};
+  const states = payload?.featureStates || {};
+  if (Array.isArray(states)) for (const row of states) out[row.key] = row.value?.featureStatus;
+  else for (const [id, value] of Object.entries(states)) out[id] = value?.featureStatus;
+  return out;
+}
+
+async function postReferenceUpdates(session, deps, where, body) {
+  if (!body.referenceUpdates.length) return true;
+  const path = documentPath(
+    session.server,
+    version(deps),
+    `/elements/d/${where.documentId}/w/${where.workspaceId}/e/${where.elementId}/updatereferences`,
+  );
+  const response = await onshape(session, deps, path, { method: "POST", body });
+  await response.text().catch(() => "");
+  return response.ok;
+}
+
+/**
+ * Newest named version of the cabinet tools document, with its Feature Studio microversions:
+ * { id, name, createdAt, elements: Map }. The version list is cached for a few minutes, so new
+ * versions are picked up without a lookup on every insert. Null when the tools doc has none.
+ */
+async function latestTools(session, deps, { fresh = false } = {}) {
+  const toolsDoc = toolsDocumentId(deps);
+  const row = (await documentVersions(session, deps, toolsDoc, { fresh })).find((item) => item.name) || null;
+  if (!row) return null;
+  return { ...row, elements: await versionElements(session, deps, toolsDoc, row.id) };
+}
+
+/**
  * Save: a library copy must point at a version of the document that owns the tools.
  * Local "e..::m.." namespaces (the job doc has its own Feature Studios, like the test doc) become
  * "d<doc>::v<version>::e<element>::m<element microversion at that version>". The newest version
@@ -374,9 +497,38 @@ async function workspaceElements(session, deps, documentId, workspaceId) {
  * newest version is used and the reply says so.
  */
 async function saveNamespaceMap(session, deps, source, namespaces) {
-  const locals = [...namespaces].map(parseNs).filter((ns) => ns?.kind === "local");
+  const all = [...namespaces];
+  const locals = all.map(parseNs).filter((ns) => ns?.kind === "local");
+  const toolsDoc = toolsDocumentId(deps);
   const warnings = [];
-  if (!locals.length) return { map: new Map(), warnings };
+  const map = new Map();
+  const toolsRefs = all.filter((ns) => parseNs(ns)?.kind === "external" && parseNs(ns).documentId === toolsDoc);
+  const savingFromTools = source.documentId === toolsDoc && locals.length;
+  let latest = null;
+  if (toolsRefs.length || savingFromTools) latest = await latestTools(session, deps);
+  // References to another version of the tools: the library copy uses the newest tools.
+  for (const ns of toolsRefs) {
+    const next = retargetNs(ns, toolsDoc, latest);
+    if (next === null) warnings.push("A cabinet tool is not in the newest tools version, so the library copy keeps the version the job used.");
+    else map.set(ns, next);
+  }
+  if (!locals.length) return { map, warnings, version: toolsRefs.length ? latest : null };
+  if (savingFromTools) {
+    // Saving from the tools document itself: its own Feature Studios become the newest version.
+    if (!latest) {
+      throw new HttpError(409, "The cabinet tools document has no saved version. Save a version of it (Onshape: Versions and history, Create version), then save the cabinet again.");
+    }
+    const missing = locals.filter((ns) => !latest.elements.has(ns.elementId));
+    if (missing.length) {
+      throw new HttpError(409, `The newest tools version "${latest.name}" does not have every cabinet tool this cabinet uses. Save a new version of the tools document, then save again.`);
+    }
+    if (!locals.every((ns) => /^0+$/.test(ns.microversionId) || latest.elements.get(ns.elementId) === ns.microversionId)) {
+      warnings.push(`The cabinet tools were changed after version "${latest.name}". The library copy uses "${latest.name}". Save a new tools version to pick up the newer changes.`);
+    }
+    for (const ns of locals) map.set(localNs(ns.elementId, ns.microversionId), externalNs(toolsDoc, latest.id, ns.elementId, latest.elements.get(ns.elementId)));
+    return { map, warnings, version: latest };
+  }
+  // A job document with its own Feature Studios (not the tools doc): use its newest matching version.
   const versions = await documentVersions(session, deps, source.documentId);
   if (!versions.length) {
     throw new HttpError(409, "This document has its own cabinet tools but no saved version. Save a version of it (Onshape: Versions and history, Create version), then save the cabinet again.");
@@ -396,7 +548,6 @@ async function saveNamespaceMap(session, deps, source, namespaces) {
   if (!chosen.exact) {
     warnings.push(`The cabinet tools changed after version "${chosen.row.name}". The library copy uses that version. Save a new version first if the cabinet needs the newer tools.`);
   }
-  const map = new Map();
   for (const ns of locals) {
     map.set(localNs(ns.elementId, ns.microversionId), externalNs(source.documentId, chosen.row.id, ns.elementId, chosen.elements.get(ns.elementId)));
   }
@@ -415,7 +566,6 @@ async function insertNamespaceMap(session, deps, target, namespaces) {
   if (!externals.length) return { map, warnings, toolVersion: null };
   let targetElements = null;
   let latest = null;
-  let latestElements = null;
   const toolsDoc = toolsDocumentId(deps);
   const retarget = deps.env("RETARGET_TOOLS") !== "false";
   for (const { ns, parsed } of externals) {
@@ -428,12 +578,9 @@ async function insertNamespaceMap(session, deps, target, namespaces) {
       }
     }
     if (retarget && parsed.documentId === toolsDoc) {
-      if (!latest) {
-        latest = (await documentVersions(session, deps, toolsDoc))[0] || null;
-        if (latest) latestElements = await versionElements(session, deps, toolsDoc, latest.id);
-      }
-      const mv = latestElements?.get(parsed.elementId);
-      if (latest && mv) map.set(ns, externalNs(toolsDoc, latest.id, parsed.elementId, mv));
+      if (!latest) latest = await latestTools(session, deps);
+      const next = retargetNs(ns, toolsDoc, latest);
+      if (latest && next) map.set(ns, next);
       else warnings.push("A cabinet tool was not in the newest tools version, so it kept the version it was saved with.");
     }
   }
@@ -1116,6 +1263,15 @@ export async function handleRequest(request, deps) {
         category: category.name,
         toolVersion: ns.version ? { name: ns.version.name, id: ns.version.id } : null,
       }, 200, cors);
+    }
+    if (request.method === "POST" && route === "/library/update-tools") {
+      const session = await requireSession(request, deps);
+      if (!(await approved(session, deps))) {
+        throw new HttpError(403, "Updating the library is limited to people on the shop list.");
+      }
+      const body = await readJson(request);
+      const result = await updateLibraryTools(session, deps, { dryRun: Boolean(body.dryRun) });
+      return json(result, 200, cors);
     }
     return json({ error: "Not found." }, 404, cors);
   } catch (error) {

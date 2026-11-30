@@ -16,6 +16,13 @@ const jobElementId = "3".repeat(24);
 const versionId = "9".repeat(24);
 let posted = 0;
 let failPostAt = 0;
+// "Update all to latest tools": a newer tools version, the library features as updated, and an
+// optional feature that errors on the newer version.
+const newerId = "8".repeat(24);
+let newer = false;
+let libraryLive = null;
+let badOnNewer = null;
+let updates = [];
 function env(values) {
   return (name) => values[name];
 }
@@ -32,6 +39,25 @@ function onshapeResponse(url, options) {
   const method = options.method || "GET";
   if (path.endsWith("/workspaces")) return json([{ id: workspaceId, name: "Main" }]);
   if (path.endsWith("/currentmicroversion")) return json({ microversion });
+  if (path.includes(`/v/${newerId}/elements`)) {
+    return json([{ id: CASE_EL, microversionId: "e".repeat(24) }, { id: OPEN_EL, microversionId: "f".repeat(24) }]);
+  }
+  if (path.includes(DEFAULT_LIBRARY_DOCUMENT_ID) && path.endsWith("/updatereferences") && method === "POST") {
+    const mvs = { [versionId]: { [CASE_EL]: CASE_MV, [OPEN_EL]: OPEN_MV }, [newerId]: { [CASE_EL]: "e".repeat(24), [OPEN_EL]: "f".repeat(24) } };
+    for (const update of JSON.parse(options.body).referenceUpdates) {
+      const to = update.toReference;
+      updates.push(update);
+      libraryLive = libraryLive.map((feature) => {
+        if (!update.idsToUpdate.includes(feature.nodeId)) return feature;
+        const text = JSON.stringify(feature).replace(
+          new RegExp(`d${to.documentId}::v[0-9a-f]{24}::e${to.elementId}::m[0-9a-f]{24}`, "g"),
+          `d${to.documentId}::v${to.versionId}::e${to.elementId}::m${mvs[to.versionId][to.elementId]}`,
+        );
+        return JSON.parse(text);
+      });
+    }
+    return new Response("", { status: 200 });
+  }
   if (path.includes(`/v/${versionId}/elements`)) {
     return json([{ id: CASE_EL, microversionId: CASE_MV }, { id: OPEN_EL, microversionId: OPEN_MV }]);
   }
@@ -41,7 +67,11 @@ function onshapeResponse(url, options) {
       { id: CASE_EL, name: "Cabinet Case", elementType: "FEATURESTUDIO", microversionId: CASE_MV },
     ]);
   }
-  if (path.endsWith("/versions")) return json([{ id: versionId, name: "Round 1", createdAt: "2026-01-01T00:00:00.000Z" }]);
+  if (path.endsWith("/versions")) {
+    const rows = [{ id: versionId, name: "Round 1", createdAt: "2026-01-01T00:00:00.000Z" }];
+    if (newer) rows.push({ id: newerId, name: "Round 2", createdAt: "2026-02-01T00:00:00.000Z" });
+    return json(rows);
+  }
   if (path.endsWith("/featurespecs")) return json(specs()[0]);
   if (path.endsWith("/featurescript")) {
     const script = JSON.parse(options.body || "{}").script || "";
@@ -64,7 +94,14 @@ function onshapeResponse(url, options) {
     const text = JSON.stringify(jobFeatures())
       .replaceAll(`e${CASE_EL}::m${CASE_MV}`, `d${DEFAULT_TOOLS_DOCUMENT_ID}::v${versionId}::e${CASE_EL}::m${CASE_MV}`)
       .replaceAll(`e${OPEN_EL}::m${OPEN_MV}`, `d${DEFAULT_TOOLS_DOCUMENT_ID}::v${versionId}::e${OPEN_EL}::m${OPEN_MV}`);
-    return json({ features: JSON.parse(text) });
+    if (!newer) return json({ features: JSON.parse(text) });
+    if (!libraryLive) libraryLive = JSON.parse(text).map((feature) => ({ ...feature, nodeId: `N${feature.featureId}` }));
+    const featureStates = {};
+    for (const feature of libraryLive) {
+      const bad = feature.featureId === badOnNewer && JSON.stringify(feature).includes(newerId);
+      featureStates[feature.featureId] = { featureStatus: bad ? "ERROR" : "OK" };
+    }
+    return json({ features: structuredClone(libraryLive), featureStates });
   }
   if (path.endsWith("/features")) return json({ features: jobFeatures() });
   return json({ message: `unexpected ${method} ${path}` }, 500);
@@ -252,4 +289,67 @@ test("a cabinet sketch that errors when posted stops the insert and parks what w
   assert.equal(response.status, 502);
   assert.match(body.error, /could not be placed on the picked point/);
   assert.equal(posted, before + 1, "nothing after the failed sketch was posted");
+});
+
+async function editorDeps() {
+  const deps = {
+    env: env({
+      ONSHAPE_CLIENT_ID: "client",
+      ONSHAPE_CLIENT_SECRET: "secret",
+      TOKEN_ENCRYPTION_KEY: "encryption-secret",
+      LIBRARY_WORKSPACE_ID: workspaceId,
+      SAVE_ALLOWLIST: "shop@outback.example",
+    }),
+    fetch: mockFetch(),
+    db: createMemoryDb(),
+  };
+  const session = await signIn(deps);
+  return { deps, headers: { "x-outback-session": session, origin: "https://elitoutback.github.io" } };
+}
+
+test("update all moves every library tools reference to the newest version", async () => {
+  newer = true; libraryLive = null; badOnNewer = null; updates = [];
+  try {
+    const { deps, headers } = await editorDeps();
+    const preview = await (await handleRequest(request("/library/update-tools", { method: "POST", headers, body: { dryRun: true } }), deps)).json();
+    assert.equal(preview.toolVersion.name, "Round 2");
+    assert.equal(updates.length, 0, "preview writes nothing");
+    assert.ok(preview.tabs[0].cabinets.every((row) => row.status === "would update"));
+    const response = await handleRequest(request("/library/update-tools", { method: "POST", headers, body: {} }), deps);
+    const result = await response.json();
+    assert.equal(response.status, 200, result.error);
+    assert.ok(updates.length >= 2, "one update per Feature Studio");
+    for (const feature of libraryLive) {
+      const text = JSON.stringify(feature);
+      assert.ok(!text.includes(`v${versionId}`), `all tools refs moved, enum ones too (${feature.featureId})`);
+    }
+    const names = result.tabs[0].cabinets.map((row) => `${row.name}:${row.status}`);
+    assert.ok(names.includes("Sink base:updated"), names.join());
+    assert.ok(result.tabs[0].cabinets.every((row) => row.from.includes("Round 1") || !row.features));
+    // second run: nothing left to do
+    updates = [];
+    const again = await (await handleRequest(request("/library/update-tools", { method: "POST", headers, body: {} }), deps)).json();
+    assert.equal(updates.length, 0);
+    assert.equal(again.tabs[0].changed, 0);
+  } finally {
+    newer = false; libraryLive = null; updates = [];
+  }
+});
+
+test("a cabinet that errors on the newest tools is put back, the rest stay updated", async () => {
+  newer = true; libraryLive = null; badOnNewer = "FdrawerA00000000_4"; updates = [];
+  try {
+    const { deps, headers } = await editorDeps();
+    const result = await (await handleRequest(request("/library/update-tools", { method: "POST", headers, body: {} }), deps)).json();
+    const sink = result.tabs[0].cabinets.find((row) => row.name === "Sink base");
+    assert.equal(sink.status, "put back");
+    assert.match(sink.errors.join(), /errored on Round 2/);
+    const drawer = libraryLive.find((feature) => feature.featureId === "FdrawerA00000000_4");
+    assert.ok(JSON.stringify(drawer).includes(`v${versionId}`), "drawer back on its old version");
+    const shapeC = libraryLive.find((feature) => feature.featureId === "FshapeC000000000_5");
+    assert.ok(JSON.stringify(shapeC).includes(`v${newerId}`), "other cabinet stays on the newest");
+    assert.deepEqual(result.tabs[0].stillErroring, []);
+  } finally {
+    newer = false; libraryLive = null; badOnNewer = null; updates = [];
+  }
 });
