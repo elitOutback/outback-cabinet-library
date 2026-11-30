@@ -443,6 +443,7 @@ function buildCopy({
     const item = { sourceId, name: displayFeatureName(feature, label), feature: body };
     if (main && faceSketchIds.has(sourceId)) item.faceSketch = true;
     if (main && sourceId === main.sourceId) item.mainSketch = true;
+    if (anchorIdSet.has(sourceId)) item.anchorSketch = true;
     return item;
   });
   for (const extra of extraFeatures) {

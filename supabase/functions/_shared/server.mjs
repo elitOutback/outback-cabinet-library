@@ -8,12 +8,8 @@ import { translateSketchGeometry } from "./sketch-placement.mjs";
 import { collectNamespaces, externalNs, localNs, parseNs } from "./namespaces.mjs";
 import { listOverrides, specIndex, trimSpecs } from "./overrides.mjs";
 import {
-  vertexScript,
-  matchPartThumbnail,
   microversionOf,
   parseSessionProfile,
-  pointFromEval,
-  thumbnailHref,
   workspaceIdOf,
 } from "./fs-parse.mjs";
 import { connectorFrameScript, connectorInSketch, matchPicksScript, namedConnectorFeature, namedConnectorsOf } from "./connectors.mjs";
@@ -482,16 +478,6 @@ async function specsFor(session, deps, source, features) {
   return specIndex(payloads);
 }
 
-async function evalPickedPoint(session, deps, target, pickId) {
-  const payload = await onshapeJson(
-    session,
-    deps,
-    documentPath(session.server, version(deps), `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/featurescript?rollbackBarIndex=-1`),
-    { method: "POST", body: { script: vertexScript(pickId) } },
-  );
-  return pointFromEval(payload);
-}
-
 /** Set a posted feature's suppressed flag (used to park a half-finished copy; nothing is deleted). */
 async function suppressFeature(session, deps, target, feature) {
   const body = featureCall({ ...feature, suppressed: true, name: `FAILED COPY - ${feature.name || "feature"}` });
@@ -601,6 +587,23 @@ async function connectorsToAdd(session, deps, source, cabinet, featureIds, wante
   });
 }
 
+function pickCheckScript(pickId) {
+  if (!/^[A-Za-z0-9+/._-]{1,64}$/.test(String(pickId || ""))) throw new Error("bad pick id");
+  return `function(context is Context, queries) {
+  var q = { "queryType" : QueryType.TRANSIENT, "transientId" : "${pickId}" } as Query;
+  var found = evaluateQuery(context, q);
+  if (size(found) == 0) return { "found" : false };
+  if (size(evaluateQuery(context, qEntityFilter(q, EntityType.VERTEX))) > 0) {
+    var p = evVertexPoint(context, { "vertex" : q });
+    return { "found" : true, "kind" : "vertex", "p" : [p[0] / meter, p[1] / meter, p[2] / meter] };
+  }
+  var kind = "face or edge";
+  if (size(evaluateQuery(context, qBodyType(qEntityFilter(q, EntityType.BODY), BodyType.MATE_CONNECTOR))) > 0) kind = "mate connector";
+  else if (size(evaluateQuery(context, qEntityFilter(q, EntityType.BODY))) > 0) kind = "part";
+  return { "found" : true, "kind" : kind };
+}`;
+}
+
 async function runScript(session, deps, where, script) {
   const payload = await onshapeJson(
     session,
@@ -673,7 +676,9 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
     } catch {
       payload = null;
     }
-    if (!response.ok || !payload?.feature?.featureId) {
+    const failedAnchor = item.anchorSketch && payload?.featureState?.featureStatus === "ERROR";
+    if (failedAnchor) posted.push({ name: item.name, feature: payload.feature, sourceId: item.sourceId });
+    if (!response.ok || !payload?.feature?.featureId || failedAnchor) {
       const parked = [];
       for (const done of posted.reverse()) {
         try {
@@ -683,7 +688,10 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
         }
       }
       const reason = payload?.message || text.slice(0, 300) || response.statusText;
-      throw new HttpError(502, `Onshape refused "${item.name}" (${index + 1} of ${items.length}): ${String(reason).slice(0, 300)}`, {
+      const message = failedAnchor
+        ? `"${item.name}" could not be placed on the picked point, so the cabinet was stopped there. What was added is suppressed and named FAILED COPY (nothing deleted). Click the point again and insert.`
+        : `Onshape refused "${item.name}" (${index + 1} of ${items.length}): ${String(reason).slice(0, 300)}`;
+      throw new HttpError(502, message, {
         posted: posted.length,
         parkedAsSuppressed: parked,
       });
@@ -702,6 +710,13 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
   return { posted: posted.map((row) => row.feature.featureId), regen, idMap };
 }
 
+/**
+ * One picture per cabinet, even with several cabinets in one library tab. Each Cabinet Shape makes
+ * a composite part holding all of that cabinet's parts (doors and drawers too), so the picture is
+ * Onshape's shaded view of that one composite part, looking at the cabinet's front from above.
+ * (The old code fetched the part's thumbnail *info* JSON and sent it as if it were the image.)
+ * Falls back to the tab's own thumbnail when a cabinet has no composite part.
+ */
 async function handleThumbnail(request, session, deps) {
   const url = new URL(request.url);
   const elementId = url.searchParams.get("elementId");
@@ -712,44 +727,37 @@ async function handleThumbnail(request, session, deps) {
   const cabinet = findCabinet(category, cabinetId);
   if (!cabinet) throw new HttpError(404, "That cabinet is not in the cached library.");
   const db = dbOf(deps);
-  const partKey = `thumb:${library.documentId}:${elementId}:${cabinetId}`;
-  const elementKey = `thumb:${library.documentId}:${elementId}:element`;
+  const partKey = `thumb2:${library.documentId}:${elementId}:${cabinetId}`;
+  const elementKey = `thumb2:${library.documentId}:${elementId}:element`;
   const cachedPart = await db.thumbnailGet(partKey);
   if (thumbnailIsFresh(cachedPart, library.microversion)) {
-    return { contentType: cachedPart.content_type, base64: cachedPart.content_base64, scope: "part" };
+    return { contentType: cachedPart.content_type, base64: cachedPart.content_base64, scope: "cabinet" };
   }
-  if (!category.parts) {
+  if (!category.composites) {
+    const where = { documentId: library.documentId, workspaceId: library.workspaceId, elementId };
     try {
-      const parts = await onshapeJson(
-        session,
-        deps,
-        documentPath(
-          session.server,
-          version(deps),
-          `/parts/d/${library.documentId}/w/${library.workspaceId}/e/${elementId}?withThumbnails=true&includePropertyDefaults=false`,
-        ),
-      );
-      category.parts = Array.isArray(parts) ? parts : [];
-      await db.cachePut(cacheKey(library.documentId, library.workspaceId), library.microversion, library);
+      category.composites = (await runScript(session, deps, where, compositePartsScript(category.cabinets.map((item) => ({ rootId: item.rootId || item.id, featureIds: (item.features || []).map((feature) => feature.featureId) }))))) || {};
     } catch {
-      category.parts = [];
+      category.composites = {};
     }
+    await db.cachePut(cacheKey(library.documentId, library.workspaceId), library.microversion, library);
   }
-  const part = matchPartThumbnail(category.parts, cabinet.name);
-  const href = thumbnailHref(part);
-  if (href) {
-    const image = await onshape(session, deps, href, { accept: "image/png,image/jpeg,*/*" });
-    if (image.ok) {
-      const bytes = new Uint8Array(await image.arrayBuffer());
-      const base64 = encodeBase64(bytes);
-      const contentType = image.headers.get("content-type") || "image/png";
-      await db.thumbnailPut({
-        cache_key: partKey,
-        microversion: library.microversion,
-        content_type: contentType,
-        content_base64: base64,
-      });
-      return { contentType, base64, scope: "part" };
+  const partId = (category.composites[cabinet.rootId || cabinet.id] || [])[0];
+  if (partId) {
+    const view = documentPath(
+      session.server,
+      version(deps),
+      `/parts/d/${library.documentId}/w/${library.workspaceId}/e/${elementId}/partid/${encodeURIComponent(partId)}/shadedviews?viewMatrix=${cabinet.viewMatrix || ISO_VIEW}&outputHeight=300&outputWidth=300&pixelSize=0&edges=show&useAntiAliasing=true`,
+    );
+    try {
+      const payload = await onshapeJson(session, deps, view);
+      const base64 = Array.isArray(payload?.images) ? payload.images[0] : null;
+      if (typeof base64 === "string" && base64.startsWith("iVBOR")) {
+        await db.thumbnailPut({ cache_key: partKey, microversion: library.microversion, content_type: "image/png", content_base64: base64 });
+        return { contentType: "image/png", base64, scope: "cabinet" };
+      }
+    } catch {
+      // fall back to the tab picture below
     }
   }
   const cachedElement = await db.thumbnailGet(elementKey);
@@ -758,15 +766,39 @@ async function handleThumbnail(request, session, deps) {
   }
   const image = await fetchElementThumbnail(session, deps, library, elementId);
   const bytes = new Uint8Array(await image.arrayBuffer());
-  const base64 = encodeBase64(bytes);
   const contentType = image.headers.get("content-type") || "image/png";
-  await db.thumbnailPut({
-    cache_key: elementKey,
-    microversion: library.microversion,
-    content_type: contentType,
-    content_base64: base64,
-  });
+  if (!/^image\//.test(contentType)) throw new HttpError(404, "Onshape did not return a picture for this tab.");
+  const base64 = encodeBase64(bytes);
+  await db.thumbnailPut({ cache_key: elementKey, microversion: library.microversion, content_type: contentType, content_base64: base64 });
   return { contentType, base64, scope: "element" };
+}
+
+const ISO_VIEW = "0.612,0.612,0,0,-0.354,0.354,0.707,0,0.707,-0.707,0.707,0";
+
+/**
+ * Composite part(s) of each cabinet, keyed by root id. The Cabinet Shape either makes the
+ * composite itself (Sofa Fascia) or its parts land in one (Storage Console); the root is tried
+ * first, then every feature of the cabinet.
+ */
+function compositePartsScript(cabinets) {
+  const ok = (id) => /^[A-Za-z0-9_]{1,40}$/.test(id);
+  const map = cabinets
+    .filter((item) => ok(item.rootId))
+    .map((item) => `"${item.rootId}" : [${[item.rootId, ...item.featureIds.filter(ok)].map((id) => `"${id}"`).join(", ")}]`)
+    .join(", ");
+  return `function(context is Context, queries) {
+  var out = {};
+  for (var entry in { ${map} }) {
+    var found = [];
+    for (var fid in entry.value) {
+      var q = qCreatedBy(makeId(fid), EntityType.BODY);
+      found = transientQueriesToStrings(evaluateQuery(context, qUnion([qBodyType(q, BodyType.COMPOSITE), qCompositePartsContaining(q)])));
+      if (size(found) > 0) break;
+    }
+    out[entry.key] = found;
+  }
+  return out;
+}`;
 }
 
 async function fetchElementThumbnail(session, deps, library, elementId) {
@@ -966,11 +998,22 @@ export async function handleRequest(request, deps) {
         anchorPoint,
         namespaceFor: namespaceMapper(ns.map, { rejectLocal: true }),
       };
-      let plan = planInsert(planArgs);
-      if (plan.ok && pickId && plan.placements.some((row) => /-plane$/.test(row.how || ""))) {
-        const pickWorld = await evalPickedPoint(session, deps, target, pickId);
-        plan = planInsert({ ...planArgs, pickWorld });
+      // The pick has to be a vertex that is in this Part Studio right now. A stale pick (the
+      // geometry changed after it was clicked, or it came from another tab) is turned into an
+      // empty query by Onshape, and the whole cabinet then fails (Eli's second Storage Console in
+      // the r2 scratch tab, Nov 29). Check it before writing anything.
+      let pickWorld = null;
+      if (pickId) {
+        const check = await runScript(session, deps, target, pickCheckScript(pickId));
+        if (!check || !check.found) {
+          throw new HttpError(400, "The picked point is not in this Part Studio any more (it changed after you clicked it, or it was picked in another tab). Click the point again, then insert.");
+        }
+        if (check.kind !== "vertex") {
+          throw new HttpError(400, `The pick is a ${check.kind}, not a point. Click a corner (vertex) of a sketch or part, then insert.`);
+        }
+        pickWorld = { x: check.p[0], y: check.p[1], z: check.p[2] };
       }
+      const plan = planInsert({ ...planArgs, pickWorld });
       if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
       const warnings = [...plan.warnings, ...ns.warnings];
       if (body.dryRun) {

@@ -401,3 +401,52 @@ export function sketchPlacement(sketch) {
   }
   return { kind: "other", query };
 }
+
+/**
+ * Outward direction of the cabinet's main face edge in the sketch (unit x, y), the way you would
+ * stand to look at the front. Null when the face edge is not in this sketch.
+ */
+export function frontNormal(sketch, faceEntityId) {
+  const segments = sketchSegments(sketch).filter((segment) => !segment.construction);
+  const points = segments.flatMap((segment) => [segment.a, segment.b]);
+  const face = faceEntityId ? segments.find((segment) => segment.entityId === faceEntityId) : null;
+  if (!face || !points.length) return null;
+  const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+  const ex = face.b.x - face.a.x;
+  const ey = face.b.y - face.a.y;
+  const length = Math.hypot(ex, ey) || 1;
+  let nx = ey / length;
+  let ny = -ex / length;
+  const mx = (face.a.x + face.b.x) / 2;
+  const my = (face.a.y + face.b.y) / 2;
+  if (nx * (mx - cx) + ny * (my - cy) < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  return { x: nx, y: ny };
+}
+
+/**
+ * Shaded-view matrix (12 numbers) looking at the cabinet from the front, a little from its left
+ * and from above, like Onshape's isometric. `front` is the outward front direction in world X/Y.
+ */
+export function cabinetViewMatrix(front) {
+  const f = front && Math.hypot(front.x, front.y) > 1e-9 ? front : { x: 0, y: -1 };
+  const len = Math.hypot(f.x, f.y);
+  const fx = f.x / len;
+  const fy = f.y / len;
+  // viewer's left when facing the cabinet front is the cabinet's left: rotate front by -90 degrees
+  const lx = fy;
+  const ly = -fx;
+  let v = [fx + 0.6 * -lx, fy + 0.6 * -ly, 0.75];
+  const vn = Math.hypot(...v);
+  v = v.map((k) => k / vn);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  let x = cross([0, 0, 1], v);
+  const xn = Math.hypot(...x);
+  x = x.map((k) => k / xn);
+  const y = cross(v, x);
+  const r = (n) => Number(n.toFixed(4));
+  return [...x.map(r), 0, ...y.map(r), 0, ...v.map(r), 0].join(",");
+}
