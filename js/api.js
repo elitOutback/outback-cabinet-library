@@ -96,6 +96,9 @@ export const api = {
     });
     return request(`/job?${params.toString()}`);
   },
+  buildAssemblies(body) {
+    return request("/build-assemblies", { method: "POST", body });
+  },
   insert(body) {
     return request("/insert", { method: "POST", body });
   },
