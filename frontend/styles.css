@@ -135,3 +135,11 @@ input, select {
 .user strong { display: block; color: var(--ink); font-size: 13px; }
 
 h3 { margin: 4px 0; font-size: 13px; }
+
+.insert-form { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.status { border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+.status.note { background: #fff; border: 1px solid var(--line); color: var(--muted); }
+.status.ok { background: #e5f4eb; color: var(--good); }
+.status.warn { background: #fbf0d9; color: var(--warn); }
+.status.error { background: #fde8e4; color: var(--bad); }
+.group-head { font-size: 12px; font-weight: 600; color: var(--copper-dark); margin-top: 4px; }

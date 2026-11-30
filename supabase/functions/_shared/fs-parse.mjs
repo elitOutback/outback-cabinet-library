@@ -104,11 +104,17 @@ export const PLANE_SCRIPT = `function(context is Context, queries) {
   };
 }`;
 
-/** evVertexPoint is in the FeatureScript standard library. The queries map matches the features guide. */
-export const VERTEX_SCRIPT = `function(context is Context, queries) {
-  var p = evVertexPoint(context, { "vertex" : queries.picked });
-  return { "x" : p[0], "y" : p[1], "z" : p[2] };
+/**
+ * World position of a picked vertex in meters. The picked id goes into the script as a transient
+ * id (the same ids transientQueriesToStrings returns), checked against a strict pattern first.
+ */
+export function vertexScript(pickId) {
+  if (!/^[A-Za-z0-9+/._-]{1,64}$/.test(String(pickId || ""))) throw new Error("bad pick id");
+  return `function(context is Context, queries) {
+  var p = evVertexPoint(context, { "vertex" : qTransient("${pickId}" as TransientId) });
+  return { "x" : p[0] / meter, "y" : p[1] / meter, "z" : p[2] / meter };
 }`;
+}
 
 export function matchPartThumbnail(parts, cabinetName) {
   const list = Array.isArray(parts) ? parts : [];

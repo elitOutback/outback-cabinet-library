@@ -84,12 +84,18 @@ test("default plane mapping is only Top, Front, and Right", () => {
   assert.equal(worldToSketch("Custom", { x: 1, y: 2, z: 3 }), null);
 });
 
-test("size label uses the sketch box and a height expression", () => {
-  const label = formatCabinetSize({
+test("size label uses the sketch box and the height for the cabinet type", () => {
+  const sketch = {
     entities: [
       { btType: "BTMSketchPoint-158", x: 0, y: 0 },
       { btType: "BTMSketchPoint-158", x: 36 * 0.0254, y: 24 * 0.0254 },
     ],
-  }, [{ parameters: [{ parameterId: "height", expression: "34.5 in" }] }]);
-  assert.equal(label, '36" W × 24" D × 34.5 in');
+  };
+  const shape = (type, extra = []) => [{
+    featureType: "cabinetShape",
+    parameters: [{ parameterId: "cabinetType", value: type }, { parameterId: "baseHeight", expression: "34.5 in" }, { parameterId: "fullOwnHeight", expression: "78.5*in" }, ...extra],
+  }];
+  assert.equal(formatCabinetSize(sketch, shape("BASE")), '36" W × 24" D × 34 1/2" H');
+  assert.equal(formatCabinetSize(sketch, shape("FULL_HEIGHT")), '36" W × 24" D × 78 1/2" H');
+  assert.equal(formatCabinetSize(sketch, shape("BASE", [{ parameterId: "useJobSize", value: true }])), '36" W × 24" D × job height');
 });

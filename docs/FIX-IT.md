@@ -12,11 +12,12 @@ One page for when the panel misbehaves. Details of what is still unproven agains
 | Library is stale | Click **Refresh library**. A save already clears the cache. |
 | "no Job Settings feature" | The open Part Studio needs a feature whose name contains "Job Settings" (the usual name is `01 Job Settings`) before an insert. |
 | Cabinet lands in the wrong place | Name the base sketch point `Back left` and insert again. The min-X / max-Y fallback is only a guess about sketch orientation. If the sketch is not on Top, Front, or Right, the panel does not move it. Drag the sketch. It is not fixed. |
-| Insert adds some features, then stops | The error names the feature Onshape rejected. Delete the features that did get added (they use the library names), then fix that feature. A common cause is a query that still points at geometry in the library studio. |
+| Insert adds some features, then stops | The error names the feature Onshape rejected. The features that did get added are suppressed and renamed "FAILED COPY - ..."; delete them by hand when you are done looking. |
 | Features come in on the old tools | Create a **version** of the tools document. Insert reads the latest version, not unpublished workspace edits. Set Supabase secret `RETARGET_TOOLS` to `false` to keep the saved namespace instead. |
-| Onshape says the namespace is wrong | The panel only replaces the microversion in an `e{elementId}::m{microversion}` namespace, which is the shape in the [features guide](https://onshape-public.github.io/docs/api-adv/featureaccess/) decal example. A cross-document namespace may need a fuller form. Turn `RETARGET_TOOLS` off, insert once, and compare `namespace` on a feature you added by hand in a different document. |
+| Save says "element does not exist" | Fixed in round 1: saves now point the tools at a saved version of the tools document. If it comes back, create a version of the document that holds the Feature Studios and save again. |
 | Save says the test panel cannot write | The destination tab name must start with `TEST`. The live panel does not have that limit. |
-| Two cabinets appear where there was one | An extra top-level sketch started a new cabinet. Rename that sketch so it starts with `+`. |
+| A cabinet is missing a feature | The panel keeps a feature with a cabinet when the feature picks something of that cabinet. A feature that only picks geometry outside the cabinet is left out of it. |
+| A sketch stays behind when the cabinet moves | It is drawn on a cabinet face without a dimension to the cabinet. Dimension it to a cabinet edge. |
 | Supabase project is paused | Run the GitHub **Keep alive** workflow, or open the Supabase dashboard and restore the project. The schedule is Monday and Thursday. Confirm `KEEPALIVE_TOKEN` matches in GitHub and Supabase. |
 | Pages shows an old panel | `main` deploys the live site. `test` deploys `/test/` only. Re-run Pages if the secrets were added after the push. |
 | API limit errors | Warm browses are one microversion call. Do not leave **Refresh library** on a timer. An insert posts once per feature. That cost is documented in [INSERT-APPROACH.md](INSERT-APPROACH.md). |

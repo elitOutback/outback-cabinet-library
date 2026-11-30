@@ -1,41 +1,36 @@
-# How a cabinet is inserted
+# How a cabinet is saved and inserted
 
-The panel copies features. It does not insert a derived Part Studio.
+## What a cabinet is
 
-## Options that were considered
+A cabinet is one Cabinet Shape feature plus every feature that is built on it: its face frame, mid stiles and rails, interior, doors and drawers, obstacles, custom parts, and the sketches those use. The panel works this out from the picks (queries) inside each feature, so a drawer that depends on an obstacle drawn on its own sketch stays with its cabinet. Job-wide features (Job Settings, CNC layout) are not part of any cabinet. A sketch shared by two cabinets is copied with each.
 
-**Copy each feature with `addPartStudioFeature`.** `GET /api/partstudios/.../features` returns the feature list. `POST` to the same path with this body adds one feature:
+The library card name is the **Cabinet name** on the Cabinet Shape plus its number, the same "#cabLabel" Onshape shows in the feature list.
 
-```json
-{ "btType": "BTFeatureDefinitionCall-1406", "feature": { } }
-```
+## Posting features
 
-That body is the one in the [features guide](https://onshape-public.github.io/docs/api-adv/featureaccess/). A body that sends `features` (plural) does not add the feature ([forum 26720](https://forum.onshape.com/discussion/26720/how-to-use-the-api-to-execute-a-featurescript-to-create-a-custom-feature)). An Onshape employee described this as the way to add a custom feature: post the feature JSON, and keep the `namespace` that points at the Feature Studio ([forum 18560](https://forum.onshape.com/discussion/18560/how-do-i-add-a-custom-feature-i-wrote-in-featurescript-to-my-partstudio-using-the-api)).
+Onshape gives every added feature a new id, even when the request names one. So the panel posts a cabinet one feature at a time. After each post it re-points every later feature's picks at the new id, including picks stored in compressed form. Picks that also carry geometry ids (deterministic ids) have those removed, because Onshape uses the geometry ids first and they belong to the source Part Studio.
 
-This is the path the panel uses. The copied cabinet is a normal feature list. The user can edit the base sketch and the cabinet features rebuild. The cost is one POST per feature. No batch-add endpoint is documented.
+If Onshape refuses a feature part way through, the features already added in that request are suppressed and renamed "FAILED COPY - ..." (nothing is deleted) and the error names the feature that failed. An insert request only runs once, so a double click does not add two cabinets.
 
-**Derived Part Studio.** A derive feature references another studio as a unit. It does not give the job an editable copy of Eli's cabinet features, and it does not swap the library Job Settings feature for the job's Job Settings feature. That fails the two requirements that the cabinet stay editable and follow the job's settings.
+## Tools (Feature Studios)
 
-**Duplicate the document or the tab.** That copies every cabinet on the tab and still leaves library Job Settings in the copy.
+Features name the Feature Studio they come from. In a job that holds its own tools (like the test document), that is a local name that only works inside that document. On **save**, the panel switches it to a saved version of that document whose tools match the job, so the library copy works in the library document. On **insert**, tools from the tools document move to its newest version; inserting into the tools document itself uses its own Feature Studios. Set `RETARGET_TOOLS=false` to keep the saved version instead. The tools document defaults to `b6e7aa5deac080bf6c6f7868`; `TOOLS_DOCUMENT_ID` overrides it.
 
-**Assembly insert.** These cabinets are Part Studio features, not assembly instances. Inserting a part instance would not copy the sketch or the FeatureScript features.
+## Placement
 
-**Rebuild the cabinet in a new FeatureScript.** That would reimplement the 13 tool studios. The library document is the source of truth, so the panel copies what is already there.
+The base sketch of the cabinet (the one the Cabinet Shape plan uses) is put on its own mate connector:
 
-## What the copy changes
+- In the library the connector sits on the origin and the sketch is moved so the cabinet's back left corner is at the connector.
+- On insert the connector sits on the vertex you picked, so the cabinet follows that vertex.
 
-Before each POST the panel:
+Back left is read from the cabinet's main face (the first face picked on the Cabinet Shape): stand in front of that face; back is away from it and left is your left. Without a main face the panel uses the lowest X and highest Y of the sketch. Height offsets and rotation on a base sketch's own mate connector are kept.
 
-1. Points parameters that referenced the library tab's Job Settings feature at the Job Settings feature in the open Part Studio.
-2. Assigns new feature ids and rewrites references inside the copied group to those ids. If Onshape returns a different id than the one we sent, later features in that insert are rewritten again. Whether the server keeps a client-supplied `featureId` is not confirmed. See [ASSUMPTIONS.md](ASSUMPTIONS.md).
-3. Sets a room parameter when one exists (`parameterId` or `parameterName` contains "room" and the parameter is a string or enum). Otherwise it appends the room to the base sketch name.
-4. On the base sketch, removes `FIX` constraints and constraints that reference geometry outside the sketch (`external…` parameters). Length, angle, and other local constraints stay, including horizontal and vertical, so the box stays square to the sketch axes but can still be dragged.
-5. Moves sketch positions so the point named **Back left** lands on the vertex the user picked. The geometry fields it moves are the ones in the public client tests and the features guide: point `x`/`y`, line `pntX`/`pntY`, circle `xCenter`/`yCenter`. Directions (`dirX`, `xDir`) are not moved. ([client test](https://github.com/onshape-public/onshape-clients/blob/master/python/test/test_part_studios_api.py), [features guide](https://onshape-public.github.io/docs/api-adv/featureaccess/))
-6. Points `sketchPlane` at the same default plane (Top, Front, or Right) in the target studio. Plane face ids come from the documented `qCreatedBy(makeId("Top"), EntityType.FACE)` script ([Evaluating FeatureScript](https://onshape-public.github.io/docs/api-adv/fs/)).
-7. Replaces the microversion in a tool namespace `e{elementId}::m{microversionId}` with the microversion of the latest version of the tools document, and only when that element id is one of the tool Feature Studios. The `e` / `::m` shape is the one the features guide tells you to keep for a referenced studio. The latest version is chosen from `GET /api/v10/documents/d/{did}/versions` ([documents guide](https://onshape-public.github.io/docs/api-adv/documents/)).
+Sketches drawn on a face of the cabinet are measured from the origin by Onshape, so the panel shifts them by the same amount the cabinet moved (two small FeatureScript reads per copy). Sketches on Front or Right planes cannot sit on a mate connector without changing their plane, so they are moved to the picked point but are not tied to it; the reply says so.
 
-The vertex coordinate uses `evVertexPoint`, which is in the FeatureScript standard library ([modeling](https://cad.onshape.com/FsDoc/modeling.html)). The selection itself is `requestSelection` with `entityTypeSpecifier: ['VERTEX']` ([element right panel](https://onshape-public.github.io/docs/app-dev/messages/element-right-panel/)).
+## Room
 
-## What a save writes
+The room plate pick only works in the Part Studio it was made in. Save stores the room name instead. Insert uses the room typed in the panel, or keeps the saved name when the box is blank.
 
-Save runs the same copy onto the chosen library tab. It remaps the job's Job Settings id to that tab's Job Settings id. Checked features are copied. Unchecked style and type parameters are omitted so the library feature can use its default. The namespaces on the copied features are the tool version record. A string parameter `outbackToolStamp` is also added to the sketch. If Onshape rejects the sketch because of that parameter, the save retries once without it. The namespaces remain either way.
+## Overrides
+
+The Save tab reads each tool's parameter list (featurespecs, cached by tool version) and lists only choices and switches that differ from the tool default and are visible with the cabinet's other settings. Unchecked ones are set back to the default in the library copy. Sizes and other numbers are always saved as they are.
