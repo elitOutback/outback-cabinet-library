@@ -98,12 +98,12 @@ function allowedReturnTo(value) {
   return false;
 }
 
-function libraryDocumentId(env) {
-  return env("LIBRARY_DOCUMENT_ID") || DEFAULT_LIBRARY_DOCUMENT_ID;
+function libraryDocumentId(deps) {
+  return deps.env("LIBRARY_DOCUMENT_ID") || DEFAULT_LIBRARY_DOCUMENT_ID;
 }
 
-function toolsDocumentId(env) {
-  return env("TOOLS_DOCUMENT_ID") || libraryDocumentId(env);
+function toolsDocumentId(deps) {
+  return deps.env("TOOLS_DOCUMENT_ID") || libraryDocumentId(deps);
 }
 
 async function readJson(request) {
