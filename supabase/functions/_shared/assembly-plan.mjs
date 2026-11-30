@@ -265,3 +265,131 @@ export function connectorIdsScript(featureIds) {
   return out;
 }`;
 }
+
+/* ---------------- Build all assemblies (one batch for the whole job) ---------------- */
+
+/** Eli's company custom properties (Company settings > Custom properties), override with env. */
+export const DEFAULT_CUSTOM_PROPERTY_IDS = {
+  "Drawer Extension": "6b0dd0df9a1a4f71276c491a",
+  "Hinge Angle": "6b0dd0fd68c73aa5f731fd16",
+};
+
+const SCAN_FIELDS = ["Title 1", "Title 2", "Title 3", "Project", "Description"];
+const SCAN_TYPES = ["TITLE_1", "TITLE_2", "TITLE_3", "PROJECT", "DESCRIPTION"];
+
+/**
+ * One FeatureScript call that reads everything the build needs from a Part Studio:
+ * the tool-made door/drawer connectors ([assembly featureId, name]) and every composite
+ * part ([partId, name, Title 1-3, Project, Description, Drawer Extension, Hinge Angle]).
+ * Replaces the connector script, GET parts and GET part metadata (checked live 2026-11-30).
+ */
+export function jobScanScript(customIds = DEFAULT_CUSTOM_PROPERTY_IDS) {
+  const id = (name) => String(customIds?.[name] || "").replace(/[^0-9a-f]/gi, "");
+  const reads = SCAN_TYPES.map((type, index) => `try silent { v[${index}] = getProperty(context, { "entity" : c, "propertyType" : PropertyType.${type} }); }`).join("\n      ");
+  const custom = ["Drawer Extension", "Hinge Angle"].map((name, index) => (id(name)
+    ? `try silent { v[${SCAN_TYPES.length + index}] = getProperty(context, { "entity" : c, "propertyType" : PropertyType.CUSTOM, "customPropertyId" : "${id(name)}" }); }`
+    : "")).join("\n      ");
+  return `function(context is Context, queries) {
+  var mcs = [];
+  for (var mc in evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.MATE_CONNECTOR))) {
+    var name = undefined;
+    try silent { name = getProperty(context, { "entity" : mc, "propertyType" : PropertyType.NAME }); }
+    if (!(name is string) || !match(name, "^Cab \\\\S+ (Door|Drawer|Rollout).*").hasMatch) continue;
+    var opId = lastModifyingOperationId(context, mc);
+    var s = "";
+    var first = true;
+    for (var i = 0; i < size(opId); i += 1) {
+      if (opId[i] == "mateConnectorOp") continue;
+      s = s ~ (first ? "" : ".") ~ opId[i];
+      first = false;
+    }
+    mcs = append(mcs, [s, name]);
+  }
+  var comps = [];
+  for (var c in evaluateQuery(context, qCompositePartsContaining(qEverything(EntityType.BODY)))) {
+    var v = [undefined, undefined, undefined, undefined, undefined, undefined, undefined];
+    ${reads}
+    ${custom}
+    comps = append(comps, concatenateArrays([[transientQueriesToStrings(c), getProperty(context, { "entity" : c, "propertyType" : PropertyType.NAME })], v]));
+  }
+  return [mcs, comps];
+}`;
+}
+
+/** Scan result -> { connectors: [{id, name}], composites: [{ partId, name, properties }] } */
+export function parseScan(value) {
+  const [mcs, comps] = Array.isArray(value) ? value : [[], []];
+  const connectors = (Array.isArray(mcs) ? mcs : [])
+    .filter((row) => Array.isArray(row) && typeof row[0] === "string" && typeof row[1] === "string")
+    .map(([id, name]) => ({ id, name }));
+  const names = [...SCAN_FIELDS, "Drawer Extension", "Hinge Angle"];
+  const composites = (Array.isArray(comps) ? comps : [])
+    .filter((row) => Array.isArray(row) && typeof row[0] === "string")
+    .map((row) => {
+      const properties = {};
+      names.forEach((name, index) => {
+        const value = row[2 + index];
+        if (value != null && String(value).trim() !== "") properties[name] = String(value);
+      });
+      return { partId: row[0], name: String(row[1] || ""), bodyType: "composite", properties };
+    });
+  return { connectors, composites };
+}
+
+/**
+ * Cabinets ready to build from one or more scans: every "Cab N ..." connector pair,
+ * with its box composite "(#N)" and unit composites, and where they live.
+ * sources: [{ elementId, scan }]
+ */
+export function cabinetsFromScans(sources) {
+  const byNumber = new Map();
+  for (const { elementId, scan } of sources || []) {
+    const groups = new Map();
+    for (const connector of scan.connectors) {
+      const number = cabinetNumberFromConnectors([connector]);
+      if (!number) continue;
+      if (!groups.has(number)) groups.set(number, []);
+      groups.get(number).push(connector);
+    }
+    for (const [number, connectors] of groups) {
+      if (byNumber.has(number)) continue;
+      const units = unitsFromConnectors(connectors);
+      const { box, unitParts } = compositesFor(scan.composites, number, units);
+      byNumber.set(number, {
+        number,
+        elementId,
+        box,
+        units: units.filter((unit) => unitParts.has(unit.name)).map((unit) => ({ ...unit, part: unitParts.get(unit.name) })),
+        missing: units.filter((unit) => !unitParts.has(unit.name)).map((unit) => unit.name),
+      });
+    }
+    // A cabinet with no doors, drawers or rollouts still gets Cab N (box only) and its drawing.
+    for (const part of scan.composites) {
+      const number = String(part.name || "").trim().match(/\(#(\S+)\)$/)?.[1];
+      if (!number || byNumber.has(number)) continue;
+      byNumber.set(number, { number, elementId, box: part, units: [], missing: [] });
+    }
+  }
+  return [...byNumber.values()].sort((a, b) => Number(a.number) - Number(b.number) || String(a.number).localeCompare(String(b.number)));
+}
+
+/**
+ * Calls for Build all assemblies: one scan per Part Studio, one tab list, then per cabinet
+ * create + insert + one mate per door/drawer connector pair + drawing, then one call for
+ * every title block, and the Job assembly (create once, one insert for all cabinets).
+ */
+export function buildCallCount({ partStudios = 1, cabinets = [], drawings = true, createJob = true }) {
+  const perCabinet = cabinets.reduce((sum, cab) => sum + 2 + (cab.pairs ?? 0) + (cab.drawing === false || !drawings ? 0 : 1), 0);
+  return partStudios + 1 + perCabinet + (cabinets.length ? 1 + 1 + (createJob ? 1 : 0) : 0);
+}
+
+/** One POST /metadata/d/{d}/w/{w} for many tabs: [{ elementId, properties }]. */
+export function bulkMetadataBody(server, documentId, workspaceId, rows) {
+  return {
+    items: rows
+      .filter((row) => row?.properties?.length)
+      .map((row) => ({ href: `${server}/api/metadata/d/${documentId}/w/${workspaceId}/e/${row.elementId}`, properties: row.properties })),
+  };
+}
+
+export const NAME_PROPERTY_ID = "57f3fb8efa3416c06701d60d";

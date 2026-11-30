@@ -16,17 +16,20 @@ import {
 import { connectorFrameScript, connectorInSketch, FRONT_CENTER_NAME, frontCenterCheckScript, frontCenterFix, frontTurnOf, matchPicksScript, namedConnectorFeature, namedConnectorsOf, withFrontTurn } from "./connectors.mjs";
 import {
   assemblyInstance,
-  cabinetNumberFromConnectors,
-  compositesFor,
-  connectorIdsScript,
+  buildCallCount,
+  bulkMetadataBody,
+  cabinetsFromScans,
+  DEFAULT_CUSTOM_PROPERTY_IDS,
   drawingCreateBody,
   insertedPaths,
   instancesBody,
   JOB_ASSEMBLY_NAME,
   limitFor,
+  jobScanScript,
   mateFeature,
+  NAME_PROPERTY_ID,
+  parseScan,
   partInstance,
-  propertiesByPart,
   tabName,
   templatesFrom,
   titleMetadataBody,
@@ -270,17 +273,41 @@ function cacheKey(documentId, workspaceId) {
   return `library:r3:${documentId}:${workspaceId}`;
 }
 
+/**
+ * Fewer calls (Eli, Nov 30: "we have to have less api calls as a standard"): things that
+ * rarely change are kept in the cache table for a while and only read again when stale or
+ * when the panel's Refresh is pressed. ttl in minutes can be changed with env vars.
+ */
+function ttlMs(deps, name, minutes) {
+  const value = Number(deps.env(name));
+  return (Number.isFinite(value) && value >= 0 ? value : minutes) * 60 * 1000;
+}
+
+async function cached(deps, key, maxAgeMs, load, { fresh = false } = {}) {
+  const db = dbOf(deps);
+  const row = fresh ? null : await db.cacheGet(key);
+  if (row?.payload && "value" in row.payload && row.updated_at && Date.now() - Date.parse(row.updated_at) < maxAgeMs) {
+    return row.payload.value;
+  }
+  const value = await load();
+  await db.cachePut(key, "ttl", { value });
+  return value;
+}
+
 async function resolveWorkspace(session, deps, documentId) {
   const configured = deps.env("LIBRARY_WORKSPACE_ID");
   if (configured && documentId === libraryDocumentId(deps)) return configured;
-  const payload = await onshapeJson(
-    session,
-    deps,
-    documentPath(session.server, version(deps), `/documents/d/${documentId}/workspaces`),
-  );
-  const id = workspaceIdOf(payload);
-  if (!id) throw new HttpError(502, "Onshape did not return a workspace id for the library document.");
-  return id;
+  // A document's Main workspace id does not change: kept for a month.
+  return cached(deps, `workspace:${documentId}`, 30 * 24 * 60 * 60 * 1000, async () => {
+    const payload = await onshapeJson(
+      session,
+      deps,
+      documentPath(session.server, version(deps), `/documents/d/${documentId}/workspaces`),
+    );
+    const id = workspaceIdOf(payload);
+    if (!id) throw new HttpError(502, "Onshape did not return a workspace id for the library document.");
+    return id;
+  });
 }
 
 async function currentMicroversion(session, deps, documentId, workspaceId) {
@@ -300,10 +327,18 @@ async function loadLibrary(session, deps, { refresh = false, documentId: request
   const workspaceId = await resolveWorkspace(session, deps, documentId);
   const key = cacheKey(documentId, workspaceId);
   const db = dbOf(deps);
+  const saved = await db.cacheGet(key);
+  // Trust the saved library for a while without asking Onshape (0 calls). Save clears it,
+  // Refresh skips it, and after LIBRARY_TRUST_MINUTES one microversion check (1 call) renews it.
+  const trustMs = ttlMs(deps, "LIBRARY_TRUST_MINUTES", 30);
+  const checkedAt = Date.parse(saved?.payload?.checkedAt || saved?.updated_at || 0);
+  if (!refresh && saved?.payload?.categories && Date.now() - checkedAt < trustMs) {
+    return { ...saved.payload, documentId, workspaceId, microversion: saved.microversion, fromCache: true };
+  }
   const microversion = await currentMicroversion(session, deps, documentId, workspaceId);
-  const cached = await db.cacheGet(key);
-  if (!refresh && cacheIsFresh(cached, microversion)) {
-    return { ...cached.payload, documentId, workspaceId, microversion, fromCache: true };
+  if (!refresh && cacheIsFresh(saved, microversion)) {
+    await db.cachePut(key, microversion, { ...saved.payload, checkedAt: new Date().toISOString() });
+    return { ...saved.payload, documentId, workspaceId, microversion, fromCache: true };
   }
   // /contents gives the tabs and the tab folders in one call; older servers only have /elements.
   let list = [];
@@ -336,12 +371,12 @@ async function loadLibrary(session, deps, { refresh = false, documentId: request
     featuresByElementId[elementId] = featuresPayload?.features || [];
   }
   const built = buildLibraryPayload({ elements: list, featuresByElementId, folders });
-  const payload = { ...built, documentId, workspaceId, microversion };
+  const payload = { ...built, documentId, workspaceId, microversion, checkedAt: new Date().toISOString() };
   await db.cachePut(key, microversion, payload);
   return { ...payload, fromCache: false };
 }
 
-const VERSION_LIST_TTL_MS = 5 * 60 * 1000;
+const VERSION_LIST_TTL_MINUTES = 60;
 
 function featuresPath(session, deps, documentId, workspaceId, elementId) {
   return documentPath(
@@ -356,7 +391,7 @@ async function documentVersions(session, deps, documentId, { fresh = false } = {
   const db = dbOf(deps);
   const key = `versions:${documentId}`;
   const cached = fresh ? null : await db.cacheGet(key);
-  if (cached?.payload?.list && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < VERSION_LIST_TTL_MS) {
+  if (cached?.payload?.list && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < ttlMs(deps, "VERSION_LIST_TTL_MINUTES", VERSION_LIST_TTL_MINUTES)) {
     return cached.payload.list;
   }
   const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/versions`));
@@ -382,11 +417,43 @@ async function versionElements(session, deps, documentId, versionId) {
   return new Map(Object.entries(elements));
 }
 
-async function workspaceElements(session, deps, documentId, workspaceId) {
-  const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`));
-  const elements = new Map();
-  for (const row of Array.isArray(payload) ? payload : []) if (row.id) elements.set(row.id, row.microversionId || null);
-  return elements;
+async function workspaceElements(session, deps, documentId, workspaceId, { fresh = false } = {}) {
+  // Only used to point a cabinet at Feature Studios in the job document itself (test doc).
+  const rows = await cached(deps, `elements:${documentId}:${workspaceId}`, ttlMs(deps, "JOB_INFO_TTL_MINUTES", 30), async () => {
+    const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`));
+    return (Array.isArray(payload) ? payload : []).filter((row) => row.id).map((row) => [row.id, row.microversionId || null]);
+  }, { fresh });
+  return new Map(rows);
+}
+
+/**
+ * What an insert needs from the job Part Studio: just its Job Settings feature id.
+ * Kept JOB_INFO_TTL_MINUTES (30) when found; a Part Studio without one is asked again
+ * after 5 minutes, so adding Job Settings is picked up soon. Refresh reads it now.
+ */
+async function jobInfo(session, deps, target, { fresh = false } = {}) {
+  const key = `job:${target.documentId}:${target.workspaceId}:${target.elementId}`;
+  const db = dbOf(deps);
+  const row = fresh ? null : await db.cacheGet(key);
+  const value = row?.payload?.value;
+  if (value && row.updated_at) {
+    const age = Date.now() - Date.parse(row.updated_at);
+    const limit = value.jobSettingsFeatureId ? ttlMs(deps, "JOB_INFO_TTL_MINUTES", 30) : 5 * 60 * 1000;
+    if (age < limit) return { ...value, fromCache: true };
+  }
+  const features = await onshapeJson(session, deps, featuresPath(session, deps, target.documentId, target.workspaceId, target.elementId));
+  const grouped = groupCabinets(features?.features || []);
+  const settings = (features?.features || []).find((feature) => feature.featureId === grouped.jobSettingsFeatureId) || null;
+  const info = {
+    jobSettingsFeatureId: grouped.jobSettingsFeatureId || null,
+    cabinets: grouped.cabinets.length,
+    // Kept so "As its own tab" can give the copied tab this job's settings in the same call.
+    jobSettings: settings
+      ? { featureType: settings.featureType, namespace: settings.namespace, parameters: stripNodeIds(settings.parameters || []) }
+      : null,
+  };
+  await db.cachePut(key, "ttl", { value: info });
+  return { ...info, fromCache: false };
 }
 
 /**
@@ -844,13 +911,19 @@ function placementSketchId(cabinet) {
  * Where a named connector sits in the cabinet's placement sketch, measured in the library tab:
  * { x, y, dz, name } in meters, or throws a readable error.
  */
-async function connectorAnchor(session, deps, where, cabinet, connector) {
+async function connectorAnchor(session, deps, where, cabinet, connector, microversion = null) {
   const sketchId = placementSketchId(cabinet);
   if (!sketchId) throw new HttpError(400, "This cabinet has no sketch to place it by.");
+  // The library does not change between saves, so the spot is kept per library microversion.
+  const key = microversion ? `anchor:${where.documentId}:${microversion}:${connector.id}:${sketchId}` : null;
+  const db = dbOf(deps);
+  const saved = key ? await db.cacheGet(key) : null;
+  if (saved?.payload?.local) return { ...saved.payload.local, name: connector.name };
   const frames = await runScript(session, deps, where, connectorFrameScript(connector.id, sketchId));
   if (!frames?.c) throw new HttpError(400, `Mate connector "${connector.name}" could not be read in the library tab. Open the tab and check it has no error.`);
   const local = connectorInSketch(frames);
   if (!local) throw new HttpError(400, `The sketch of ${cabinet.name} could not be measured in the library tab.`);
+  if (key) await db.cachePut(key, microversion, { local });
   return { ...local, name: connector.name };
 }
 
@@ -858,7 +931,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const plus = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
 
-async function postFeatureList(session, deps, target, items, { source = null, main = null, warnings = [] } = {}) {
+async function postFeatureList(session, deps, target, items, { source = null, main = null, warnings = [], sourceMicroversion = null } = {}) {
   const idMap = new Map();
   const posted = [];
   const regen = [];
@@ -867,7 +940,12 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
   let move = null;
   const faceItems = items.filter((item) => item.faceSketch);
   if (main && source && faceItems.length) {
-    frames = await sketchFrames(session, deps, source, [main.sourceId, ...faceItems.map((item) => item.sourceId)]);
+    const ids = [main.sourceId, ...faceItems.map((item) => item.sourceId)];
+    // Library sketches only move when the library changes: kept per library microversion.
+    const key = sourceMicroversion ? `frames:${source.documentId}:${sourceMicroversion}:${ids.join(",")}` : null;
+    const saved = key ? await dbOf(deps).cacheGet(key) : null;
+    frames = saved?.payload?.frames || (await sketchFrames(session, deps, source, ids));
+    if (key && !saved) await dbOf(deps).cachePut(key, sourceMicroversion, { frames });
     const f = frames[main.sourceId];
     if (f) oldCorner = plus(plus(f.o, f.x, main.corner.x), cross(f.n, f.x), main.corner.y);
     else warnings.push("The main cabinet sketch could not be measured, so sketches on cabinet faces were not moved. Check where they landed.");
@@ -1079,152 +1157,259 @@ async function defaultTemplate(session, deps) {
   }
 }
 
+function stripNodeIds(value) {
+  if (Array.isArray(value)) return value.map(stripNodeIds);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [key, item] of Object.entries(value)) if (key !== "nodeId") out[key] = stripNodeIds(item);
+    return out;
+  }
+  return value;
+}
+
+function withNamespace(value, namespace) {
+  if (Array.isArray(value)) return value.map((item) => withNamespace(item, namespace));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [key, item] of Object.entries(value)) out[key] = key === "namespace" && item ? namespace : withNamespace(item, namespace);
+    return out;
+  }
+  return value;
+}
+
+const paramValue = (params, id) => (params || []).find((item) => item.parameterId === id);
+
 /**
- * Builds the cabinet's assemblies and drawing after its parts were posted to the
- * job Part Studio. Each step is one Onshape call; see assembly-plan.mjs for what
- * was checked live. Returns names, ids, the call count and warnings. A step that
- * fails stops the build and says how far it got (nothing is deleted).
+ * The one update call after a tab copy (pure, unit-tested): the copied Job Settings get this
+ * job's settings (same Feature Studio, the library's tools version), the cabinet number
+ * starts where the job is, the room is typed in, and other cabinets that shared the
+ * library tab are suppressed.
  */
-async function runFullAssembly(session, deps, { target, postedIds, template }) {
+export function tabUpdateFeatures({ category, cabinet, job, number, room }) {
+  const features = [];
+  const root = cabinet.features.find(isCabinetRoot);
+  const settingsId = category.jobSettingsFeatureId;
+  if (settingsId && job?.jobSettings && root) {
+    const rootNs = parseNs(root.namespace);
+    const jobNs = parseNs(job.jobSettings.namespace);
+    if (rootNs?.elementId && jobNs?.elementId === rootNs.elementId) {
+      const parameters = withNamespace(job.jobSettings.parameters, root.namespace).map((item) =>
+        item.parameterId === "cabStart" && number ? { ...item, expression: String(number), value: Number(number) } : item);
+      features.push({ btType: "BTMFeature-134", featureId: settingsId, featureType: job.jobSettings.featureType, namespace: root.namespace, parameters });
+    }
+  }
+  if (room && root && paramValue(root.parameters, "roomTyped")) {
+    const typed = { ...paramValue(root.parameters, "roomTyped"), value: String(room).slice(0, 60) };
+    delete typed.nodeId;
+    features.push({ btType: "BTMFeature-134", featureId: root.featureId, featureType: root.featureType, namespace: root.namespace, parameters: [typed] });
+  }
+  const mine = new Set(cabinet.features.map((feature) => feature.featureId));
+  const suppress = [];
+  for (const other of category.cabinets || []) {
+    if (other.id === cabinet.id) continue;
+    for (const feature of other.features || []) if (!mine.has(feature.featureId)) suppress.push(feature);
+  }
+  for (const feature of suppress) {
+    if (features.some((row) => row.featureId === feature.featureId)) continue;
+    features.push({ btType: "BTMFeature-134", featureId: feature.featureId, featureType: feature.featureType, namespace: feature.namespace || "", suppressed: true, parameters: [] });
+  }
+  return { features, suppressed: suppress.length, synced: features.some((row) => row.featureId === settingsId) };
+}
+
+/**
+ * Insert "As its own tab" (Eli, Nov 30: copy a tab like Onshape's copy / paste): the
+ * library tab is copied into the job document whole (1 call), then one update call ties it
+ * to this job. Features stay editable. 2 calls per cabinet (+1 the first time a job is read).
+ */
+async function insertAsTab(session, deps, { target, library, category, cabinet, room, refresh }) {
+  const startCalls = deps.apiCalls?.length || 0;
+  const warnings = [];
+  const { documentId, workspaceId } = target;
+  const base = (suffix) => documentPath(session.server, version(deps), suffix);
+  const job = await jobInfo(session, deps, target, { fresh: refresh });
+  const tabs = await jobTabs(deps, documentId, workspaceId);
+  const startAt = Number(paramValue(job.jobSettings?.parameters, "cabStart")?.expression || 1) || 1;
+  const number = startAt + (job.cabinets || 0) + tabs.length;
+  const copy = await onshapeJson(session, deps, base(`/elements/copyelement/${documentId}/workspace/${workspaceId}`), {
+    method: "POST",
+    body: { documentIdSource: library.documentId, workspaceIdSource: library.workspaceId, elementIdSource: category.elementId, anchorElementId: target.elementId },
+  });
+  const elementId = copy?.id || copy?.elementId;
+  if (!elementId) throw new HttpError(502, "Onshape did not copy the library tab.");
+  const update = tabUpdateFeatures({ category, cabinet, job, number, room });
+  if (!job.jobSettings) warnings.push("This Part Studio has no Job Settings, so the new tab keeps the library's Job Settings. Add Job Settings here and press Refresh to tie new tabs to the job.");
+  else if (!update.synced) warnings.push("The library tab's Job Settings could not be matched to this job's, so the new tab keeps the library's settings.");
+  let status = null;
+  if (update.features.length) {
+    const result = await onshapeJson(session, deps, base(`/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/features/updates`), {
+      method: "POST",
+      body: { btType: "BTUpdateFeaturesCall-1748", features: update.features, updateSuppressionAttributes: update.suppressed > 0 },
+    });
+    status = Object.values(result?.featureStates || {}).map((row) => row?.featureStatus);
+    if (status.includes("ERROR")) warnings.push("A feature shows an error after the job settings were applied. Open the new tab to see why.");
+  }
+  const name = `Cab ${number} - ${cabinet.name}`;
+  tabs.push({ elementId, name, number, cabinet: cabinet.name });
+  await dbOf(deps).cachePut(jobTabsKey(documentId, workspaceId), "tabs", { tabs });
+  return { ok: true, mode: "tab", cabinet: cabinet.name, elementId, tabName: copy?.name || null, number, suppressed: update.suppressed, warnings, apiCalls: (deps.apiCalls?.length || 0) - startCalls };
+}
+
+/** Copied cabinet tabs ("As its own tab" inserts) recorded per job document. */
+function jobTabsKey(documentId, workspaceId) {
+  return `jobtabs:${documentId}:${workspaceId}`;
+}
+
+async function jobTabs(deps, documentId, workspaceId) {
+  const row = await dbOf(deps).cacheGet(jobTabsKey(documentId, workspaceId));
+  return Array.isArray(row?.payload?.tabs) ? row.payload.tabs : [];
+}
+
+/**
+ * Build all assemblies: the whole job in one batch (Eli, Nov 30). Reads each Part Studio
+ * once (one FeatureScript scan), the tab list once, then for each cabinet not built yet:
+ * Cab N assembly, one instance call (box + every door/drawer composite), one mate per
+ * connector pair, one drawing. Then one call writes every title block (and names copied
+ * tabs), and the Job assembly gets every new Cab N in one call.
+ * Door/drawer sub-assemblies are no longer made (2 calls each): the composites already
+ * keep each door or drawer together and they still move on their mates.
+ */
+async function buildAssemblies(session, deps, { target, templates = {}, template = null, dryRun = false }) {
   const warnings = [];
   const startCalls = deps.apiCalls?.length || 0;
-  const { documentId, workspaceId, elementId } = target;
+  const { documentId, workspaceId } = target;
   const base = (suffix) => documentPath(session.server, version(deps), suffix);
-  const created = {};
-  const done = () => ({ created, warnings, calls: (deps.apiCalls?.length || 0) - startCalls });
-
-  // 1. The connectors this cabinet's features made, by name.
-  const evalResult = await onshapeJson(session, deps, base(`/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/featurescript?rollbackBarIndex=-1`), {
-    method: "POST",
-    body: { script: connectorIdsScript(postedIds), queries: {} },
-  });
-  const rows = evalResult?.result ? fsValue(evalResult.result) || [] : [];
-  const connectors = (Array.isArray(rows) ? rows : [])
-    .map((row) => (Array.isArray(row) && typeof row[0] === "string" && typeof row[1] === "string" ? { id: row[0], name: row[1] } : null))
-    .filter(Boolean);
-  const units = unitsFromConnectors(connectors);
-  const number = cabinetNumberFromConnectors(connectors);
-  if (!number || !units.length) {
-    warnings.push("This cabinet has no door, drawer or rollout mate connectors (Round 39 tools make them), so no assemblies were built. The parts are in the Part Studio.");
-    return done();
-  }
-
-  // 2-4. Parts, their properties, and the tabs already in the document.
-  const parts = await onshapeJson(session, deps, base(`/parts/d/${documentId}/w/${workspaceId}/e/${elementId}?withThumbnails=false`));
-  const { box, unitParts } = compositesFor(Array.isArray(parts) ? parts : [], number, units);
-  if (!box) {
-    warnings.push(`No cabinet box composite part ending in "(#${number})" was found, so no assemblies were built.`);
-    return done();
-  }
-  let props = {};
-  try {
-    props = propertiesByPart(await onshapeJson(session, deps, base(`/metadata/d/${documentId}/w/${workspaceId}/e/${elementId}/p`)));
-  } catch (error) {
-    warnings.push("Part properties were not read, so doors open to 110 deg and drawers have no slide limit.");
-  }
+  const calls = () => (deps.apiCalls?.length || 0) - startCalls;
+  const customIds = {
+    ...DEFAULT_CUSTOM_PROPERTY_IDS,
+    ...(deps.env("DRAWER_EXTENSION_PROPERTY_ID") ? { "Drawer Extension": deps.env("DRAWER_EXTENSION_PROPERTY_ID") } : {}),
+    ...(deps.env("HINGE_ANGLE_PROPERTY_ID") ? { "Hinge Angle": deps.env("HINGE_ANGLE_PROPERTY_ID") } : {}),
+  };
+  const tabs = await jobTabs(deps, documentId, workspaceId);
   const elements = await onshapeJson(session, deps, base(`/documents/d/${documentId}/w/${workspaceId}/elements`));
   const elementList = Array.isArray(elements) ? elements : [];
+  const present = new Set(elementList.map((element) => element.id));
+  // cabinet tabs: the ones this panel copied in, plus any Part Studio named "Cab N - ..." (same thing, survives a lost record)
+  const namedTabs = elementList
+    .filter((element) => String(element.elementType || "").toUpperCase() === "PARTSTUDIO" && /^Cab \S+ - /.test(element.name || ""))
+    .map((element) => element.id);
+  const studios = [...new Set([target.elementId, ...tabs.map((tab) => tab.elementId), ...namedTabs])];
+  const sources = [];
+  for (const elementId of studios) {
+    if (!present.has(elementId)) continue;
+    const scan = parseScan(await runScript(session, deps, { documentId, workspaceId, elementId }, jobScanScript(customIds)));
+    sources.push({ elementId, scan });
+  }
   const taken = new Set(elementList.map((element) => element.name));
-  const names = { box: tabName(number, "box"), cabinet: tabName(number, "cabinet"), drawing: tabName(number, "drawing") };
-  if (taken.has(names.cabinet)) {
-    warnings.push(`A tab named "${names.cabinet}" is already in this document, so no assemblies were built. Rename or delete the old Cab tabs first, then insert again.`);
-    return done();
+  const all = cabinetsFromScans(sources);
+  const cabinets = [];
+  for (const cab of all) {
+    const name = tabName(cab.number, "cabinet");
+    if (taken.has(name)) continue;
+    if (!cab.box) {
+      warnings.push(`Cab ${cab.number}: no box composite ending in "(#${cab.number})", so it was skipped.`);
+      continue;
+    }
+    for (const unit of cab.missing) warnings.push(`Cab ${cab.number}: no composite part named "${unit}", so it was left out.`);
+    const picked = Object.prototype.hasOwnProperty.call(templates || {}, cab.number) ? templates[cab.number] : template;
+    cabinets.push({ ...cab, name, template: picked === false ? false : validTemplate(picked) });
   }
+  const already = all.filter((cab) => taken.has(tabName(cab.number, "cabinet"))).map((cab) => cab.number);
   const job = elementList.find((element) => element.name === JOB_ASSEMBLY_NAME && String(element.elementType || "").toUpperCase() === "ASSEMBLY");
-
-  const createAssembly = async (name) => {
-    const made = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}`), { method: "POST", body: { name } });
-    const id = made?.id || made?.elementId;
-    if (!id) throw new HttpError(502, `Onshape did not make the "${name}" assembly.`);
-    return id;
-  };
-  const insert = async (assemblyId, instances) => {
-    const response = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${assemblyId}/transformedinstances`), {
-      method: "POST",
-      body: instancesBody(instances),
-    });
-    const paths = insertedPaths(response);
-    if (paths.length !== instances.length) throw new HttpError(502, "Onshape did not place every instance in the assembly.");
-    return paths;
-  };
-
-  try {
-    // Box and one subassembly per door / drawer / rollout.
-    created.box = await createAssembly(names.box);
-    const [boxPartPath] = await insert(created.box, [partInstance(documentId, elementId, box.partId)]);
-    const unitAssemblies = [];
-    for (const unit of units) {
-      const part = unitParts.get(unit.name);
-      if (!part) {
-        warnings.push(`No composite part named "${unit.name}" was found, so it was left out of the assembly.`);
-        continue;
-      }
-      const name = tabName(number, unit.role, unit.name);
-      const id = await createAssembly(name);
-      const [partPath] = await insert(id, [partInstance(documentId, elementId, part.partId)]);
-      unitAssemblies.push({ unit, part, id, name, partPath });
-    }
-    created.units = unitAssemblies.map((row) => ({ name: row.name, id: row.id }));
-
-    // Full cabinet: the box and each unit on its mate. (isFixed is ignored by
-    // the instance API, checked live, so the box is not fixed.)
-    created.cabinet = await createAssembly(names.cabinet);
-    const subPaths = await insert(created.cabinet, [
-      assemblyInstance(documentId, created.box),
-      ...unitAssemblies.map((row) => assemblyInstance(documentId, row.id)),
-    ]);
-    const boxPath = [...subPaths[0], ...boxPartPath];
-    let mates = 0;
-    for (let index = 0; index < unitAssemblies.length; index += 1) {
-      const row = unitAssemblies[index];
-      const unitPath = [...subPaths[index + 1], ...row.partPath];
-      for (const pair of row.unit.pairs) {
-        await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${created.cabinet}/features`), {
-          method: "POST",
-          body: mateFeature({
-            name: `${row.unit.name} ${pair.kind === "revolute" ? "Hinge" : pair.kind === "slider" ? "Slide" : "Center"}`,
-            kind: pair.kind,
-            unitSide: { featureId: pair.unitSide.id, path: unitPath },
-            boxSide: { featureId: pair.boxSide.id, path: boxPath },
-            limitExpression: limitFor(pair.kind, props[row.part.partId]),
-          }),
-        });
-        mates += 1;
-      }
-    }
-    created.mates = mates;
-
-    // Title block: the template reads Title 1-3 of the drawing's model (this assembly).
-    const titles = titleMetadataBody(props[box.partId]);
-    if (titles) {
-      try {
-        await onshapeJson(session, deps, base(`/metadata/d/${documentId}/w/${workspaceId}/e/${created.cabinet}`), { method: "POST", body: titles });
-      } catch (error) {
-        warnings.push("Title 1-3 were not copied to the cabinet assembly, so the drawing title block may be blank.");
-      }
-    }
-
-    // Job assembly: one per document, each cabinet added to it.
-    created.job = job?.id || job?.elementId || (await createAssembly(JOB_ASSEMBLY_NAME));
-    await insert(created.job, [assemblyInstance(documentId, created.cabinet)]);
-
-    // Drawing of the full cabinet on the chosen template.
-    if (template !== false) {
-      try {
-        const drawing = await onshapeJson(session, deps, base(`/drawings/d/${documentId}/w/${workspaceId}/create`), {
-          method: "POST",
-          body: drawingCreateBody({ name: names.drawing, documentId, workspaceId, assemblyElementId: created.cabinet, template }),
-        });
-        created.drawing = drawing?.id || null;
-      } catch (error) {
-        warnings.push(`The drawing was not made: ${error instanceof Error ? error.message : "Onshape refused it."}`);
-      }
-    }
-  } catch (error) {
-    warnings.push(`The assembly build stopped: ${error instanceof Error ? error.message : "Onshape refused a step."} What was made is kept (nothing deleted).`);
+  const summary = cabinets.map((cab) => ({
+    number: cab.number,
+    name: cab.name,
+    box: cab.box.name,
+    units: cab.units.map((unit) => unit.name),
+    pairs: cab.units.reduce((sum, unit) => sum + unit.pairs.length, 0),
+    template: cab.template === false ? false : cab.template?.name || null,
+  }));
+  if (dryRun || !cabinets.length) {
+    if (!cabinets.length) warnings.push(already.length ? `Every cabinet already has its assembly (${already.map((n) => `Cab ${n}`).join(", ")}).` : "No cabinets with door, drawer or rollout connectors were found (Round 39 tools make them).");
+    return { dryRun, cabinets: summary, already, warnings, calls: calls(), estimate: buildCallCount({ partStudios: 0, cabinets: summary, createJob: !job }) - 1 };
   }
-  warnings.push("Onshape's API cannot make tab folders, so the tabs are named Cab N - ... and sit together.");
-  return { ...done(), names };
+  let fallback = null;
+  const templateFor = async (cab) => {
+    if (cab.template === false) return false;
+    if (cab.template) return cab.template;
+    if (fallback === null) fallback = (await defaultTemplate(session, deps)) || false;
+    return fallback;
+  };
+  const created = [];
+  try {
+    for (const cab of cabinets) {
+      const made = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}`), { method: "POST", body: { name: cab.name } });
+      const assemblyId = made?.id || made?.elementId;
+      if (!assemblyId) throw new HttpError(502, `Onshape did not make the "${cab.name}" assembly.`);
+      const row = { number: cab.number, name: cab.name, assemblyId, mates: 0, drawing: null, box: cab.box };
+      created.push(row);
+      const parts = [cab.box, ...cab.units.map((unit) => unit.part)];
+      const response = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${assemblyId}/transformedinstances`), {
+        method: "POST",
+        body: instancesBody(parts.map((part) => partInstance(documentId, cab.elementId, part.partId))),
+      });
+      const paths = insertedPaths(response);
+      if (paths.length !== parts.length) throw new HttpError(502, `Onshape did not place every part in ${cab.name}.`);
+      for (let index = 0; index < cab.units.length; index += 1) {
+        const unit = cab.units[index];
+        for (const pair of unit.pairs) {
+          await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${assemblyId}/features`), {
+            method: "POST",
+            body: mateFeature({
+              name: `${unit.name} ${pair.kind === "revolute" ? "Hinge" : pair.kind === "slider" ? "Slide" : "Center"}`,
+              kind: pair.kind,
+              unitSide: { featureId: pair.unitSide.id, path: paths[index + 1] },
+              boxSide: { featureId: pair.boxSide.id, path: paths[0] },
+              limitExpression: limitFor(pair.kind, unit.part.properties),
+            }),
+          });
+          row.mates += 1;
+        }
+      }
+      const drawingTemplate = await templateFor(cab);
+      if (drawingTemplate !== false) {
+        try {
+          const drawing = await onshapeJson(session, deps, base(`/drawings/d/${documentId}/w/${workspaceId}/create`), {
+            method: "POST",
+            body: drawingCreateBody({ name: tabName(cab.number, "drawing"), documentId, workspaceId, assemblyElementId: assemblyId, template: drawingTemplate }),
+          });
+          row.drawing = drawing?.id || null;
+        } catch (error) {
+          warnings.push(`${cab.name}: the drawing was not made (${error instanceof Error ? error.message : "Onshape refused it"}).`);
+        }
+      }
+    }
+    // Every title block (and the copied cabinet tabs' names) in one call.
+    const rows = created.map((row) => ({ elementId: row.assemblyId, properties: titleMetadataBody(row.box.properties)?.properties || [] }));
+    for (const tab of tabs) {
+      const cab = cabinets.find((item) => item.elementId === tab.elementId);
+      if (cab && tab.name && !taken.has(tab.name)) rows.push({ elementId: tab.elementId, properties: [{ propertyId: NAME_PROPERTY_ID, value: tab.name.replace(/^Cab \S+/, `Cab ${cab.number}`) }] });
+    }
+    const body = bulkMetadataBody(session.server, documentId, workspaceId, rows);
+    if (body.items.length) {
+      try {
+        await onshapeJson(session, deps, base(`/metadata/d/${documentId}/w/${workspaceId}`), { method: "POST", body });
+      } catch {
+        warnings.push("Title 1-3 were not copied to the cabinet assemblies, so the drawing title blocks may be blank.");
+      }
+    }
+    const jobId = job?.id || job?.elementId || (await (async () => {
+      const made = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}`), { method: "POST", body: { name: JOB_ASSEMBLY_NAME } });
+      return made?.id || made?.elementId;
+    })());
+    await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${jobId}/transformedinstances`), {
+      method: "POST",
+      body: instancesBody(created.map((row) => assemblyInstance(documentId, row.assemblyId))),
+    });
+  } catch (error) {
+    warnings.push(`The build stopped: ${error instanceof Error ? error.message : "Onshape refused a step."} What was made is kept (nothing deleted).`);
+  }
+  return {
+    built: created.map(({ box, ...row }) => row),
+    cabinets: summary,
+    already,
+    warnings,
+    calls: calls(),
+  };
 }
 
 function encodeBase64(bytes) {
@@ -1395,15 +1580,18 @@ export async function handleRequest(request, deps) {
       } else if (connectors.length) {
         connector = connectors.find((item) => item.name.toLowerCase() === FRONT_CENTER_NAME.toLowerCase()) || connectors[0];
       }
+      if (body.mode === "tab") {
+        if (body.dryRun) return json(withCalls(deps, { dryRun: true, mode: "tab", cabinet: cabinet.name, estimate: 2, warnings: [] }), 200, cors);
+        return json(withCalls(deps, await insertAsTab(session, deps, { target, library, category, cabinet, room: body.room, refresh: Boolean(body.refresh) })), 200, cors);
+      }
       const librarySource = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
-      const anchorPoint = connector ? await connectorAnchor(session, deps, librarySource, cabinet, connector) : null;
-      const targetFeatures = await onshapeJson(session, deps, featuresPath(session, deps, target.documentId, target.workspaceId, target.elementId));
-      const targetGrouped = groupCabinets(targetFeatures?.features || []);
+      const anchorPoint = connector ? await connectorAnchor(session, deps, librarySource, cabinet, connector, library.microversion) : null;
+      const job = await jobInfo(session, deps, target, { fresh: Boolean(body.refresh) });
       const ns = await insertNamespaceMap(session, deps, target, collectNamespaces(cabinet.features));
       const planArgs = {
         cabinet,
         libraryJobSettingsId: category.jobSettingsFeatureId,
-        targetJobSettingsId: targetGrouped.jobSettingsFeatureId,
+        targetJobSettingsId: job.jobSettingsFeatureId,
         room: body.room,
         pickId,
         anchorPoint,
@@ -1427,10 +1615,7 @@ export async function handleRequest(request, deps) {
       const plan = planInsert({ ...planArgs, pickWorld });
       if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
       const warnings = [...plan.warnings, ...ns.warnings];
-      let assembly = null;
-      if (body.mode === "full" && body.dryRun) {
-        warnings.push("Full assembly adds about 12 Onshape calls plus 3 for each door, drawer or rollout after the parts are in. Tab folders are not made; tabs are named Cab N - ....");
-      }
+      if (body.mode === "full") warnings.push("Assemblies are now made with Build all assemblies, once for the whole job. The parts went in.");
       if (body.dryRun) {
         return json(withCalls(deps, {
           dryRun: true,
@@ -1441,24 +1626,23 @@ export async function handleRequest(request, deps) {
           placements: plan.placements,
           connector: connector ? { id: connector.id, name: connector.name, at: anchorPoint } : null,
           toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
-          assembly,
           items: body.debug ? plan.items : undefined,
         }), 200, cors);
       }
       const warningsBefore = [];
-      const result = await postFeatureList(session, deps, target, plan.items, { source: librarySource, main: plan.main, warnings: warningsBefore });
+      const result = await postFeatureList(session, deps, target, plan.items, { source: librarySource, main: plan.main, warnings: warningsBefore, sourceMicroversion: library.microversion });
       warnings.push(...warningsBefore);
       for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the feature list. Open it to see why.`);
-      if (body.mode === "full") {
-        const partsCalls = deps.apiCalls?.length || 0;
-        try {
-          const template = body.template === false ? false : (validTemplate(body.template) || (await defaultTemplate(session, deps)));
-          const full = await runFullAssembly(session, deps, { target, postedIds: result.posted, template });
-          assembly = { names: full.names || null, created: full.created, calls: full.calls, partsCalls };
-          warnings.push(...full.warnings);
-        } catch (error) {
-          warnings.push(error instanceof Error ? error.message : "Full assembly insert stopped.");
-        }
+      {
+        // One more cabinet in this Part Studio (numbering for "As its own tab"), no extra call.
+        const key = `job:${target.documentId}:${target.workspaceId}:${target.elementId}`;
+        const row = await dbOf(deps).cacheGet(key);
+        if (row?.payload?.value) await dbOf(deps).cachePut(key, "ttl", { value: { ...row.payload.value, cabinets: (row.payload.value.cabinets || 0) + 1 } });
+      }
+      if (job.fromCache && result.regen.some((row) => row.status === "ERROR")) {
+        // The saved Job Settings id may be old (deleted or replaced): read it again next time.
+        await dbOf(deps).cacheDelete(`job:${target.documentId}:${target.workspaceId}:${target.elementId}`);
+        warnings.push("If the error is about Job Settings, press Refresh and insert again.");
       }
       return json(withCalls(deps, {
         ok: true,
@@ -1470,7 +1654,6 @@ export async function handleRequest(request, deps) {
         placedAtPick: Boolean(pickId),
         connector: connector ? connector.name : null,
         toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
-        assembly,
       }), 200, cors);
     }
     if (request.method === "POST" && route === "/save") {
@@ -1558,6 +1741,25 @@ export async function handleRequest(request, deps) {
       const body = await readJson(request);
       const result = await updateLibraryTools(session, deps, { dryRun: Boolean(body.dryRun) });
       return json(result, 200, cors);
+    }
+    if (request.method === "POST" && route === "/build-assemblies") {
+      const session = await requireSession(request, deps);
+      const body = await readJson(request);
+      const target = body.target || {};
+      if (![target.documentId, target.workspaceId, target.elementId].every((id) => isOnshapeId(id || ""))) {
+        throw new HttpError(400, "Open the job Part Studio workspace, then build.");
+      }
+      if (body.refresh) {
+        await dbOf(deps).cacheDelete(`job:${target.documentId}:${target.workspaceId}:${target.elementId}`);
+        await dbOf(deps).cacheDelete(`elements:${target.documentId}:${target.workspaceId}`);
+      }
+      const result = await buildAssemblies(session, deps, {
+        target,
+        templates: body.templates && typeof body.templates === "object" ? body.templates : {},
+        template: body.template === false ? false : body.template || null,
+        dryRun: Boolean(body.dryRun),
+      });
+      return json(withCalls(deps, result), 200, cors);
     }
     if (request.method === "GET" && route === "/drawing-templates") {
       const session = await requireSession(request, deps);

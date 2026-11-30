@@ -232,6 +232,7 @@ function renderBrowse() {
   refresh.addEventListener("click", () => loadLibrary(true, refresh));
   controls.append(refresh);
   app.append(pickers, controls);
+  if (ctx.documentId && ctx.workspaceOrVersion !== "v") app.append(buildBox());
   if (state.canEdit && state.library) app.append(updateToolsBox());
   const cards = document.createElement("div");
   cards.id = "cards";
@@ -386,20 +387,9 @@ function insertForm(category, cabinet) {
   const front = connectors.find((item) => item.name.toLowerCase() === "front center");
   anchor.value = front?.id || connectors[0]?.id || "corner";
   const mode = document.createElement("select");
-  mode.innerHTML = `<option value="parts">Parts only</option><option value="full">Full assembly</option>`;
-  mode.value = readSettings().insertMode === "full" ? "full" : "parts";
-  const template = document.createElement("select");
-  template.hidden = mode.value !== "full";
-  const blank = document.createElement("option");
-  blank.value = "";
-  blank.textContent = "Drawing: Landscape Letter";
-  template.append(blank);
-  mode.addEventListener("change", () => {
-    writeSettings({ insertMode: mode.value });
-    template.hidden = mode.value !== "full";
-    if (mode.value === "full") loadTemplates(template);
-  });
-  if (mode.value === "full") loadTemplates(template);
+  mode.innerHTML = `<option value="parts">Parts only, into this Part Studio</option><option value="tab">As its own tab (copy the library tab)</option>`;
+  mode.value = insertMode();
+  mode.addEventListener("change", () => writeSettings({ insertMode: mode.value }));
   const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Front center";
   const pickStatus = document.createElement("div");
   pickStatus.dataset.pickStatus = "1";
@@ -462,11 +452,9 @@ function insertForm(category, cabinet) {
       });
       const point = result.connector ? `"${result.connector}"` : "back left corner";
       const where = result.placedAtPick ? `with its ${point} on the picked point` : `with its ${point} on the origin`;
-      const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.${callsLine(result)}`];
-      if (result.assembly?.names) {
-        const a = result.assembly;
-        lines.push(`Built ${a.names.cabinet} (box${a.created?.units?.length ? ` + ${a.created.units.length} door/drawer` : ""})${a.created?.drawing ? `, drawing ${a.names.drawing}` : ""}${a.created?.job ? ", added to Job" : ""}. Parts took ${a.partsCalls} calls, assembly ${a.calls}.`);
-      }
+      const lines = result.mode === "tab"
+        ? [`Copied ${cabinet.name} into its own tab "${result.tabName}" as Cab ${result.number}, tied to this job's Job Settings.${callsLine(result)}`]
+        : [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.${callsLine(result)}`];
       for (const warning of result.warnings || []) lines.push(warning);
       setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
       bridge.showBubble(`Inserted ${cabinet.name}.`);
@@ -486,7 +474,7 @@ function insertForm(category, cabinet) {
   atPick.addEventListener("click", () => run(true));
   atOrigin.addEventListener("click", () => run(false));
   if (connectors.length) box.append(label("Insert by", anchor));
-  box.append(label("Insert", mode), template, label("Room", room), pickStatus, row, status);
+  box.append(label("Insert", mode), label("Room", room), pickStatus, row, status);
   if (channel() === "test") {
     const debug = document.createElement("div");
     debug.className = "meta";
@@ -522,9 +510,12 @@ function insertExtras() {
   const selected = document.querySelector(".insert-form select");
   return {
     libraryDocumentId: libraryDocumentId(),
-    mode: readSettings().insertMode === "full" ? "full" : "parts",
-    template: selectedTemplate(),
+    mode: insertMode(),
   };
+}
+
+function insertMode() {
+  return readSettings().insertMode === "tab" ? "tab" : "parts";
 }
 
 // null = server default (Landscape Letter from Cabinet Drawings), false = no drawing
@@ -532,6 +523,93 @@ function selectedTemplate() {
   const settings = readSettings();
   if (settings.drawingTemplate === "none") return false;
   return settings.drawingTemplate || null;
+}
+
+/** "Build all assemblies": Cab N assemblies, mates, drawings and Job for the whole job in one go. */
+function buildBox() {
+  const box = document.createElement("details");
+  box.className = "build-box";
+  const summary = document.createElement("summary");
+  summary.textContent = "Build all assemblies";
+  const help = note("Makes a Cab N assembly (box + doors/drawers mated), its drawing and the Job assembly for every cabinet in this Part Studio and in its cabinet tabs. Cabinets that already have a Cab N are left alone.");
+  const template = document.createElement("select");
+  const list = document.createElement("div");
+  list.className = "build-list";
+  const status = document.createElement("div");
+  status.className = "status";
+  status.hidden = true;
+  const check = document.createElement("button");
+  check.className = "secondary";
+  check.textContent = "Check what will be built";
+  const build = document.createElement("button");
+  build.textContent = "Build all assemblies";
+  const refresh = document.createElement("button");
+  refresh.className = "tiny";
+  refresh.textContent = "Refresh job info";
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(check, build, refresh);
+  const perCabinet = {};
+  let templates = [];
+  const setStatus = (kind, text) => {
+    status.hidden = false;
+    status.className = `status ${kind}`;
+    status.textContent = text;
+  };
+  const target = () => ({ documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId });
+  const templateChoice = (value) => {
+    if (value === "none") return false;
+    return templates.find((row) => row.elementId === value) || null;
+  };
+  summary.addEventListener("click", () => {
+    if (!template.options.length) loadTemplates(template).then((payload) => (templates = payload?.templates || []));
+  }, { once: true });
+
+  async function call(dryRun, fresh = false) {
+    if (state.busy) return setStatus("note", "Another insert or build is still running. Wait for it to finish.");
+    if (!ctx.documentId || ctx.workspaceOrVersion === "v") return setStatus("error", "Open this panel from a Part Studio workspace in the job document.");
+    state.busy = true;
+    [check, build, refresh].forEach((button) => (button.disabled = true));
+    try {
+      setStatus("note", dryRun ? "Reading the job..." : "Building assemblies and drawings...");
+      const chosen = {};
+      for (const [number, value] of Object.entries(perCabinet)) if (value) chosen[number] = templateChoice(value);
+      const result = await api.buildAssemblies({ target: target(), template: selectedTemplate(), templates: chosen, dryRun, refresh: fresh });
+      if (dryRun) drawList(result);
+      const lines = dryRun
+        ? [`${(result.cabinets || []).length} cabinet(s) to build${(result.already || []).length ? `, ${result.already.length} already built (Cab ${result.already.join(", ")})` : ""}. About ${result.estimate ?? "?"} Onshape calls.`]
+        : [`Built ${(result.built || []).map((row) => row.name).join(", ") || "nothing new"}${(result.already || []).length ? `; already there: Cab ${result.already.join(", ")}` : ""}.${callsLine(result)}`];
+      for (const warning of result.warnings || []) lines.push(warning);
+      setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
+    } catch (error) {
+      setStatus("error", error.message);
+    } finally {
+      state.busy = false;
+      [check, build, refresh].forEach((button) => (button.disabled = false));
+    }
+  }
+
+  function drawList(result) {
+    list.replaceChildren();
+    for (const cab of result.cabinets || []) {
+      const select = document.createElement("select");
+      const same = document.createElement("option");
+      same.value = "";
+      same.textContent = "Drawing: same as above";
+      select.append(same);
+      for (const option of [...template.options].slice(1)) select.append(option.cloneNode(true));
+      select.value = perCabinet[cab.number] || "";
+      select.addEventListener("change", () => (perCabinet[cab.number] = select.value));
+      const units = cab.units?.length ? ` + ${cab.units.length} door/drawer` : "";
+      list.append(label(`${cab.name}: ${cab.box}${units}`, select));
+    }
+  }
+
+  check.addEventListener("click", () => call(true));
+  build.addEventListener("click", () => call(false));
+  refresh.addEventListener("click", () => call(true, true));
+  box.append(summary, help, label("Drawing template", template), row, list, status);
+  return box;
 }
 
 function callsLine(result) {
@@ -562,10 +640,13 @@ async function loadTemplates(select) {
     else if (current) select.value = current;
     select.onchange = () => {
       const item = (payload.templates || []).find((row) => row.elementId === select.value);
-      writeSettings({ drawingTemplate: select.value === "none" ? "none" : item || null, insertMode: "full" });
+      writeSettings({ drawingTemplate: select.value === "none" ? "none" : item || null });
     };
+    return payload;
   } catch (error) {
+    if (!select.options.length) select.append(document.createElement("option"));
     select.options[0].textContent = error.message;
+    return null;
   }
 }
 
