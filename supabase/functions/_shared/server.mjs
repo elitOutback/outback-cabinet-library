@@ -13,7 +13,7 @@ import {
   parseSessionProfile,
   workspaceIdOf,
 } from "./fs-parse.mjs";
-import { connectorFrameScript, connectorInSketch, FRONT_CENTER_NAME, matchPicksScript, namedConnectorFeature, namedConnectorsOf } from "./connectors.mjs";
+import { connectorFrameScript, connectorInSketch, FRONT_CENTER_NAME, frontCenterCheckScript, frontCenterFix, frontTurnOf, matchPicksScript, namedConnectorFeature, namedConnectorsOf, withFrontTurn } from "./connectors.mjs";
 import {
   assemblyInstance,
   cabinetNumberFromConnectors,
@@ -792,6 +792,45 @@ async function runScript(session, deps, where, script) {
   return payload?.result ? fsValue(payload.result) : null;
 }
 
+/**
+ * Check each Front center the panel just made and turn it so X is to your right,
+ * Z up and Y into the cabinet (see frontCenterFix). One script call, plus one
+ * update for each connector that came out turned wrong.
+ * rows: [{ feature, sketchFeatureId, edgeId }]
+ */
+export async function squareFrontCenters(session, deps, where, rows, warnings = []) {
+  const mine = rows.filter((row) => row.feature?.featureId && row.sketchFeatureId && row.edgeId && frontTurnOf(row.feature));
+  if (!mine.length) return 0;
+  let checks = null;
+  try {
+    checks = await runScript(session, deps, where, frontCenterCheckScript(mine.map((row) => ({ connectorId: row.feature.featureId, sketchFeatureId: row.sketchFeatureId, edgeId: row.edgeId }))));
+  } catch {
+    checks = null;
+  }
+  if (!Array.isArray(checks)) {
+    warnings.push("Front center could not be checked. Look at it in the model: Z should point up and X to the right as you face the cabinet.");
+    return 0;
+  }
+  let fixed = 0;
+  for (let index = 0; index < mine.length; index += 1) {
+    const fix = frontCenterFix(mine[index].feature, checks[index]);
+    if (!fix) continue;
+    if (fix.warning) {
+      warnings.push(fix.warning);
+      continue;
+    }
+    const feature = withFrontTurn(mine[index].feature, fix.turn);
+    await onshapeJson(
+      session,
+      deps,
+      documentPath(session.server, version(deps), `/partstudios/d/${where.documentId}/w/${where.workspaceId}/e/${where.elementId}/features/featureid/${feature.featureId}`),
+      { method: "POST", body: featureCall(feature) },
+    );
+    fixed += 1;
+  }
+  return fixed;
+}
+
 /** The sketch a cabinet is placed by (the one its main face edge is on, else its first base sketch). */
 function placementSketchId(cabinet) {
   const root = cabinet.features.find(isCabinetRoot);
@@ -888,7 +927,7 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
     const status = payload.featureState?.featureStatus || "OK";
     if (status === "ERROR" || status === "WARNING") regen.push({ name: item.name, status });
   }
-  return { posted: posted.map((row) => row.feature.featureId), regen, idMap };
+  return { posted: posted.map((row) => row.feature.featureId), features: posted.map((row) => row.feature), regen, idMap };
 }
 
 /**
@@ -1493,6 +1532,12 @@ export async function handleRequest(request, deps) {
       const libraryTarget = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
       const warnings = [...plan.warnings, ...ns.warnings];
       const result = await postFeatureList(session, deps, libraryTarget, plan.items, { source, main: plan.main, warnings });
+      const face = mainFaceEdge(cabinet.features.find(isCabinetRoot));
+      const madeFront = plan.items.some((item) => item.addedFrontCenter);
+      if (madeFront && face?.sketchFeatureId) {
+        const feature = result.features.find((row) => row.featureType === "mateConnector" && row.name === FRONT_CENTER_NAME);
+        await squareFrontCenters(session, deps, libraryTarget, [{ feature, sketchFeatureId: result.idMap.get(face.sketchFeatureId), edgeId: face.entityId }], warnings);
+      }
       await dbOf(deps).cacheDelete(cacheKey(library.documentId, library.workspaceId));
       for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the library tab. Open it to see why.`);
       return json(withCalls(deps, {

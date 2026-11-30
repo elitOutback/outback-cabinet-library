@@ -265,10 +265,12 @@ export function connectorInSketch(frames) {
  * Z up, X to your right as you face the cabinet, Y into the cabinet (the Top
  * plane's axes for a cabinet that faces -Y).
  *
- * A mate connector on a line's MID_POINT starts with Z along the line. Checked live
- * (test doc, 2026-11-30): "Reorient secondary axis" +Y then 90 deg about Y gives
- * X = -line direction and Z = sketch normal; -Y then -90 deg gives X = +line
- * direction. The "transform" box has to be on or the turn is ignored.
+ * A mate connector on a line's MID_POINT starts with Z along the line, but which way
+ * its X starts depends on how Onshape runs the edge, which the sketch JSON does not
+ * say (live, 2026-11-30: the same -90 deg turn gave Z up on one cabinet and Z down on
+ * another). So this is a first guess; after posting, frontCenterCheckScript reads the
+ * real frame and frontCenterFix picks the turn that gives X right and Z up.
+ * The "transform" box has to be on or the turn is ignored.
  * Returns { feature: null } when a Front center connector is already on the cabinet.
  */
 export function frontCenterTurn(segment, outline) {
@@ -331,3 +333,86 @@ export function connectorSketchFor(cabinet, connectorId) {
 }
 
 export { isSketchFeature };
+
+/**
+ * The four turns Front center can use. Live (2026-11-30), for one starting frame A, Z0:
+ * +Y/90 -> (X, Z) = (a, b); +Y/-90 -> (-a, -b); -Y/90 -> (a, -b); -Y/-90 -> (-a, b).
+ */
+const FRONT_TURNS = [
+  { secondaryAxisType: "PLUS_Y", rotation: "90 deg", sx: 1, sz: 1 },
+  { secondaryAxisType: "PLUS_Y", rotation: "-90 deg", sx: -1, sz: -1 },
+  { secondaryAxisType: "MINUS_Y", rotation: "90 deg", sx: 1, sz: -1 },
+  { secondaryAxisType: "MINUS_Y", rotation: "-90 deg", sx: -1, sz: 1 },
+];
+
+function paramOf(feature, id) {
+  return (feature?.parameters || []).find((item) => item.parameterId === id);
+}
+
+/** Which of the four turns a connector uses, or null when it is not one the panel made. */
+export function frontTurnOf(feature) {
+  if (paramOf(feature, "transform")?.value !== true) return null;
+  if (paramOf(feature, "rotationType")?.value !== "ABOUT_Y") return null;
+  if (paramOf(feature, "flipPrimary")?.value === true) return null;
+  const axis = paramOf(feature, "secondaryAxisType")?.value;
+  const rotation = String(paramOf(feature, "rotation")?.expression ?? "").replace(/\s+/g, " ").trim();
+  return FRONT_TURNS.find((turn) => turn.secondaryAxisType === axis && turn.rotation === rotation) || null;
+}
+
+/**
+ * FeatureScript: for each [connectorId, sketchId, edgeId], the connector's X and Z, the
+ * sketch normal (up), the edge direction, and whether the cabinet outline is on the
+ * left of the edge (left = up x edge direction).
+ */
+export function frontCenterCheckScript(rows) {
+  const data = JSON.stringify(rows.map((row) => [row.connectorId, row.sketchFeatureId, row.edgeId]));
+  return `function(context is Context, queries) {
+  var out = [];
+  for (var row in ${data}) {
+    var edge = sketchEntityQuery(makeId(row[1]), EntityType.EDGE, row[2]);
+    var line = evEdgeTangentLine(context, { "edge" : edge, "parameter" : 0.5 });
+    var up = evOwnerSketchPlane(context, { "entity" : edge }).normal;
+    var left = cross(up, line.direction);
+    var probe = line.origin + left * (0.05 * inch);
+    var inside = evDistance(context, { "side0" : qSketchRegion(makeId(row[1])), "side1" : probe }).distance < 1e-5 * meter;
+    var cs = evMateConnector(context, { "mateConnector" : qCreatedBy(makeId(row[0]), EntityType.BODY) });
+    out = append(out, [[cs.xAxis[0], cs.xAxis[1], cs.xAxis[2]], [cs.zAxis[0], cs.zAxis[1], cs.zAxis[2]], [up[0], up[1], up[2]], [line.direction[0], line.direction[1], line.direction[2]], inside]);
+  }
+  return out;
+}`;
+}
+
+/**
+ * Given a connector's current turn and its checked frame, the turn that puts X to your
+ * right (facing the front), Z up and Y into the cabinet. null = already right.
+ */
+export function frontCenterFix(feature, check) {
+  const turn = frontTurnOf(feature);
+  if (!turn || !check) return { warning: "Front center was not made by the panel, so it was left as it is." };
+  const [x, z, up, dir, inside] = check;
+  const left = cross(up, dir);
+  const out = inside ? left.map((k) => -k) : left;
+  const right = cross(out.map((k) => -k), up);
+  const a = x.map((k) => k * turn.sx);
+  const b = z.map((k) => k * turn.sz);
+  const ar = dot(a, right);
+  const bu = dot(b, up);
+  if (Math.abs(ar) < 0.99 || Math.abs(bu) < 0.99) return { warning: "Front center could not be turned square to the front edge. Check it in the model." };
+  const want = FRONT_TURNS.find((item) => item.sx === Math.sign(ar) && item.sz === Math.sign(bu));
+  if (want === turn) return null;
+  return { turn: { secondaryAxisType: want.secondaryAxisType, rotationType: "ABOUT_Y", rotation: want.rotation } };
+}
+
+/** Same connector with another turn. */
+export function withFrontTurn(feature, turn) {
+  const copy = structuredClone(feature);
+  for (const item of copy.parameters || []) {
+    if (item.parameterId === "secondaryAxisType") item.value = turn.secondaryAxisType;
+    if (item.parameterId === "rotationType") item.value = turn.rotationType;
+    if (item.parameterId === "rotation") {
+      item.expression = turn.rotation;
+      delete item.value;
+    }
+  }
+  return copy;
+}

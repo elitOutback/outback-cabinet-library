@@ -467,16 +467,20 @@ function buildCopy({
     return item;
   });
   const extras = [...extraFeatures];
+  let madeFront = null;
   if (mode === "save") {
     const already = [...features, ...extras].some((feature) => feature?.featureType === "mateConnector" && /^front center$/i.test(String(feature.name || "").trim()));
     if (!already) {
       const made = frontCenterConnector({ features });
-      if (made.feature) extras.unshift(made.feature);
+      if (made.feature) {
+        madeFront = made.feature;
+        extras.unshift(made.feature);
+      }
       else if (made.warning) warnings.push(made.warning);
     }
   }
   for (const extra of extras) {
-    items.push({ sourceId: null, name: extra.name || "Mate connector", feature: structuredClone(extra), added: true });
+    items.push({ sourceId: null, name: extra.name || "Mate connector", feature: structuredClone(extra), added: true, ...(extra === madeFront ? { addedFrontCenter: true } : {}) });
   }
   return { ok: true, items, warnings, placements, label, main: faceSketchIds.size ? main : null };
 }
