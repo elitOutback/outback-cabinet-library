@@ -15,6 +15,7 @@ const jobElementId = "3".repeat(24);
 
 const versionId = "9".repeat(24);
 let posted = 0;
+let failPostAt = 0;
 function env(values) {
   return (name) => values[name];
 }
@@ -42,10 +43,21 @@ function onshapeResponse(url, options) {
   }
   if (path.endsWith("/versions")) return json([{ id: versionId, name: "Round 1", createdAt: "2026-01-01T00:00:00.000Z" }]);
   if (path.endsWith("/featurespecs")) return json(specs()[0]);
-  if (path.endsWith("/featurescript")) return json({ result: { btType: "com.belmonttech.serialize.fsvalue.BTFSValueMap", value: [] } });
+  if (path.endsWith("/featurescript")) {
+    const script = JSON.parse(options.body || "{}").script || "";
+    if (script.includes("QueryType.TRANSIENT")) {
+      const v = (x) => ({ btType: "BTFSValue", value: x });
+      const entry = (k, x) => ({ key: v(k), value: x });
+      if (script.includes('"GONE"')) return json({ result: { btType: "BTFSValueMap", value: [entry("found", v(false))] } });
+      if (script.includes('"MCPICK"')) return json({ result: { btType: "BTFSValueMap", value: [entry("found", v(true)), entry("kind", v("mate connector"))] } });
+      return json({ result: { btType: "BTFSValueMap", value: [entry("found", v(true)), entry("kind", v("vertex")), entry("p", { btType: "BTFSValueArray", value: [v(0.1), v(0.2), v(0)] })] } });
+    }
+    return json({ result: { btType: "com.belmonttech.serialize.fsvalue.BTFSValueMap", value: [] } });
+  }
   if (path.endsWith("/features") && method === "POST") {
     posted += 1;
-    return json({ feature: { featureId: `Fposted${posted}` }, featureState: { featureStatus: "OK" } });
+    const status = posted === failPostAt ? "ERROR" : "OK";
+    return json({ feature: { featureId: `Fposted${posted}`, name: "x" }, featureState: { featureStatus: status } });
   }
   if (path.endsWith("/features") && path.includes(DEFAULT_LIBRARY_DOCUMENT_ID)) {
     // a library tab points at a version of the tools document
@@ -180,4 +192,64 @@ test("library load, insert, and save call the document-id helpers with deps", as
   assert.equal(saved.category, "Kitchen Base");
   assert.equal(saved.featureIds.length, 6);
   assert.equal(saved.toolVersion.id, versionId);
+});
+
+test("insert refuses a stale or wrong pick before writing anything", async () => {
+  const deps = {
+    env: env({
+      ONSHAPE_CLIENT_ID: "client",
+      ONSHAPE_CLIENT_SECRET: "secret",
+      TOKEN_ENCRYPTION_KEY: "encryption-secret",
+      LIBRARY_WORKSPACE_ID: workspaceId,
+      SAVE_ALLOWLIST: "shop@outback.example",
+    }),
+    fetch: mockFetch(),
+    db: createMemoryDb(),
+  };
+  const session = await signIn(deps);
+  const headers = { "x-outback-session": session, origin: "https://elitoutback.github.io" };
+  const listed = await (await handleRequest(request("/library", { headers }), deps)).json();
+  const cabinetId = listed.categories[0].cabinets[0].id;
+  const before = posted;
+  for (const [pick, words] of [["GONE", /not in this Part Studio any more/], ["MCPICK", /mate connector, not a point/]]) {
+    const response = await handleRequest(request("/insert", {
+      method: "POST",
+      headers,
+      body: { libraryElementId: elementId, cabinetId, room: "Kitchen", anchorSelectionId: pick, target: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId } },
+    }), deps);
+    const body = await response.json();
+    assert.equal(response.status, 400);
+    assert.match(body.error, words);
+  }
+  assert.equal(posted, before, "nothing was posted");
+});
+
+test("a cabinet sketch that errors when posted stops the insert and parks what was added", async () => {
+  const deps = {
+    env: env({
+      ONSHAPE_CLIENT_ID: "client",
+      ONSHAPE_CLIENT_SECRET: "secret",
+      TOKEN_ENCRYPTION_KEY: "encryption-secret",
+      LIBRARY_WORKSPACE_ID: workspaceId,
+      SAVE_ALLOWLIST: "shop@outback.example",
+    }),
+    fetch: mockFetch(),
+    db: createMemoryDb(),
+  };
+  const session = await signIn(deps);
+  const headers = { "x-outback-session": session, origin: "https://elitoutback.github.io" };
+  const listed = await (await handleRequest(request("/library", { headers }), deps)).json();
+  const cabinetId = listed.categories[0].cabinets[0].id;
+  failPostAt = posted + 1;
+  const before = posted;
+  const response = await handleRequest(request("/insert", {
+    method: "POST",
+    headers,
+    body: { libraryElementId: elementId, cabinetId, room: "Kitchen", anchorSelectionId: "JHO", target: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId } },
+  }), deps);
+  failPostAt = 0;
+  const body = await response.json();
+  assert.equal(response.status, 502);
+  assert.match(body.error, /could not be placed on the picked point/);
+  assert.equal(posted, before + 1, "nothing after the failed sketch was posted");
 });

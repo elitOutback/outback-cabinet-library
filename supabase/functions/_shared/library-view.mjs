@@ -1,6 +1,6 @@
 import { TOOL_STUDIO_NAMES } from "./constants.mjs";
-import { displayFeatureName, groupCabinets, isCabinetRoot, isSketchFeature } from "./cabinet-graph.mjs";
-import { formatCabinetSize } from "./sketch-placement.mjs";
+import { displayFeatureName, groupCabinets, isCabinetRoot, isSketchFeature, mainFaceEdge } from "./cabinet-graph.mjs";
+import { cabinetViewMatrix, formatCabinetSize, frontNormal } from "./sketch-placement.mjs";
 import { roomOf } from "./feature-copy.mjs";
 import { namedConnectorsOf } from "./connectors.mjs";
 
@@ -37,8 +37,17 @@ function sizeOf(cabinet) {
   return formatCabinetSize(sketch, cabinet.features.filter(isCabinetRoot));
 }
 
+/** View for the cabinet's picture: from its front (main face edge), a little from the side and above. */
+function viewOf(cabinet) {
+  const root = cabinet.features.find(isCabinetRoot);
+  const face = mainFaceEdge(root);
+  const sketch = face ? cabinet.features.find((feature) => feature.featureId === face.sketchFeatureId) : null;
+  return cabinetViewMatrix(sketch ? frontNormal(sketch, face.entityId) : null);
+}
+
 function summary(cabinet) {
   return {
+    viewMatrix: viewOf(cabinet),
     id: cabinet.id,
     name: cabinet.name,
     label: cabinet.label,

@@ -143,3 +143,7 @@ h3 { margin: 4px 0; font-size: 13px; }
 .status.warn { background: #fbf0d9; color: var(--warn); }
 .status.error { background: #fde8e4; color: var(--bad); }
 .group-head { font-size: 12px; font-weight: 600; color: var(--copper-dark); margin-top: 4px; }
+
+.folder-pickers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.folder-pickers select { width: auto; max-width: 100%; }
+.card img { object-fit: contain; background: #fff; }
