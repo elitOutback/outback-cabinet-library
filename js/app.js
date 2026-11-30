@@ -10,6 +10,8 @@ const state = {
   tab: "browse",
   library: null,
   browsePicks: loadPicks(),
+  savePicks: loadPicks("outback-save-picks"),
+  savePick: null,
   query: "",
   job: null,
   picking: null,
@@ -48,13 +50,14 @@ const bridge = connectOnshape(ctx, (message) => {
   const selection = extractSelection(message);
   if (selection === "cleared") {
     state.vertex = null;
-  } else if (selection && selection.entityType && selection.entityType !== "VERTEX") {
-    // Something other than a point was clicked last: forget the older point so an insert can't
-    // quietly use a pick from before (the model may have changed since).
-    state.vertex = null;
+    state.savePick = null;
   } else if (selection) {
-    state.vertex = selection;
-    if (state.picking) {
+    const type = selection.entityType;
+    // Insert needs a point. Save's mate connectors also take a sketch line (its midpoint) or arc (its center).
+    if (type && type !== "VERTEX") state.vertex = null;
+    else state.vertex = selection;
+    state.savePick = !type || type === "VERTEX" || type === "EDGE" ? selection : null;
+    if (state.picking && (!type || state.picking.accepts.includes(type))) {
       const pending = state.picking;
       state.picking = null;
       pending.resolve(selection.id);
@@ -148,18 +151,18 @@ function render() {
   else renderBrowse();
 }
 
-function loadPicks() {
+function loadPicks(key = "outback-browse-picks") {
   try {
-    const saved = JSON.parse(localStorage.getItem("outback-browse-picks") || "[]");
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : [];
   } catch {
     return [];
   }
 }
 
-function savePicks() {
+function savePicks(key = "outback-browse-picks", picks = state.browsePicks) {
   try {
-    localStorage.setItem("outback-browse-picks", JSON.stringify(state.browsePicks));
+    localStorage.setItem(key, JSON.stringify(picks));
   } catch {
     // private mode: just don't remember
   }
@@ -208,8 +211,22 @@ function browseView() {
 function drawPickers() {
   const host = document.querySelector("#folder-pickers");
   if (!host || !state.library) return;
+  const view = folderPickers(host, state.browsePicks, (picks) => {
+    state.browsePicks = picks;
+    savePicks();
+    drawPickers();
+    drawCards();
+  });
+  state.browsePicks = view.picks;
+}
+
+/**
+ * Draw the folder dropdowns into host for the saved picks; onPick(newPicks) runs on a change.
+ * Returns the resolved view ({ tab, folder, picks }).
+ */
+function folderPickers(host, picks, onPick) {
   host.innerHTML = "";
-  const view = browseView();
+  const view = resolveBrowse(folderTree(state.library?.categories || []), picks);
   view.levels.forEach((level, depth) => {
     const select = document.createElement("select");
     select.dataset.level = String(depth);
@@ -226,20 +243,11 @@ function drawPickers() {
       select.append(option);
     }
     select.value = level.value;
-    select.addEventListener("change", () => {
-      state.browsePicks = [...state.browsePicks.slice(0, depth), select.value].filter(Boolean);
-      savePicks();
-      drawPickers();
-      drawCards();
-    });
+    select.addEventListener("change", () => onPick([...view.picks.slice(0, depth), select.value].filter(Boolean)));
     if (depth) select.style.marginLeft = `${Math.min(depth, 4) * 12}px`;
     host.append(select);
   });
-}
-
-/** Folder path shown for a tab: its folders in the CABINET LIBRARY tab bar. */
-function folderName(category) {
-  return (category.folderPath || []).join(" / ");
+  return view;
 }
 
 /** The tabs whose cabinets show: the picked tab; when searching, every tab in the picked folder. */
@@ -444,15 +452,18 @@ function insertForm(category, cabinet) {
   return box;
 }
 
-function waitForPoint() {
+function waitForPoint(accepts = ["VERTEX"]) {
   return new Promise((resolve, reject) => {
-    const messageId = bridge.requestVertex();
+    const messageId = bridge.requestVertex(accepts);
     const timer = window.setTimeout(() => {
       state.picking = null;
       bridge.stopRequest(messageId);
-      reject(new Error("No point was picked within 60 seconds. Click a corner in the model, then press Insert at picked point again."));
+      reject(new Error(accepts.includes("EDGE")
+        ? "Nothing was picked within 60 seconds. Click a point or line of the cabinet's sketch, then press the button again."
+        : "No point was picked within 60 seconds. Click a corner in the model, then press Insert at picked point again."));
     }, 60000);
     state.picking = {
+      accepts,
       resolve(id) {
         window.clearTimeout(timer);
         resolve(id);
@@ -605,13 +616,13 @@ function drawSaveForm() {
         mcStatus.textContent = `There is already a mate connector named "${text}".`;
         return;
       }
-      let pickId = state.vertex?.id || "";
+      let pickId = state.savePick?.id || "";
       if (!pickId) {
         mcStatus.className = "status note";
-        mcStatus.textContent = "Click a corner of the cabinet's sketch in the model.";
-        bridge.showBubble(`Click the point for "${text}" on the cabinet's sketch.`);
+        mcStatus.textContent = "Click a point or line of one of the cabinet's sketches in the model.";
+        bridge.showBubble(`Click the point (or line for its midpoint) for "${text}" on the cabinet's sketch.`);
         try {
-          pickId = await waitForPoint();
+          pickId = await waitForPoint(["VERTEX", "EDGE"]);
         } catch (error) {
           mcStatus.className = "status error";
           mcStatus.textContent = error.message;
@@ -624,6 +635,8 @@ function drawSaveForm() {
         return;
       }
       added.push({ name: text, pickId });
+      // forget this pick so the next connector waits for its own click
+      state.savePick = null;
       mcName.value = "";
       mcStatus.className = "status ok";
       mcStatus.textContent = `"${text}" will be added when you save. Pick another point to add more.`;
@@ -633,19 +646,32 @@ function drawSaveForm() {
 
     const name = document.createElement("input");
     name.value = cabinet.name;
-    const category = document.createElement("select");
-    for (const item of state.library?.categories || []) {
-      const option = document.createElement("option");
-      option.value = item.elementId;
-      option.textContent = folderName(item) ? `${folderName(item)} / ${item.name}` : item.name;
-      category.append(option);
-    }
+    // Library tab: the same folder dropdowns as Browse, one per folder level.
+    const category = { value: "" };
+    const categoryHost = document.createElement("div");
+    categoryHost.className = "folder-pickers";
+    const drawSavePickers = () => {
+      const view = folderPickers(categoryHost, state.savePicks, (picks) => {
+        state.savePicks = picks;
+        savePicks("outback-save-picks", picks);
+        drawSavePickers();
+      });
+      state.savePicks = view.picks;
+      category.value = view.tab?.elementId || "";
+    };
+    drawSavePickers();
     const status = document.createElement("div");
     status.hidden = true;
     const save = document.createElement("button");
     save.textContent = "Save this cabinet";
     save.addEventListener("click", async () => {
       if (state.busy) return;
+      if (!category.value) {
+        status.hidden = false;
+        status.className = "status error";
+        status.textContent = "Pick the library tab to save into (choose the folder, then the tab).";
+        return;
+      }
       state.busy = true;
       save.disabled = true;
       status.hidden = false;
@@ -683,10 +709,10 @@ function drawSaveForm() {
       note("Checked settings are saved as they are. Unchecked ones go back to the tool default in the library copy."),
       overrides,
       h3("Insert points (named mate connectors)"),
-      note("Pick a corner of the cabinet's sketch in the model and name it for where it is. When the cabinet is inserted, this point can be the one that lands on the pick."),
+      note("Pick any point of one of the cabinet's sketches in the model (corner, line end, center point, construction point), or a sketch line for its midpoint, or an arc for its center. Name it for where it is. When the cabinet is inserted, this point can be the one that lands on the pick."),
       connectorBox,
       label("Name in the library", name),
-      label("Library tab", category),
+      label("Library tab", categoryHost),
       save,
       status,
     );
