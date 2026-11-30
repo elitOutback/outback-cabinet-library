@@ -386,6 +386,53 @@ export function mateConnectorPlaneQuery(subFeatureId) {
 }
 
 /** How a sketch is placed: on a default plane, on its own mate connector, or on other geometry. */
+/** The Top plane, as Eli's own floor plan sketches pick it. */
+export const TOP_PLANE_QUERY = Object.freeze({
+  btType: "BTMIndividualQuery-138",
+  queryString:
+    'query=qCompressed(1.0,"%B5$QueryM4Sa$entityTypeBa$EntityTypeS4$FACESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S3.7$TopplaneOpS9$queryTypeS5$DUMMY",id);',
+});
+
+/**
+ * True when the sketch sits on its own mate connector that is just the Origin with no
+ * turn, offset or flip. That connector is the same as the Top plane, so the sketch
+ * can go back on the Top plane without anything moving. This is the connector older
+ * inserts put in every cabinet's floor plan sketch (at its back left corner).
+ */
+export function plainOriginMate(sketch) {
+  const placement = sketchPlacement(sketch);
+  if (placement.kind !== "mate") return false;
+  const mate = (sketch.subFeatures || []).find((sub) => sub.featureId === placement.subFeatureId);
+  const param = (id) => (mate?.parameters || []).find((item) => item.parameterId === id);
+  if (param("originType")?.value !== "ON_ENTITY") return false;
+  const origin = param("originQuery")?.queries || [];
+  if (origin.length !== 1 || !/makeId\("Origin"\)/.test(String(origin[0]?.queryString || ""))) return false;
+  if (param("realign")?.value === true || param("flipPrimary")?.value === true) return false;
+  const axis = param("secondaryAxisType")?.value;
+  if (axis && axis !== "PLUS_X") return false;
+  for (const id of ["secondaryOriginQuery", "originAdditionalQuery", "primaryAxisQuery", "secondaryAxisQuery"]) {
+    if ((param(id)?.queries || []).length) return false;
+  }
+  if (param("transform")?.value === true) {
+    for (const id of ["translationX", "translationY", "translationZ", "rotation"]) {
+      const text = String(param(id)?.expression ?? "0").trim();
+      if (!/^-?0*(\.0*)?\s*(in|mm|m|cm|ft|deg|rad)?$/.test(text)) return false;
+    }
+  }
+  return true;
+}
+
+/** Same sketch on the Top plane, without its Origin mate connector (see plainOriginMate). */
+export function moveSketchToTopPlane(sketch) {
+  const placement = sketchPlacement(sketch);
+  const copy = structuredClone(sketch);
+  copy.subFeatures = (copy.subFeatures || []).filter((sub) => sub.featureId !== placement.subFeatureId);
+  for (const item of copy.parameters || []) {
+    if (item.parameterId === "sketchPlane") item.queries = [structuredClone(TOP_PLANE_QUERY)];
+  }
+  return copy;
+}
+
 export function sketchPlacement(sketch) {
   const plane = (sketch?.parameters || []).find((param) => param?.parameterId === "sketchPlane");
   const query = plane?.queries?.[0] || null;

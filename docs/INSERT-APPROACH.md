@@ -20,8 +20,10 @@ Features name the Feature Studio they come from. In a job that holds its own too
 
 The base sketch of the cabinet (the one the Cabinet Shape plan uses) is put on its own mate connector:
 
-- In the library the connector sits on the origin and the sketch is moved so the cabinet's back left corner is at the connector.
-- On insert the connector sits on the vertex you picked, so the cabinet follows that vertex.
+- Floor plan sketches sit on the Top plane, with no mate connector of their own (older inserts put one at the Origin; it got in the way). Insert slides the sketch on the Top plane, or puts it on a connector only when the pick is off the floor. Save also adds one named connector, Front center, at the midpoint of the main face edge (X to the right, Z up, Y into the cabinet). A connector named Back left corner is not copied. Connectors you named are copied.
+- Full assembly (Insert: Full assembly) builds Cab N - Box, one assembly per door, drawer and rollout, the Cab N assembly with revolute (0 to Hinge Angle) and slider (0 to Drawer Extension) mates, adds Cab N to the Job assembly, and makes a Cab N drawing from the Cabinet Drawings templates (Landscape Letter unless another is picked). Title 1-3, Project and Description are copied from the box composite onto Cab N so the title block fills. The box is not fixed (Onshape ignores fix on insert by API); fix it by hand if you want.
+- `scripts/migrate-front-center.mjs` cleans an existing library: sketches back on the Top plane, Front center added. Dry run unless `--apply`; the live library also needs `--confirm-library`.
+- On insert the chosen connector's point lands on the vertex you picked. With no choice, that connector is Front center when the cabinet has one.
 
 Back left is read from the cabinet's main face (the first face picked on the Cabinet Shape): stand in front of that face; back is away from it and left is your left. Without a main face the panel uses the lowest X and highest Y of the sketch. Height offsets and rotation on a base sketch's own mate connector are kept.
 
@@ -34,3 +36,17 @@ The room plate pick only works in the Part Studio it was made in. Save stores th
 ## Overrides
 
 The Save tab reads each tool's parameter list (featurespecs, cached by tool version) and lists only choices and switches that differ from the tool default and are visible with the cabinet's other settings. Unchecked ones are set back to the default in the library copy. Sizes and other numbers are always saved as they are.
+
+## Full assembly
+
+Parts only stops after the feature posts.
+
+Full assembly then does the steps in `assemblyPlan`: parts, metadata, elements, an assembly tab for the box, each door, drawer, and rollout, the Cab N assembly, and the Job assembly when that tab is missing, then one instance post per placement, one assembly-definition read (repeated if the instances are not there yet), one mate per Hinge, Slide, or Center pair, one drawing create, and one sheet edit to ANSI A (landscape letter). One door, an existing Job tab, and a template is 15 calls on top of the parts insert.
+
+A warm Parts only insert that places by a connector is 1 library check + 1 connector measure + 1 job read + 1 post per feature, and 1 more if the tools version is not cached. Eight features is 11 calls.
+
+Tab folders are not created. The public documents API has no create-folder call. Tabs are named `Cab N - Box`, `Cab N - Door n`, `Cab N - Drawer n`, `Cab N - Rollout n`, `Cab N`, and `Cab N - Drawing`.
+
+The drawing request sends the template fields and the new assembly id together. Onshape's drawings guide shows those as two separate examples. That combination was not called from this environment.
+
+The library document id is a panel setting (remembered in the browser) sent on library, insert, and save. The server still falls back to `LIBRARY_DOCUMENT_ID` or `ffb2d7d79c6f1acfbfdcffac` when the setting is empty.

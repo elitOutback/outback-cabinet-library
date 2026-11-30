@@ -31,12 +31,15 @@ import {
   backLeftCorner,
   mateConnectorPlaneQuery,
   mateConnectorSubFeature,
+  moveSketchToTopPlane,
+  plainOriginMate,
   sketchPlacement,
   stripPositionLocks,
   translateSketchGeometry,
   worldToSketch,
 } from "./sketch-placement.mjs";
 import { resetOverrides } from "./overrides.mjs";
+import { frontCenterConnector, isBuiltInBackLeftConnector } from "./connectors.mjs";
 
 export { isSketchFeature, isJobSettingsFeature, groupCabinets } from "./cabinet-graph.mjs";
 
@@ -177,8 +180,19 @@ function renumberSubFeatures(feature) {
  * cabinet at the connector. Returns a description for the response.
  */
 function anchorSketch(sketch, { faceEntityId, originQuery, warnings, shown, pickWorld, cornerOverride }) {
-  const placement = sketchPlacement(sketch);
   const corner = cornerOverride || backLeftCorner(sketch, faceEntityId);
+  // On the floor (the Origin, or a picked point at height 0) a Top plane sketch is just slid
+  // over, so no mate connector is added to the sketch. Eli: the one older inserts added "gets
+  // in the way". A sketch still on the plain Origin connector goes back on the Top plane first.
+  const atOrigin = originQuery === ORIGIN_VERTEX_QUERY_OBJECT;
+  const onFloor = pickWorld ? Math.abs(Number(pickWorld.z) || 0) < 1e-7 : atOrigin;
+  if (onFloor && corner && plainOriginMate(sketch)) Object.assign(sketch, moveSketchToTopPlane(sketch));
+  const placement = sketchPlacement(sketch);
+  if (onFloor && corner && placement.kind === "plane" && placement.planeName === "Top") {
+    const target = pickWorld ? { x: Number(pickWorld.x) || 0, y: Number(pickWorld.y) || 0 } : { x: 0, y: 0 };
+    Object.assign(sketch, translateSketchGeometry(sketch, target.x - corner.x, target.y - corner.y));
+    return { moved: true, how: "top-plane", corner: corner.source, landing: [target.x, target.y, 0] };
+  }
   if (placement.kind === "plane" && placement.planeName !== "Top") {
     if (!corner) return { moved: false, how: "no-points" };
     let target = { x: 0, y: 0 };
@@ -336,7 +350,14 @@ function buildCopy({
       }
     }
   }
-  const features = structuredClone(all.filter((feature) => chosen.has(feature.featureId)));
+  let features = structuredClone(all.filter((feature) => chosen.has(feature.featureId)));
+  if (mode === "save") {
+    const before = features.length;
+    features = features.filter((feature) => !isBuiltInBackLeftConnector(feature));
+    if (features.length !== before) {
+      warnings.push("The built-in Back left corner mate connector was not saved. Front center is added instead. Other connectors are kept.");
+    }
+  }
   const label = cabinet.label || cabinetLabel(root, cabinet.ordinal || 1);
 
   if (mode === "save" && specsByType && keepOverrideKeys) {
@@ -375,6 +396,7 @@ function buildCopy({
   };
   let mainCorner = null;
   let mainKey = null;
+  let mainLanding = null;
   if (mainSketch) {
     const faceEntityId = face && face.sketchFeatureId === mainSketch.featureId ? face.entityId : null;
     // A named connector lands on the pick in plan; the cabinet keeps the height it was saved at
@@ -390,18 +412,16 @@ function buildCopy({
     if (!same) {
       warnings.push(`${shown} was placed on its own spot, not with the main cabinet sketch. Check where it landed.`);
     }
-    placements.push({
-      sketch: sketch.name,
-      main: sketch === mainSketch,
-      ...anchorSketch(sketch, {
+    const placed = anchorSketch(sketch, {
         faceEntityId: null,
         originQuery,
         warnings,
         shown,
         pickWorld,
         cornerOverride: same ? mainCorner : null,
-      }),
     });
+    if (sketch === mainSketch && placed.landing) mainLanding = placed.landing;
+    placements.push({ sketch: sketch.name, main: sketch === mainSketch, ...placed });
   }
 
   const nsProblems = [];
@@ -430,7 +450,7 @@ function buildCopy({
   );
   const mainPlacement = mainSketch ? sketchPlacement(mainSketch) : null;
   const main = mainSketch && !(mainPlacement?.kind === "plane" && mainPlacement.planeName !== "Top")
-    ? { sourceId: mainSketch.featureId, corner: mainCorner ? { x: mainCorner.x, y: mainCorner.y } : { x: 0, y: 0 } }
+    ? { sourceId: mainSketch.featureId, corner: mainCorner ? { x: mainCorner.x, y: mainCorner.y } : { x: 0, y: 0 }, landing: mainLanding }
     : null;
   if (faceSketchIds.size && !main) {
     warnings.push("Sketches drawn on cabinet faces could not be moved with this cabinet. Check where they landed.");
@@ -446,7 +466,16 @@ function buildCopy({
     if (anchorIdSet.has(sourceId)) item.anchorSketch = true;
     return item;
   });
-  for (const extra of extraFeatures) {
+  const extras = [...extraFeatures];
+  if (mode === "save") {
+    const already = [...features, ...extras].some((feature) => feature?.featureType === "mateConnector" && /^front center$/i.test(String(feature.name || "").trim()));
+    if (!already) {
+      const made = frontCenterConnector({ features });
+      if (made.feature) extras.unshift(made.feature);
+      else if (made.warning) warnings.push(made.warning);
+    }
+  }
+  for (const extra of extras) {
     items.push({ sourceId: null, name: extra.name || "Mate connector", feature: structuredClone(extra), added: true });
   }
   return { ok: true, items, warnings, placements, label, main: faceSketchIds.size ? main : null };

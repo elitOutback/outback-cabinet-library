@@ -13,7 +13,25 @@ import {
   parseSessionProfile,
   workspaceIdOf,
 } from "./fs-parse.mjs";
-import { connectorFrameScript, connectorInSketch, matchPicksScript, namedConnectorFeature, namedConnectorsOf } from "./connectors.mjs";
+import { connectorFrameScript, connectorInSketch, FRONT_CENTER_NAME, matchPicksScript, namedConnectorFeature, namedConnectorsOf } from "./connectors.mjs";
+import {
+  assemblyInstance,
+  cabinetNumberFromConnectors,
+  compositesFor,
+  connectorIdsScript,
+  drawingCreateBody,
+  insertedPaths,
+  instancesBody,
+  JOB_ASSEMBLY_NAME,
+  limitFor,
+  mateFeature,
+  partInstance,
+  propertiesByPart,
+  tabName,
+  templatesFrom,
+  titleMetadataBody,
+  unitsFromConnectors,
+} from "./assembly-plan.mjs";
 import { isSketchFeature, mainFaceEdge, isCabinetRoot } from "./cabinet-graph.mjs";
 import { buildLibraryPayload, findCabinet, findCategory, publicJob, publicLibrary } from "./library-view.mjs";
 import {
@@ -96,7 +114,8 @@ function allowedReturnTo(value) {
   return false;
 }
 
-function libraryDocumentId(deps) {
+function libraryDocumentId(deps, requested) {
+  if (typeof requested === "string" && isOnshapeId(requested)) return requested;
   return deps.env("LIBRARY_DOCUMENT_ID") || DEFAULT_LIBRARY_DOCUMENT_ID;
 }
 
@@ -200,6 +219,9 @@ async function onshape(session, deps, path, { method = "GET", body, accept } = {
     accept: accept || "application/json;charset=UTF-8; qs=0.09",
   };
   if (body != null) headers["content-type"] = "application/json;charset=UTF-8; qs=0.09";
+  if (Array.isArray(deps.apiCalls)) {
+    deps.apiCalls.push({ method, path: `${target.pathname}${target.search}` });
+  }
   const response = await deps.fetch(url, {
     method,
     headers,
@@ -272,8 +294,8 @@ async function currentMicroversion(session, deps, documentId, workspaceId) {
   return id;
 }
 
-async function loadLibrary(session, deps, { refresh = false } = {}) {
-  const documentId = libraryDocumentId(deps);
+async function loadLibrary(session, deps, { refresh = false, documentId: requested } = {}) {
+  const documentId = libraryDocumentId(deps, requested);
   if (!isOnshapeId(documentId)) throw new HttpError(500, "LIBRARY_DOCUMENT_ID is not a 24-character Onshape id.");
   const workspaceId = await resolveWorkspace(session, deps, documentId);
   const key = cacheKey(documentId, workspaceId);
@@ -855,7 +877,10 @@ async function postFeatureList(session, deps, target, items, { source = null, ma
     const newId = payload.feature.featureId;
     if (item.sourceId) idMap.set(item.sourceId, newId);
     posted.push({ name: item.name, feature: payload.feature, sourceId: item.sourceId });
-    if (item.mainSketch && oldCorner) {
+    if (item.mainSketch && oldCorner && main.landing) {
+      // Slid on the Top plane: the corner is where it was sent, no need to measure.
+      move = plus(main.landing, oldCorner, -1);
+    } else if (item.mainSketch && oldCorner) {
       const after = await sketchFrames(session, deps, target, [newId]);
       if (after[newId]) move = plus(after[newId].o, oldCorner, -1);
       else warnings.push("The placed cabinet sketch could not be measured, so sketches on cabinet faces were not moved. Check where they landed.");
@@ -878,7 +903,7 @@ async function handleThumbnail(request, session, deps) {
   const elementId = url.searchParams.get("elementId");
   const cabinetId = url.searchParams.get("cabinetId");
   if (!isOnshapeId(elementId || "") || !cabinetId) throw new HttpError(400, "elementId and cabinetId are required.");
-  const library = await loadLibrary(session, deps, { refresh: false });
+  const library = await loadLibrary(session, deps, { refresh: false, documentId: url.searchParams.get("documentId") });
   const category = findCategory(library, elementId);
   const cabinet = findCabinet(category, cabinetId);
   if (!cabinet) throw new HttpError(404, "That cabinet is not in the cached library.");
@@ -976,6 +1001,193 @@ async function fetchElementThumbnail(session, deps, library, elementId) {
   return image;
 }
 
+function withCalls(deps, body) {
+  return { ...body, apiCalls: deps.apiCalls?.length || 0 };
+}
+
+/** Cabinet Drawings document (SYSTEM FILES / DRAWING TEMPLATES). Env CABINET_DRAWINGS_DOCUMENT_ID overrides. */
+const DEFAULT_DRAWINGS_DOCUMENT_ID = "8c8e28bba48e1b167d6df3de";
+
+function validTemplate(template) {
+  if (!template || typeof template !== "object") return null;
+  const ok = ["documentId", "workspaceId", "elementId"].every((key) => isOnshapeId(String(template[key] || "")));
+  return ok ? { name: String(template.name || ""), documentId: template.documentId, workspaceId: template.workspaceId, elementId: template.elementId } : null;
+}
+
+async function drawingTemplates(session, deps) {
+  const documentId = deps.env("CABINET_DRAWINGS_DOCUMENT_ID") || DEFAULT_DRAWINGS_DOCUMENT_ID;
+  if (!isOnshapeId(documentId)) return { templates: [], note: "CABINET_DRAWINGS_DOCUMENT_ID is not an Onshape document id." };
+  const key = `drawing-templates:${documentId}`;
+  const cached = await dbOf(deps).cacheGet(key);
+  if (cached?.payload && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < 6 * 60 * 60 * 1000) return cached.payload;
+  let workspaceId = null;
+  try {
+    workspaceId = await resolveWorkspace(session, deps, documentId);
+  } catch {
+    return { templates: [], note: "The Cabinet Drawings document could not be opened with this Onshape login." };
+  }
+  const elements = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`));
+  const payload = { templates: templatesFrom(elements, documentId, workspaceId), documentId };
+  if (payload.templates.length) await dbOf(deps).cachePut(key, "templates", payload);
+  return payload;
+}
+
+async function defaultTemplate(session, deps) {
+  try {
+    return (await drawingTemplates(session, deps)).templates[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds the cabinet's assemblies and drawing after its parts were posted to the
+ * job Part Studio. Each step is one Onshape call; see assembly-plan.mjs for what
+ * was checked live. Returns names, ids, the call count and warnings. A step that
+ * fails stops the build and says how far it got (nothing is deleted).
+ */
+async function runFullAssembly(session, deps, { target, postedIds, template }) {
+  const warnings = [];
+  const startCalls = deps.apiCalls?.length || 0;
+  const { documentId, workspaceId, elementId } = target;
+  const base = (suffix) => documentPath(session.server, version(deps), suffix);
+  const created = {};
+  const done = () => ({ created, warnings, calls: (deps.apiCalls?.length || 0) - startCalls });
+
+  // 1. The connectors this cabinet's features made, by name.
+  const evalResult = await onshapeJson(session, deps, base(`/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/featurescript?rollbackBarIndex=-1`), {
+    method: "POST",
+    body: { script: connectorIdsScript(postedIds), queries: {} },
+  });
+  const rows = evalResult?.result ? fsValue(evalResult.result) || [] : [];
+  const connectors = (Array.isArray(rows) ? rows : [])
+    .map((row) => (Array.isArray(row) && typeof row[0] === "string" && typeof row[1] === "string" ? { id: row[0], name: row[1] } : null))
+    .filter(Boolean);
+  const units = unitsFromConnectors(connectors);
+  const number = cabinetNumberFromConnectors(connectors);
+  if (!number || !units.length) {
+    warnings.push("This cabinet has no door, drawer or rollout mate connectors (Round 39 tools make them), so no assemblies were built. The parts are in the Part Studio.");
+    return done();
+  }
+
+  // 2-4. Parts, their properties, and the tabs already in the document.
+  const parts = await onshapeJson(session, deps, base(`/parts/d/${documentId}/w/${workspaceId}/e/${elementId}?withThumbnails=false`));
+  const { box, unitParts } = compositesFor(Array.isArray(parts) ? parts : [], number, units);
+  if (!box) {
+    warnings.push(`No cabinet box composite part ending in "(#${number})" was found, so no assemblies were built.`);
+    return done();
+  }
+  let props = {};
+  try {
+    props = propertiesByPart(await onshapeJson(session, deps, base(`/metadata/d/${documentId}/w/${workspaceId}/e/${elementId}/p`)));
+  } catch (error) {
+    warnings.push("Part properties were not read, so doors open to 110 deg and drawers have no slide limit.");
+  }
+  const elements = await onshapeJson(session, deps, base(`/documents/d/${documentId}/w/${workspaceId}/elements`));
+  const elementList = Array.isArray(elements) ? elements : [];
+  const taken = new Set(elementList.map((element) => element.name));
+  const names = { box: tabName(number, "box"), cabinet: tabName(number, "cabinet"), drawing: tabName(number, "drawing") };
+  if (taken.has(names.cabinet)) {
+    warnings.push(`A tab named "${names.cabinet}" is already in this document, so no assemblies were built. Rename or delete the old Cab tabs first, then insert again.`);
+    return done();
+  }
+  const job = elementList.find((element) => element.name === JOB_ASSEMBLY_NAME && String(element.elementType || "").toUpperCase() === "ASSEMBLY");
+
+  const createAssembly = async (name) => {
+    const made = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}`), { method: "POST", body: { name } });
+    const id = made?.id || made?.elementId;
+    if (!id) throw new HttpError(502, `Onshape did not make the "${name}" assembly.`);
+    return id;
+  };
+  const insert = async (assemblyId, instances) => {
+    const response = await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${assemblyId}/transformedinstances`), {
+      method: "POST",
+      body: instancesBody(instances),
+    });
+    const paths = insertedPaths(response);
+    if (paths.length !== instances.length) throw new HttpError(502, "Onshape did not place every instance in the assembly.");
+    return paths;
+  };
+
+  try {
+    // Box and one subassembly per door / drawer / rollout.
+    created.box = await createAssembly(names.box);
+    const [boxPartPath] = await insert(created.box, [partInstance(documentId, elementId, box.partId)]);
+    const unitAssemblies = [];
+    for (const unit of units) {
+      const part = unitParts.get(unit.name);
+      if (!part) {
+        warnings.push(`No composite part named "${unit.name}" was found, so it was left out of the assembly.`);
+        continue;
+      }
+      const name = tabName(number, unit.role, unit.name);
+      const id = await createAssembly(name);
+      const [partPath] = await insert(id, [partInstance(documentId, elementId, part.partId)]);
+      unitAssemblies.push({ unit, part, id, name, partPath });
+    }
+    created.units = unitAssemblies.map((row) => ({ name: row.name, id: row.id }));
+
+    // Full cabinet: the box and each unit on its mate. (isFixed is ignored by
+    // the instance API, checked live, so the box is not fixed.)
+    created.cabinet = await createAssembly(names.cabinet);
+    const subPaths = await insert(created.cabinet, [
+      assemblyInstance(documentId, created.box),
+      ...unitAssemblies.map((row) => assemblyInstance(documentId, row.id)),
+    ]);
+    const boxPath = [...subPaths[0], ...boxPartPath];
+    let mates = 0;
+    for (let index = 0; index < unitAssemblies.length; index += 1) {
+      const row = unitAssemblies[index];
+      const unitPath = [...subPaths[index + 1], ...row.partPath];
+      for (const pair of row.unit.pairs) {
+        await onshapeJson(session, deps, base(`/assemblies/d/${documentId}/w/${workspaceId}/e/${created.cabinet}/features`), {
+          method: "POST",
+          body: mateFeature({
+            name: `${row.unit.name} ${pair.kind === "revolute" ? "Hinge" : pair.kind === "slider" ? "Slide" : "Center"}`,
+            kind: pair.kind,
+            unitSide: { featureId: pair.unitSide.id, path: unitPath },
+            boxSide: { featureId: pair.boxSide.id, path: boxPath },
+            limitExpression: limitFor(pair.kind, props[row.part.partId]),
+          }),
+        });
+        mates += 1;
+      }
+    }
+    created.mates = mates;
+
+    // Title block: the template reads Title 1-3 of the drawing's model (this assembly).
+    const titles = titleMetadataBody(props[box.partId]);
+    if (titles) {
+      try {
+        await onshapeJson(session, deps, base(`/metadata/d/${documentId}/w/${workspaceId}/e/${created.cabinet}`), { method: "POST", body: titles });
+      } catch (error) {
+        warnings.push("Title 1-3 were not copied to the cabinet assembly, so the drawing title block may be blank.");
+      }
+    }
+
+    // Job assembly: one per document, each cabinet added to it.
+    created.job = job?.id || job?.elementId || (await createAssembly(JOB_ASSEMBLY_NAME));
+    await insert(created.job, [assemblyInstance(documentId, created.cabinet)]);
+
+    // Drawing of the full cabinet on the chosen template.
+    if (template !== false) {
+      try {
+        const drawing = await onshapeJson(session, deps, base(`/drawings/d/${documentId}/w/${workspaceId}/create`), {
+          method: "POST",
+          body: drawingCreateBody({ name: names.drawing, documentId, workspaceId, assemblyElementId: created.cabinet, template }),
+        });
+        created.drawing = drawing?.id || null;
+      } catch (error) {
+        warnings.push(`The drawing was not made: ${error instanceof Error ? error.message : "Onshape refused it."}`);
+      }
+    }
+  } catch (error) {
+    warnings.push(`The assembly build stopped: ${error instanceof Error ? error.message : "Onshape refused a step."} What was made is kept (nothing deleted).`);
+  }
+  warnings.push("Onshape's API cannot make tab folders, so the tabs are named Cab N - ... and sit together.");
+  return { ...done(), names };
+}
+
 function encodeBase64(bytes) {
   let bin = "";
   const chunk = 0x8000;
@@ -986,6 +1198,7 @@ function encodeBase64(bytes) {
 }
 
 export async function handleRequest(request, deps) {
+  deps.apiCalls = [];
   const env = deps.env;
   const cors = corsHeaders(request, env);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -1085,9 +1298,10 @@ export async function handleRequest(request, deps) {
     if (request.method === "GET" && (route === "/library" || route === "/library/thumbnail" || route === "/job")) {
       const session = await requireSession(request, deps);
       if (route === "/library") {
-        const refresh = new URL(request.url).searchParams.get("refresh") === "1";
-        const library = await loadLibrary(session, deps, { refresh });
-        return json(publicLibrary(library), 200, cors);
+        const libraryUrl = new URL(request.url);
+        const refresh = libraryUrl.searchParams.get("refresh") === "1";
+        const library = await loadLibrary(session, deps, { refresh, documentId: libraryUrl.searchParams.get("documentId") });
+        return json(withCalls(deps, publicLibrary(library)), 200, cors);
       }
       if (route === "/library/thumbnail") {
         return json(await handleThumbnail(request, session, deps), 200, cors);
@@ -1127,19 +1341,21 @@ export async function handleRequest(request, deps) {
         if (await db.cacheGet(key)) throw new HttpError(409, "That insert already ran. Refresh the Part Studio to see it.");
         await db.cachePut(key, "once", { at: new Date().toISOString() });
       }
-      const library = await loadLibrary(session, deps, { refresh: false });
+      const library = await loadLibrary(session, deps, { refresh: false, documentId: body.libraryDocumentId });
       const category = findCategory(library, body.libraryElementId);
       const cabinet = findCabinet(category, body.cabinetId);
       if (!cabinet) throw new HttpError(404, "That cabinet is not in the library cache. Refresh the library and try again.");
-      // Which point of the cabinet lands on the pick: a named mate connector saved with it, or the
-      // back left corner. No choice sent = the first connector when there is one.
+      // Front center is the default placement. "corner" keeps the back-left placement.
+      // Any other saved connector, including Center-Center, is used when the user picks it.
       const connectors = namedConnectorsOf(cabinet);
       let connector = null;
       if (body.connectorId === "corner") connector = null;
       else if (typeof body.connectorId === "string" && body.connectorId) {
         connector = connectors.find((item) => item.id === body.connectorId) || null;
         if (!connector) throw new HttpError(404, "That mate connector is not on this cabinet any more. Refresh the library and pick again.");
-      } else if (connectors.length) connector = connectors[0];
+      } else if (connectors.length) {
+        connector = connectors.find((item) => item.name.toLowerCase() === FRONT_CENTER_NAME.toLowerCase()) || connectors[0];
+      }
       const librarySource = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
       const anchorPoint = connector ? await connectorAnchor(session, deps, librarySource, cabinet, connector) : null;
       const targetFeatures = await onshapeJson(session, deps, featuresPath(session, deps, target.documentId, target.workspaceId, target.elementId));
@@ -1172,8 +1388,12 @@ export async function handleRequest(request, deps) {
       const plan = planInsert({ ...planArgs, pickWorld });
       if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
       const warnings = [...plan.warnings, ...ns.warnings];
+      let assembly = null;
+      if (body.mode === "full" && body.dryRun) {
+        warnings.push("Full assembly adds about 12 Onshape calls plus 3 for each door, drawer or rollout after the parts are in. Tab folders are not made; tabs are named Cab N - ....");
+      }
       if (body.dryRun) {
-        return json({
+        return json(withCalls(deps, {
           dryRun: true,
           cabinet: cabinet.name,
           featureCount: plan.items.length,
@@ -1182,14 +1402,26 @@ export async function handleRequest(request, deps) {
           placements: plan.placements,
           connector: connector ? { id: connector.id, name: connector.name, at: anchorPoint } : null,
           toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
+          assembly,
           items: body.debug ? plan.items : undefined,
-        }, 200, cors);
+        }), 200, cors);
       }
       const warningsBefore = [];
       const result = await postFeatureList(session, deps, target, plan.items, { source: librarySource, main: plan.main, warnings: warningsBefore });
       warnings.push(...warningsBefore);
       for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the feature list. Open it to see why.`);
-      return json({
+      if (body.mode === "full") {
+        const partsCalls = deps.apiCalls?.length || 0;
+        try {
+          const template = body.template === false ? false : (validTemplate(body.template) || (await defaultTemplate(session, deps)));
+          const full = await runFullAssembly(session, deps, { target, postedIds: result.posted, template });
+          assembly = { names: full.names || null, created: full.created, calls: full.calls, partsCalls };
+          warnings.push(...full.warnings);
+        } catch (error) {
+          warnings.push(error instanceof Error ? error.message : "Full assembly insert stopped.");
+        }
+      }
+      return json(withCalls(deps, {
         ok: true,
         cabinet: cabinet.name,
         featureIds: result.posted,
@@ -1199,7 +1431,8 @@ export async function handleRequest(request, deps) {
         placedAtPick: Boolean(pickId),
         connector: connector ? connector.name : null,
         toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
-      }, 200, cors);
+        assembly,
+      }), 200, cors);
     }
     if (request.method === "POST" && route === "/save") {
       const session = await requireSession(request, deps);
@@ -1212,7 +1445,7 @@ export async function handleRequest(request, deps) {
         throw new HttpError(400, "Open the job Part Studio you want to save from.");
       }
       if (!isOnshapeId(body.targetElementId || "")) throw new HttpError(400, "Choose a library tab.");
-      const library = await loadLibrary(session, deps, { refresh: false });
+      const library = await loadLibrary(session, deps, { refresh: false, documentId: body.libraryDocumentId });
       const category = findCategory(library, body.targetElementId);
       if (!category) throw new HttpError(404, "That library tab is not in the cache. Refresh and try again.");
       const guard = assertSaveTarget({ channel: channelOf(request), categoryName: category.name });
@@ -1247,7 +1480,7 @@ export async function handleRequest(request, deps) {
       });
       if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
       if (body.dryRun) {
-        return json({
+        return json(withCalls(deps, {
           dryRun: true,
           cabinet: body.name || cabinet.name,
           featureCount: plan.items.length,
@@ -1255,14 +1488,14 @@ export async function handleRequest(request, deps) {
           warnings: [...plan.warnings, ...ns.warnings],
           toolVersion: ns.version ? { name: ns.version.name, id: ns.version.id } : null,
           items: body.debug ? plan.items : undefined,
-        }, 200, cors);
+        }), 200, cors);
       }
       const libraryTarget = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
       const warnings = [...plan.warnings, ...ns.warnings];
       const result = await postFeatureList(session, deps, libraryTarget, plan.items, { source, main: plan.main, warnings });
       await dbOf(deps).cacheDelete(cacheKey(library.documentId, library.workspaceId));
       for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the library tab. Open it to see why.`);
-      return json({
+      return json(withCalls(deps, {
         ok: true,
         cabinet: body.name || cabinet.name,
         featureIds: result.posted,
@@ -1270,7 +1503,7 @@ export async function handleRequest(request, deps) {
         warnings,
         category: category.name,
         toolVersion: ns.version ? { name: ns.version.name, id: ns.version.id } : null,
-      }, 200, cors);
+      }), 200, cors);
     }
     if (request.method === "POST" && route === "/library/update-tools") {
       const session = await requireSession(request, deps);
@@ -1280,6 +1513,10 @@ export async function handleRequest(request, deps) {
       const body = await readJson(request);
       const result = await updateLibraryTools(session, deps, { dryRun: Boolean(body.dryRun) });
       return json(result, 200, cors);
+    }
+    if (request.method === "GET" && route === "/drawing-templates") {
+      const session = await requireSession(request, deps);
+      return json(withCalls(deps, await drawingTemplates(session, deps)), 200, cors);
     }
     return json({ error: "Not found." }, 404, cors);
   } catch (error) {

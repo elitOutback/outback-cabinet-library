@@ -84,7 +84,7 @@ test("save points the tools at a saved version, sits the cabinet on the origin, 
     roomNames: roomNamesOf(features[0]),
   });
   assert.equal(plan.ok, true, plan.error);
-  assert.equal(plan.items.length, 6);
+  assert.equal(plan.items.length, 7);
   for (const item of plan.items) assert.equal(item.feature.featureId, undefined);
   const namespaces = collectNamespaces(plan.items.map((item) => item.feature));
   assert.ok([...namespaces].every((ns) => ns === "" || ns.startsWith(`d${TOOLS_DOC}::v${VERSION}::`)), [...namespaces].join(" "));
@@ -92,12 +92,11 @@ test("save points the tools at a saved version, sits the cabinet on the origin, 
     if (query.queryString) assert.deepEqual(query.deterministicIds || [], []);
   }
   const sketch = plan.items[0].feature;
-  const mate = sketch.subFeatures.find((sub) => sub.featureType === "mateConnector");
-  assert.ok(mate, "base sketch gets its own mate connector");
-  const origin = mate.parameters.find((item) => item.parameterId === "originQuery").queries[0];
-  assert.match(origin.queryString, /makeId\("Origin"\)/);
+  // No mate connector is added to the sketch any more (Eli: it gets in the way); it stays on Top.
+  assert.equal((sketch.subFeatures || []).some((sub) => sub.featureType === "mateConnector"), false);
   const plane = sketch.parameters.find((item) => item.parameterId === "sketchPlane").queries[0].queryString;
-  assert.ok(plane.includes(mate.featureId));
+  assert.match(plane, /Top/);
+  assert.deepEqual(plan.main.landing, [0, 0, 0]);
   // back left corner (x -40, y 43: front edge is the y 20 side) is now at 0,0
   const xs = sketch.entities.flatMap((entity) => [entity.geometry.pntX]);
   const ys = sketch.entities.flatMap((entity) => [entity.geometry.pntY]);

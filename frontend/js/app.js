@@ -3,6 +3,28 @@ import { connectOnshape, readContext } from "./onshape.js";
 import { extractSelection } from "./selection.js";
 import { folderTree, resolveBrowse, tabsUnder } from "./folders.js";
 
+const SETTINGS_KEY = "outback.settings";
+
+function readSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function writeSettings(patch) {
+  const next = { ...readSettings(), ...patch };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  return next;
+}
+
+function libraryDocumentId() {
+  const saved = String(readSettings().libraryDocumentId || "").trim();
+  if (/^[0-9a-f]{24}$/i.test(saved)) return saved;
+  return window.OUTBACK_CONFIG?.libraryDocumentId || "ffb2d7d79c6f1acfbfdcffac";
+}
+
 const ctx = readContext();
 const state = {
   user: null,
@@ -110,6 +132,27 @@ async function signIn() {
   if (!popup) throw new Error("Allow pop-ups for this panel, then sign in again.");
 }
 
+function settingsBlock() {
+  const details = document.createElement("details");
+  details.className = "note";
+  const summary = document.createElement("summary");
+  summary.textContent = "Library document";
+  const input = document.createElement("input");
+  input.value = libraryDocumentId();
+  input.addEventListener("change", () => {
+    const value = input.value.trim();
+    if (!/^[0-9a-f]{24}$/i.test(value)) {
+      input.value = libraryDocumentId();
+      return;
+    }
+    writeSettings({ libraryDocumentId: value });
+    state.library = null;
+    render();
+  });
+  details.append(summary, input);
+  return details;
+}
+
 function render() {
   userSlot.innerHTML = "";
   if (state.user) {
@@ -138,6 +181,7 @@ function render() {
   }
 
   app.innerHTML = "";
+  app.append(settingsBlock());
   if (!window.OUTBACK_CONFIG?.supabaseUrl) {
     app.append(note("This copy of the panel has no Supabase config yet. Bubba's GitHub Actions secrets write it when the site is deployed."));
     return;
@@ -310,7 +354,7 @@ function cabinetCard(category, cabinet) {
   meta.textContent = bits.join(" · ");
   body.append(title, size, meta, insertForm(category, cabinet));
   card.append(image, body);
-  api.thumbnail(category.elementId, cabinet.id).then((thumb) => {
+  api.thumbnail(category.elementId, cabinet.id, libraryDocumentId()).then((thumb) => {
     const img = document.createElement("img");
     img.alt = "";
     img.src = `data:${thumb.contentType};base64,${thumb.base64}`;
@@ -339,8 +383,24 @@ function insertForm(category, cabinet) {
   cornerOption.value = "corner";
   cornerOption.textContent = "Back left corner";
   anchor.append(cornerOption);
-  anchor.value = connectors[0]?.id || "corner";
-  const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Back left corner";
+  const front = connectors.find((item) => item.name.toLowerCase() === "front center");
+  anchor.value = front?.id || connectors[0]?.id || "corner";
+  const mode = document.createElement("select");
+  mode.innerHTML = `<option value="parts">Parts only</option><option value="full">Full assembly</option>`;
+  mode.value = readSettings().insertMode === "full" ? "full" : "parts";
+  const template = document.createElement("select");
+  template.hidden = mode.value !== "full";
+  const blank = document.createElement("option");
+  blank.value = "";
+  blank.textContent = "Drawing: Landscape Letter";
+  template.append(blank);
+  mode.addEventListener("change", () => {
+    writeSettings({ insertMode: mode.value });
+    template.hidden = mode.value !== "full";
+    if (mode.value === "full") loadTemplates(template);
+  });
+  if (mode.value === "full") loadTemplates(template);
+  const anchorName = () => anchor.options[anchor.selectedIndex]?.textContent || "Front center";
   const pickStatus = document.createElement("div");
   pickStatus.dataset.pickStatus = "1";
   const status = document.createElement("div");
@@ -397,11 +457,16 @@ function insertForm(category, cabinet) {
         connectorId: anchor.value,
         workspaceOrVersion: ctx.workspaceOrVersion,
         requestId: `${cabinet.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ...insertExtras(),
         target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
       });
       const point = result.connector ? `"${result.connector}"` : "back left corner";
       const where = result.placedAtPick ? `with its ${point} on the picked point` : `with its ${point} on the origin`;
-      const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.`];
+      const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.${callsLine(result)}`];
+      if (result.assembly?.names) {
+        const a = result.assembly;
+        lines.push(`Built ${a.names.cabinet} (box${a.created?.units?.length ? ` + ${a.created.units.length} door/drawer` : ""})${a.created?.drawing ? `, drawing ${a.names.drawing}` : ""}${a.created?.job ? ", added to Job" : ""}. Parts took ${a.partsCalls} calls, assembly ${a.calls}.`);
+      }
       for (const warning of result.warnings || []) lines.push(warning);
       setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
       bridge.showBubble(`Inserted ${cabinet.name}.`);
@@ -421,7 +486,7 @@ function insertForm(category, cabinet) {
   atPick.addEventListener("click", () => run(true));
   atOrigin.addEventListener("click", () => run(false));
   if (connectors.length) box.append(label("Insert by", anchor));
-  box.append(label("Room", room), pickStatus, row, status);
+  box.append(label("Insert", mode), template, label("Room", room), pickStatus, row, status);
   if (channel() === "test") {
     const debug = document.createElement("div");
     debug.className = "meta";
@@ -439,9 +504,10 @@ function insertForm(category, cabinet) {
           connectorId: anchor.value,
           workspaceOrVersion: ctx.workspaceOrVersion,
           dryRun: true,
+          ...insertExtras(),
           target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
         });
-        setStatus("note", [`Preview: ${result.featureCount} features (${result.features.join(", ")}). Nothing written.`, ...(result.warnings || [])].join(" "));
+        setStatus("note", [`Preview: ${result.featureCount} features (${result.features.join(", ")}). Nothing written.${callsLine(result)}`, ...(result.warnings || [])].join(" "));
       } catch (error) {
         setStatus("error", error.message);
       }
@@ -450,6 +516,57 @@ function insertForm(category, cabinet) {
   }
   queueMicrotask(updatePickStatus);
   return box;
+}
+
+function insertExtras() {
+  const selected = document.querySelector(".insert-form select");
+  return {
+    libraryDocumentId: libraryDocumentId(),
+    mode: readSettings().insertMode === "full" ? "full" : "parts",
+    template: selectedTemplate(),
+  };
+}
+
+// null = server default (Landscape Letter from Cabinet Drawings), false = no drawing
+function selectedTemplate() {
+  const settings = readSettings();
+  if (settings.drawingTemplate === "none") return false;
+  return settings.drawingTemplate || null;
+}
+
+function callsLine(result) {
+  return typeof result?.apiCalls === "number" ? ` Onshape calls: ${result.apiCalls}.` : "";
+}
+
+async function loadTemplates(select) {
+  try {
+    const payload = await api.drawingTemplates();
+    const current = readSettings().drawingTemplate?.elementId || "";
+    select.replaceChildren();
+    const blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = payload.templates?.length ? `Drawing: ${payload.templates[0].name} (default)` : (payload.note || "No Cabinet Drawing templates");
+    select.append(blank);
+    const none = document.createElement("option");
+    none.value = "none";
+    none.textContent = "No drawing";
+    select.append(none);
+    for (const item of payload.templates || []) {
+      const option = document.createElement("option");
+      option.value = item.elementId;
+      option.textContent = item.name;
+      select.append(option);
+    }
+    const saved = readSettings().drawingTemplate;
+    if (saved === "none") select.value = "none";
+    else if (current) select.value = current;
+    select.onchange = () => {
+      const item = (payload.templates || []).find((row) => row.elementId === select.value);
+      writeSettings({ drawingTemplate: select.value === "none" ? "none" : item || null, insertMode: "full" });
+    };
+  } catch (error) {
+    select.options[0].textContent = error.message;
+  }
 }
 
 function waitForPoint(accepts = ["VERTEX"]) {
@@ -494,7 +611,7 @@ async function loadJob(button) {
   button.textContent = "Loading cabinets...";
   try {
     state.job = await api.job(ctx);
-    if (!state.library) state.library = await api.library(false);
+    if (!state.library) state.library = await api.library(false, libraryDocumentId());
     render();
   } catch (error) {
     button.disabled = false;
@@ -575,7 +692,7 @@ function drawSaveForm() {
     const existing = cabinet.connectors || [];
     connectorBox.append(note(existing.length
       ? `Already on this cabinet: ${existing.map((item) => item.name).join(", ")}.`
-      : "No mate connectors on this cabinet yet. Without one, inserts use the back left corner."));
+      : "No mate connectors yet. Save adds Front center. Until then, inserts use the back left corner."));
     const added = [];
     const addedList = document.createElement("div");
     const drawAdded = () => {
@@ -688,9 +805,10 @@ function drawSaveForm() {
           targetElementId: category.value,
           name: name.value.trim(),
           connectors: added.map((row) => ({ name: row.name, pickId: row.pickId })),
+          libraryDocumentId: libraryDocumentId(),
         });
         state.library = null;
-        const lines = [`Saved ${result.cabinet} into ${result.category}: ${result.featureIds?.length || 0} features.`];
+        const lines = [`Saved ${result.cabinet} into ${result.category}: ${result.featureIds?.length || 0} features.${callsLine(result)}`];
         for (const warning of result.warnings || []) lines.push(warning);
         status.className = `status ${(result.warnings || []).length ? "warn" : "ok"}`;
         status.textContent = lines.join(" ");
@@ -724,7 +842,7 @@ function drawSaveForm() {
 async function loadLibrary(refresh, button) {
   button.disabled = true;
   try {
-    state.library = await api.library(refresh);
+    state.library = await api.library(refresh, libraryDocumentId());
     state.error = "";
     render();
   } catch (error) {
@@ -813,7 +931,7 @@ function updateToolsBox() {
           const result = await api.updateTools(false);
           const bad = result.tabs.some((tab) => tab.cabinets.some((cabinet) => cabinet.errors.length) || tab.stillErroring?.length);
           show(bad ? "warn" : "ok", `Library update to ${result.toolVersion.name} done.`, summary(result));
-          state.library = await api.library(true).catch(() => state.library);
+          state.library = await api.library(true, libraryDocumentId()).catch(() => state.library);
           drawPickers();
           drawCards();
         } catch (error) {

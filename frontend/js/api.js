@@ -73,12 +73,20 @@ export const api = {
   signOut() {
     return request("/session", { method: "DELETE" });
   },
-  library(refresh = false) {
-    return request(`/library${refresh ? "?refresh=1" : ""}`);
+  library(refresh = false, documentId) {
+    const params = new URLSearchParams();
+    if (refresh) params.set("refresh", "1");
+    if (documentId) params.set("documentId", documentId);
+    const query = params.toString();
+    return request(`/library${query ? `?${query}` : ""}`);
   },
-  thumbnail(elementId, cabinetId) {
+  thumbnail(elementId, cabinetId, documentId) {
     const params = new URLSearchParams({ elementId, cabinetId });
+    if (documentId) params.set("documentId", documentId);
     return request(`/library/thumbnail?${params.toString()}`);
+  },
+  drawingTemplates() {
+    return request("/drawing-templates");
   },
   job(ctx) {
     const params = new URLSearchParams({
