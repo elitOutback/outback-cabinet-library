@@ -7,6 +7,8 @@
  *     put back on the Top plane. Same spot, nothing moves; the connector is gone.
  *  2. A top-level mate connector named exactly "Back left corner" is deleted, if any.
  *  3. A "Front center" mate connector is added (midpoint of the front edge, Z up).
+ *  4. Every Front center the panel made is checked in the model and turned, if needed,
+ *     so X is to your right facing the cabinet, Z up and Y into the cabinet.
  * Connectors Eli named himself (Center-Center, Front Left Corner, ...) are kept.
  *
  * Dry run unless --apply. The real CABINET LIBRARY also needs --confirm-library.
@@ -20,7 +22,8 @@
  */
 import fs from "node:fs";
 import { groupCabinets, isSketchFeature } from "../supabase/functions/_shared/cabinet-graph.mjs";
-import { frontCenterConnector, isBuiltInBackLeftConnector } from "../supabase/functions/_shared/connectors.mjs";
+import { groupCabinets as groupAgain, isCabinetRoot, mainFaceEdge } from "../supabase/functions/_shared/cabinet-graph.mjs";
+import { frontCenterCheckScript, frontCenterConnector, frontCenterFix, frontTurnOf, isBuiltInBackLeftConnector, withFrontTurn } from "../supabase/functions/_shared/connectors.mjs";
 import { featureCall } from "../supabase/functions/_shared/feature-copy.mjs";
 import { moveSketchToTopPlane, plainOriginMate } from "../supabase/functions/_shared/sketch-placement.mjs";
 
@@ -46,6 +49,24 @@ export function migrationEdits(features) {
   }
   return edits;
 }
+
+/** Front center connectors the panel made, with the sketch edge they sit on. */
+export function frontCenterRows(features) {
+  const rows = [];
+  for (const cabinet of groupAgain(features).cabinets) {
+    const face = mainFaceEdge(cabinet.features.find(isCabinetRoot));
+    const feature = (features || []).find((item) => item.featureType === "mateConnector" && /^front center$/i.test(String(item.name || "").trim()) && JSON.stringify(item).includes(face?.sketchFeatureId || "\u0000"));
+    if (feature && face?.sketchFeatureId && frontTurnOf(feature)) rows.push({ cabinet: cabinet.name, feature, connectorId: feature.featureId, sketchFeatureId: face.sketchFeatureId, edgeId: face.entityId });
+  }
+  return rows;
+}
+
+const fsValue = (value) => {
+  const type = value?.btType || "";
+  if (type.endsWith("BTFSValueMap")) return Object.fromEntries((value.value || []).map((entry) => [fsValue(entry.key), fsValue(entry.value)]));
+  if (type.endsWith("BTFSValueArray")) return (value.value || []).map(fsValue);
+  return value?.value;
+};
 
 async function main() {
   const args = process.argv.slice(2);
@@ -87,7 +108,7 @@ async function main() {
     const edits = migrationEdits(list.features || []);
     for (const edit of edits) {
       cabinets += 1;
-      console.log(`${apply ? "APPLY" : "DRY"} ${element.name} / ${edit.cabinet}: sketch to Top plane ${edit.toTopPlane.map((row) => row.name).join(", ") || "none"}; remove ${edit.remove.join(", ") || "none"}; add ${edit.add?.name || "none"}${edit.warning ? ` (${edit.warning})` : ""}`);
+      console.log(`${apply ? "APPLY" : "DRY"} ${element.name} / ${edit.cabinet}: sketch to Top plane ${edit.toTopPlane.map((row) => row.name).join(", ") || "none"}; remove ${edit.remove.join(", ") || "none"}; add ${edit.add ? `${edit.add.name} (${edit.add.parameters.find((p) => p.parameterId === "secondaryAxisType").value} ${edit.add.parameters.find((p) => p.parameterId === "rotation").expression})` : "none"}${edit.warning ? ` (${edit.warning})` : ""}`);
       if (!apply) continue;
       for (const row of edit.toTopPlane) {
         const result = await call("POST", `${base}/features/featureid/${row.featureId}`, {
@@ -103,6 +124,31 @@ async function main() {
         const result = await call("POST", `${base}/features`, featureCall(edit.add));
         const status = result?.featureState?.featureStatus;
         if (status !== "OK") problems.push(`${element.name} / ${edit.cabinet}: Front center is ${status}`);
+      }
+    }
+    // Check every panel-made Front center in this tab and turn the wrong ones.
+    const now = edits.length && apply ? await call("GET", `${base}/features?rollbackBarIndex=-1&noSketchGeometry=false`) : list;
+    const rows = frontCenterRows(now.features || []);
+    if (rows.length) {
+      const result = await call("POST", `${base}/featurescript?rollbackBarIndex=-1`, { script: frontCenterCheckScript(rows), queries: {} });
+      const checks = result?.result ? fsValue(result.result) : null;
+      for (let index = 0; index < rows.length; index += 1) {
+        const fix = Array.isArray(checks) ? frontCenterFix(rows[index].feature, checks[index]) : { warning: "could not be checked" };
+        if (!fix) {
+          console.log(`OK ${element.name} / ${rows[index].cabinet}: Front center X right, Z up`);
+          continue;
+        }
+        if (fix.warning) {
+          problems.push(`${element.name} / ${rows[index].cabinet}: Front center ${fix.warning}`);
+          continue;
+        }
+        console.log(`${apply ? "TURN" : "WOULD TURN"} ${element.name} / ${rows[index].cabinet}: Front center to ${fix.turn.secondaryAxisType} ${fix.turn.rotation}`);
+        if (apply) {
+          await call("POST", `${base}/features/featureid/${rows[index].connectorId}`, {
+            btType: "BTFeatureDefinitionCall-1406",
+            feature: withFrontTurn(rows[index].feature, fix.turn),
+          });
+        }
       }
     }
   }

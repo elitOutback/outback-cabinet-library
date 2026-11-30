@@ -37,3 +37,16 @@ test("migration leaves a cabinet alone when it is already clean", () => {
   const again = migrationEdits(clean).find((edit) => edit.cabinet === first.cabinet);
   assert.equal(again, undefined);
 });
+
+test("Front center turn comes from the checked frame (live numbers, 2026-11-30)", async () => {
+  const { frontCenterFix, withFrontTurn, frontTurnOf, namedConnectorFeature } = await import("../supabase/functions/_shared/connectors.mjs");
+  const make = (secondaryAxisType, rotation) => namedConnectorFeature({ name: "Front center", sketchFeatureId: "Fs", edgeId: "e1", inference: "MID_POINT", rootFeatureId: "Fr", turn: { secondaryAxisType, rotationType: "ABOUT_Y", rotation } });
+  // Kitchen Base: edge runs -X, front faces -Y; +Y/90 came out X right, Z up.
+  assert.equal(frontCenterFix(make("PLUS_Y", "90 deg"), [[1, 0, 0], [0, 0, 1], [0, 0, 1], [-1, 0, 0], false]), null);
+  // Medicine Cabinet: edge runs +X, front faces -Y; -Y/-90 came out Z down. +Y/-90 is right.
+  const fix = frontCenterFix(make("MINUS_Y", "-90 deg"), [[1, 0, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], true]);
+  assert.deepEqual(fix.turn, { secondaryAxisType: "PLUS_Y", rotationType: "ABOUT_Y", rotation: "-90 deg" });
+  assert.equal(frontTurnOf(withFrontTurn(make("MINUS_Y", "-90 deg"), fix.turn)).rotation, "-90 deg");
+  // A connector Eli made by hand is left alone.
+  assert.ok(frontCenterFix(namedConnectorFeature({ name: "Front center", sketchFeatureId: "Fs", edgeId: "e1" }), [[1, 0, 0], [0, 0, 1], [0, 0, 1], [1, 0, 0], true]).warning);
+});
