@@ -1,16 +1,17 @@
-import { DEFAULT_API_VERSION, DEFAULT_LIBRARY_DOCUMENT_ID, LIVE_OAUTH_REDIRECT, PAGES_ORIGIN, TEST_OAUTH_REDIRECT } from "./constants.mjs";
+import { DEFAULT_API_VERSION, DEFAULT_LIBRARY_DOCUMENT_ID, DEFAULT_TOOLS_DOCUMENT_ID, LIVE_OAUTH_REDIRECT, PAGES_ORIGIN, TEST_OAUTH_REDIRECT } from "./constants.mjs";
 import { assertSaveTarget, isApproved, parseAllowlistEnv } from "./access.mjs";
 import { cacheIsFresh, thumbnailIsFresh } from "./cache-policy.mjs";
 import { decryptString, encryptString, randomToken, sha256Hex } from "./crypto-box.mjs";
 import { createDb } from "./db.mjs";
-import { groupCabinets, planInsert, planSave, remapIds } from "./feature-copy.mjs";
+import { featureCall, groupCabinets, planInsert, planSave, remapFeatureRefs, roomNamesOf } from "./feature-copy.mjs";
+import { translateSketchGeometry } from "./sketch-placement.mjs";
+import { collectNamespaces, externalNs, localNs, parseNs } from "./namespaces.mjs";
+import { listOverrides, specIndex, trimSpecs } from "./overrides.mjs";
 import {
-  PLANE_SCRIPT,
-  VERTEX_SCRIPT,
+  vertexScript,
   matchPartThumbnail,
   microversionOf,
   parseSessionProfile,
-  planeFacesFromEval,
   pointFromEval,
   thumbnailHref,
   workspaceIdOf,
@@ -27,9 +28,7 @@ import {
   isOnshapeId,
   refreshTokenBody,
 } from "./onshape-url.mjs";
-import { pickLatestVersion } from "./tool-version.mjs";
 
-const TOOL_VERSION_TTL_MS = 6 * 60 * 60 * 1000;
 const STATE_TTL_MS = 10 * 60 * 1000;
 
 export class HttpError extends Error {
@@ -103,7 +102,7 @@ function libraryDocumentId(deps) {
 }
 
 function toolsDocumentId(deps) {
-  return deps.env("TOOLS_DOCUMENT_ID") || libraryDocumentId(deps);
+  return deps.env("TOOLS_DOCUMENT_ID") || DEFAULT_TOOLS_DOCUMENT_ID;
 }
 
 async function readJson(request) {
@@ -295,15 +294,7 @@ async function loadLibrary(session, deps, { refresh = false } = {}) {
     const type = String(element.elementType || element.type || "").toUpperCase();
     if (type !== "PARTSTUDIO") continue;
     const elementId = element.id || element.elementId;
-    const featuresPayload = await onshapeJson(
-      session,
-      deps,
-      documentPath(
-        session.server,
-        version(deps),
-        `/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/features?rollbackBarIndex=-1&includeGeometryIds=true&noSketchGeometry=false`,
-      ),
-    );
+    const featuresPayload = await onshapeJson(session, deps, featuresPath(session, deps, documentId, workspaceId, elementId));
     featuresByElementId[elementId] = featuresPayload?.features || [];
   }
   const built = buildLibraryPayload({ elements: list, featuresByElementId });
@@ -312,128 +303,319 @@ async function loadLibrary(session, deps, { refresh = false } = {}) {
   return { ...payload, fromCache: false };
 }
 
-async function toolContext(session, deps) {
-  const documentId = toolsDocumentId(deps);
-  const db = dbOf(deps);
-  const key = `tools-version:${documentId}`;
-  const cached = await db.cacheGet(key);
-  if (cached?.payload?.microversion && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < TOOL_VERSION_TTL_MS) {
-    return cached.payload;
-  }
-  const workspaceId = documentId === libraryDocumentId(deps)
-    ? await resolveWorkspace(session, deps, documentId)
-    : workspaceIdOf(await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/workspaces`)));
-  const versions = await onshapeJson(
-    session,
-    deps,
-    documentPath(session.server, version(deps), `/documents/d/${documentId}/versions?offset=0&limit=0`),
+const VERSION_LIST_TTL_MS = 5 * 60 * 1000;
+
+function featuresPath(session, deps, documentId, workspaceId, elementId) {
+  return documentPath(
+    session.server,
+    version(deps),
+    `/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/features?rollbackBarIndex=-1&includeGeometryIds=false&noSketchGeometry=false`,
   );
-  const latest = pickLatestVersion(versions);
-  const elements = workspaceId
-    ? await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`))
-    : [];
-  const elementIds = (Array.isArray(elements) ? elements : [])
-    .filter((element) => String(element.elementType || element.type).toUpperCase() === "FEATURESTUDIO")
-    .map((element) => element.id || element.elementId)
-    .filter(Boolean);
-  const payload = {
-    documentId,
-    versionId: latest?.id || null,
-    versionName: latest?.name || null,
-    microversion: latest?.microversion || null,
-    elementIds,
-  };
-  await db.cachePut(key, payload.microversion || "none", payload);
-  return payload;
 }
 
-async function evalPlaneFaces(session, deps, documentId, workspaceId, elementId) {
+/** Versions of a document, newest first (cached for a few minutes). */
+async function documentVersions(session, deps, documentId) {
+  const db = dbOf(deps);
+  const key = `versions:${documentId}`;
+  const cached = await db.cacheGet(key);
+  if (cached?.payload?.list && cached.updated_at && Date.now() - Date.parse(cached.updated_at) < VERSION_LIST_TTL_MS) {
+    return cached.payload.list;
+  }
+  const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/versions`));
+  const raw = Array.isArray(payload) ? payload : payload?.items || [];
+  const list = raw
+    .map((row) => ({ id: row.id, name: row.name || "", createdAt: row.createdAt || null }))
+    .filter((row) => isOnshapeId(row.id || ""))
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  await db.cachePut(key, "list", { list });
+  return list;
+}
+
+/** elementId -> microversionId at a version (versions never change, so this is cached for good). */
+async function versionElements(session, deps, documentId, versionId) {
+  const db = dbOf(deps);
+  const key = `version-elements:${documentId}:${versionId}`;
+  const cached = await db.cacheGet(key);
+  if (cached?.payload?.elements) return new Map(Object.entries(cached.payload.elements));
+  const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/v/${versionId}/elements`));
+  const elements = {};
+  for (const row of Array.isArray(payload) ? payload : []) if (row.id && row.microversionId) elements[row.id] = row.microversionId;
+  await db.cachePut(key, versionId, { elements });
+  return new Map(Object.entries(elements));
+}
+
+async function workspaceElements(session, deps, documentId, workspaceId) {
+  const payload = await onshapeJson(session, deps, documentPath(session.server, version(deps), `/documents/d/${documentId}/w/${workspaceId}/elements`));
+  const elements = new Map();
+  for (const row of Array.isArray(payload) ? payload : []) if (row.id) elements.set(row.id, row.microversionId || null);
+  return elements;
+}
+
+/**
+ * Save: a library copy must point at a version of the document that owns the tools.
+ * Local "e..::m.." namespaces (the job doc has its own Feature Studios, like the test doc) become
+ * "d<doc>::v<version>::e<element>::m<element microversion at that version>". The newest version
+ * whose Feature Studios match the job's is used; if the tools changed after the last version, the
+ * newest version is used and the reply says so.
+ */
+async function saveNamespaceMap(session, deps, source, namespaces) {
+  const locals = [...namespaces].map(parseNs).filter((ns) => ns?.kind === "local");
+  const warnings = [];
+  if (!locals.length) return { map: new Map(), warnings };
+  const versions = await documentVersions(session, deps, source.documentId);
+  if (!versions.length) {
+    throw new HttpError(409, "This document has its own cabinet tools but no saved version. Save a version of it (Onshape: Versions and history, Create version), then save the cabinet again.");
+  }
+  let chosen = null;
+  for (const row of versions.slice(0, 8)) {
+    const elements = await versionElements(session, deps, source.documentId, row.id);
+    if (locals.every((ns) => /^0+$/.test(ns.microversionId) ? elements.has(ns.elementId) : elements.get(ns.elementId) === ns.microversionId)) {
+      chosen = { row, elements, exact: true };
+      break;
+    }
+    if (!chosen && locals.every((ns) => elements.has(ns.elementId))) chosen = { row, elements, exact: false };
+  }
+  if (!chosen) {
+    throw new HttpError(409, "None of the last versions of this document has these cabinet tools. Save a version, then save the cabinet again.");
+  }
+  if (!chosen.exact) {
+    warnings.push(`The cabinet tools changed after version "${chosen.row.name}". The library copy uses that version. Save a new version first if the cabinet needs the newer tools.`);
+  }
+  const map = new Map();
+  for (const ns of locals) {
+    map.set(localNs(ns.elementId, ns.microversionId), externalNs(source.documentId, chosen.row.id, ns.elementId, chosen.elements.get(ns.elementId)));
+  }
+  return { map, warnings, version: chosen.row };
+}
+
+/**
+ * Insert: tools from the tools document move to its newest version (RETARGET_TOOLS=false keeps
+ * the version the cabinet was saved with). Inserting into the document that owns the tools uses
+ * its own Feature Studios ("e..::m.."), the way Eli's own features there do.
+ */
+async function insertNamespaceMap(session, deps, target, namespaces) {
+  const map = new Map();
+  const warnings = [];
+  const externals = [...namespaces].map((ns) => ({ ns, parsed: parseNs(ns) })).filter((row) => row.parsed?.kind === "external");
+  if (!externals.length) return { map, warnings, toolVersion: null };
+  let targetElements = null;
+  let latest = null;
+  let latestElements = null;
+  const toolsDoc = toolsDocumentId(deps);
+  const retarget = deps.env("RETARGET_TOOLS") !== "false";
+  for (const { ns, parsed } of externals) {
+    if (parsed.documentId === target.documentId) {
+      if (!targetElements) targetElements = await workspaceElements(session, deps, target.documentId, target.workspaceId);
+      const mv = targetElements.get(parsed.elementId);
+      if (mv) {
+        map.set(ns, localNs(parsed.elementId, mv));
+        continue;
+      }
+    }
+    if (retarget && parsed.documentId === toolsDoc) {
+      if (!latest) {
+        latest = (await documentVersions(session, deps, toolsDoc))[0] || null;
+        if (latest) latestElements = await versionElements(session, deps, toolsDoc, latest.id);
+      }
+      const mv = latestElements?.get(parsed.elementId);
+      if (latest && mv) map.set(ns, externalNs(toolsDoc, latest.id, parsed.elementId, mv));
+      else warnings.push("A cabinet tool was not in the newest tools version, so it kept the version it was saved with.");
+    }
+  }
+  return { map, warnings, toolVersion: latest };
+}
+
+function namespaceMapper(map, { rejectLocal = false } = {}) {
+  return (ns) => {
+    if (map.has(ns)) return map.get(ns);
+    if (rejectLocal && parseNs(ns)?.kind === "local") return null;
+    return ns;
+  };
+}
+
+/** featurespecs for every Feature Studio the features use, trimmed and cached by namespace. */
+async function specsFor(session, deps, source, features) {
+  const db = dbOf(deps);
+  const payloads = [];
+  const seen = new Set();
+  for (const ns of collectNamespaces(features.map((feature) => ({ namespace: feature.namespace })))) {
+    const parsed = parseNs(ns);
+    if (!parsed || parsed.kind === "other") continue;
+    const id = parsed.kind === "local" ? `${source.documentId}:${ns}` : ns;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const key = `specs:${id}`;
+    const cached = await db.cacheGet(key);
+    if (cached?.payload?.featureSpecs) {
+      payloads.push(cached.payload);
+      continue;
+    }
+    const path = parsed.kind === "local"
+      ? `/featurestudios/d/${source.documentId}/w/${source.workspaceId}/e/${parsed.elementId}/featurespecs`
+      : `/featurestudios/d/${parsed.documentId}/v/${parsed.versionId}/e/${parsed.elementId}/featurespecs`;
+    try {
+      const trimmed = trimSpecs(await onshapeJson(session, deps, documentPath(session.server, version(deps), path)));
+      await db.cachePut(key, parsed.microversionId, trimmed);
+      payloads.push(trimmed);
+    } catch {
+      // overrides list falls back to "no specs"; saving still works
+    }
+  }
+  return specIndex(payloads);
+}
+
+async function evalPickedPoint(session, deps, target, pickId) {
   const payload = await onshapeJson(
     session,
     deps,
-    documentPath(
-      session.server,
-      version(deps),
-      `/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/featurescript?rollbackBarIndex=-1`,
-    ),
-    { method: "POST", body: { script: PLANE_SCRIPT } },
+    documentPath(session.server, version(deps), `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/featurescript?rollbackBarIndex=-1`),
+    { method: "POST", body: { script: vertexScript(pickId) } },
   );
-  return planeFacesFromEval(payload) || {};
+  return pointFromEval(payload);
 }
 
-async function libraryPlaneFaces(session, deps, library, elementId) {
-  const category = findCategory(library, elementId);
-  if (!category) return {};
-  if (category.planeFaces) return category.planeFaces;
-  const faces = await evalPlaneFaces(session, deps, library.documentId, library.workspaceId, elementId);
-  category.planeFaces = faces;
-  await dbOf(deps).cachePut(cacheKey(library.documentId, library.workspaceId), library.microversion, {
-    categories: library.categories,
-    toolStudios: library.toolStudios,
-    documentId: library.documentId,
-    workspaceId: library.workspaceId,
-    microversion: library.microversion,
-  });
-  return faces;
+/** Set a posted feature's suppressed flag (used to park a half-finished copy; nothing is deleted). */
+async function suppressFeature(session, deps, target, feature) {
+  const body = featureCall({ ...feature, suppressed: true, name: `FAILED COPY - ${feature.name || "feature"}` });
+  const path = documentPath(
+    session.server,
+    version(deps),
+    `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/features/featureid/${feature.featureId}`,
+  );
+  const response = await onshape(session, deps, path, { method: "POST", body });
+  return response.ok;
 }
 
-function planeNameForSketch(sketch, faces) {
-  const ids = sketch?.parameters?.find((param) => param.parameterId === "sketchPlane")?.queries?.[0]?.deterministicIds || [];
-  const faceId = ids[0];
-  if (!faceId || !faces) return null;
-  return Object.entries(faces).find(([, id]) => id === faceId)?.[0] || null;
+/**
+ * Post the planned features one at a time. Onshape gives each a new id; later features are
+ * re-pointed at it before they are posted. If Onshape refuses one, the ones already posted in this
+ * request are suppressed and renamed "FAILED COPY - ..." (not deleted) and the error says which.
+ */
+function sketchFrameScript(ids) {
+  for (const id of ids) if (!/^[A-Za-z0-9_]{1,40}$/.test(id)) throw new Error("bad feature id");
+  const list = ids.map((id) => `"${id}"`).join(", ");
+  return `function(context is Context, queries) {
+  var out = {};
+  for (var fid in [${list}]) {
+    var edges = qCreatedBy(makeId(fid), EntityType.EDGE);
+    if (size(evaluateQuery(context, edges)) == 0) continue;
+    var pl = evOwnerSketchPlane(context, { "entity" : qNthElement(edges, 0) });
+    out[fid] = { "o" : [pl.origin[0] / meter, pl.origin[1] / meter, pl.origin[2] / meter], "n" : [pl.normal[0], pl.normal[1], pl.normal[2]], "x" : [pl.x[0], pl.x[1], pl.x[2]] };
+  }
+  return out;
+}`;
 }
 
-async function postFeatureList(session, deps, target, calls, { retryStamp = false } = {}) {
-  const pending = calls.map((call) => structuredClone(call));
-  const posted = [];
-  const warnings = [];
-  for (let index = 0; index < pending.length; index += 1) {
-    const path = documentPath(
-      session.server,
-      version(deps),
-      `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/features`,
+/** getFeatureStatus for each feature: { id: { type: "OK" | "INFO" | "WARNING" | "ERROR", message } }. */
+async function featureStatuses(session, deps, where, ids) {
+  const safe = ids.filter((id) => /^[A-Za-z0-9_]{1,40}$/.test(id));
+  if (!safe.length) return {};
+  const script = `function(context is Context, queries) {
+  var out = {};
+  for (var fid in [${safe.map((id) => `"${id}"`).join(", ")}]) {
+    var s = getFeatureStatus(context, makeId(fid));
+    if (s != undefined) out[fid] = { "type" : s.statusType ~ "", "message" : s.statusMsg == undefined ? "" : s.statusMsg ~ "" };
+  }
+  return out;
+}`;
+  try {
+    const payload = await onshapeJson(
+      session,
+      deps,
+      documentPath(session.server, version(deps), `/partstudios/d/${where.documentId}/w/${where.workspaceId}/e/${where.elementId}/featurescript?rollbackBarIndex=-1`),
+      { method: "POST", body: { script } },
     );
-    let response = await onshape(session, deps, path, { method: "POST", body: pending[index] });
-    let text = await response.text();
-    if (!response.ok && retryStamp && index === 0) {
-      const feature = pending[index].feature;
-      const before = feature?.parameters?.length || 0;
-      if (feature?.parameters) {
-        feature.parameters = feature.parameters.filter((param) => param.parameterId !== "outbackToolStamp");
-      }
-      if ((feature?.parameters?.length || 0) !== before) {
-        response = await onshape(session, deps, path, { method: "POST", body: pending[index] });
-        text = await response.text();
-        if (response.ok) {
-          warnings.push("Onshape rejected the tool-version note on the sketch. The cabinet was saved without that note. The feature namespaces are still the version record.");
-        }
-      }
+    return payload?.result ? fsValue(payload.result) || {} : {};
+  } catch {
+    return {};
+  }
+}
+
+function fsValue(value) {
+  const type = value?.btType || "";
+  if (type.endsWith("BTFSValueMap")) return Object.fromEntries((value.value || []).map((entry) => [fsValue(entry.key), fsValue(entry.value)]));
+  if (type.endsWith("BTFSValueArray")) return (value.value || []).map(fsValue);
+  return value?.value;
+}
+
+/** World frames (meters) of sketches, by feature id: { o, x, n }. */
+async function sketchFrames(session, deps, where, ids) {
+  if (!ids.length) return {};
+  const payload = await onshapeJson(
+    session,
+    deps,
+    documentPath(session.server, version(deps), `/partstudios/d/${where.documentId}/w/${where.workspaceId}/e/${where.elementId}/featurescript?rollbackBarIndex=-1`),
+    { method: "POST", body: { script: sketchFrameScript(ids) } },
+  );
+  return payload?.result ? fsValue(payload.result) || {} : {};
+}
+
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const plus = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+
+async function postFeatureList(session, deps, target, items, { source = null, main = null, warnings = [] } = {}) {
+  const idMap = new Map();
+  const posted = [];
+  const regen = [];
+  let frames = null;
+  let oldCorner = null;
+  let move = null;
+  const faceItems = items.filter((item) => item.faceSketch);
+  if (main && source && faceItems.length) {
+    frames = await sketchFrames(session, deps, source, [main.sourceId, ...faceItems.map((item) => item.sourceId)]);
+    const f = frames[main.sourceId];
+    if (f) oldCorner = plus(plus(f.o, f.x, main.corner.x), cross(f.n, f.x), main.corner.y);
+    else warnings.push("The main cabinet sketch could not be measured, so sketches on cabinet faces were not moved. Check where they landed.");
+  }
+  const path = documentPath(
+    session.server,
+    version(deps),
+    `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/features`,
+  );
+  for (let index = 0; index < items.length; index += 1) {
+    const item = items[index];
+    let feature = remapFeatureRefs(structuredClone(item.feature), idMap);
+    if (item.faceSketch && move) {
+      const f = frames?.[item.sourceId];
+      if (f) feature = translateSketchGeometry(feature, dot(move, f.x), dot(move, cross(f.n, f.x)));
+      else warnings.push(`${item.name} could not be measured, so it was not moved with the cabinet. Check where it landed.`);
     }
-    if (!response.ok) {
-      throw new HttpError(502, `Onshape rejected feature ${index + 1} (${pending[index].feature?.name || "unnamed"}): ${text.slice(0, 400)}`, {
-        posted,
-        warnings,
-      });
-    }
+    const response = await onshape(session, deps, path, { method: "POST", body: featureCall(feature) });
+    const text = await response.text();
     let payload = null;
     try {
       payload = text ? JSON.parse(text) : null;
     } catch {
       payload = null;
     }
-    const sentId = pending[index].feature?.featureId;
-    const returnedId = payload?.feature?.featureId || payload?.featureId || null;
-    if (returnedId && sentId && returnedId !== sentId) {
-      const map = new Map([[sentId, returnedId]]);
-      for (let next = index + 1; next < pending.length; next += 1) {
-        pending[next].feature = remapIds(pending[next].feature, map);
+    if (!response.ok || !payload?.feature?.featureId) {
+      const parked = [];
+      for (const done of posted.reverse()) {
+        try {
+          if (await suppressFeature(session, deps, target, done.feature)) parked.push(done.name);
+        } catch {
+          // keep going; the error below lists what was posted
+        }
       }
-      warnings.push(`Onshape assigned a new id for ${pending[index].feature?.name || sentId}. Later features were pointed at it.`);
+      const reason = payload?.message || text.slice(0, 300) || response.statusText;
+      throw new HttpError(502, `Onshape refused "${item.name}" (${index + 1} of ${items.length}): ${String(reason).slice(0, 300)}`, {
+        posted: posted.length,
+        parkedAsSuppressed: parked,
+      });
     }
-    posted.push(returnedId || sentId);
+    const newId = payload.feature.featureId;
+    if (item.sourceId) idMap.set(item.sourceId, newId);
+    posted.push({ name: item.name, feature: payload.feature, sourceId: item.sourceId });
+    if (item.mainSketch && oldCorner) {
+      const after = await sketchFrames(session, deps, target, [newId]);
+      if (after[newId]) move = plus(after[newId].o, oldCorner, -1);
+      else warnings.push("The placed cabinet sketch could not be measured, so sketches on cabinet faces were not moved. Check where they landed.");
+    }
+    const status = payload.featureState?.featureStatus || "OK";
+    if (status === "ERROR" || status === "WARNING") regen.push({ name: item.name, status });
   }
-  return { posted, warnings };
+  return { posted: posted.map((row) => row.feature.featureId), regen, idMap };
 }
 
 async function handleThumbnail(request, session, deps) {
@@ -639,22 +821,19 @@ export async function handleRequest(request, deps) {
         return json(await handleThumbnail(request, session, deps), 200, cors);
       }
       const url = new URL(request.url);
-      const documentId = url.searchParams.get("documentId");
-      const workspaceId = url.searchParams.get("workspaceId");
-      const elementId = url.searchParams.get("elementId");
-      if (![documentId, workspaceId, elementId].every((id) => isOnshapeId(id || ""))) {
+      const source = {
+        documentId: url.searchParams.get("documentId"),
+        workspaceId: url.searchParams.get("workspaceId"),
+        elementId: url.searchParams.get("elementId"),
+      };
+      if (![source.documentId, source.workspaceId, source.elementId].every((id) => isOnshapeId(id || ""))) {
         throw new HttpError(400, "documentId, workspaceId, and elementId are required.");
       }
-      const featuresPayload = await onshapeJson(
-        session,
-        deps,
-        documentPath(
-          session.server,
-          version(deps),
-          `/partstudios/d/${documentId}/w/${workspaceId}/e/${elementId}/features?rollbackBarIndex=-1&includeGeometryIds=true&noSketchGeometry=false`,
-        ),
-      );
-      return json(publicJob(featuresPayload?.features || []), 200, cors);
+      const featuresPayload = await onshapeJson(session, deps, featuresPath(session, deps, source.documentId, source.workspaceId, source.elementId));
+      const features = featuresPayload?.features || [];
+      const specs = await specsFor(session, deps, source, features);
+      const statuses = await featureStatuses(session, deps, source, features.map((feature) => feature.featureId));
+      return json(publicJob(features, (cabinet) => listOverrides(cabinet.features, specs), statuses), 200, cors);
     }
     if (request.method === "POST" && route === "/insert") {
       const session = await requireSession(request, deps);
@@ -666,94 +845,64 @@ export async function handleRequest(request, deps) {
       if (body.workspaceOrVersion === "v") {
         throw new HttpError(400, "This tab is a version. Versions cannot be edited. Switch to a workspace.");
       }
+      const pickId = typeof body.anchorSelectionId === "string" && /^[A-Za-z0-9+/._-]{1,64}$/.test(body.anchorSelectionId)
+        ? body.anchorSelectionId
+        : null;
+      if (body.anchorSelectionId && !pickId) throw new HttpError(400, "The picked point id was not understood. Pick the point again.");
+      if (!body.dryRun && body.requestId) {
+        const db = dbOf(deps);
+        const key = `insert-request:${String(body.requestId).slice(0, 80)}`;
+        if (await db.cacheGet(key)) throw new HttpError(409, "That insert already ran. Refresh the Part Studio to see it.");
+        await db.cachePut(key, "once", { at: new Date().toISOString() });
+      }
       const library = await loadLibrary(session, deps, { refresh: false });
       const category = findCategory(library, body.libraryElementId);
       const cabinet = findCabinet(category, body.cabinetId);
       if (!cabinet) throw new HttpError(404, "That cabinet is not in the library cache. Refresh the library and try again.");
-      const targetFeatures = await onshapeJson(
-        session,
-        deps,
-        documentPath(
-          session.server,
-          version(deps),
-          `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/features?rollbackBarIndex=-1&includeGeometryIds=true&noSketchGeometry=false`,
-        ),
-      );
+      const targetFeatures = await onshapeJson(session, deps, featuresPath(session, deps, target.documentId, target.workspaceId, target.elementId));
       const targetGrouped = groupCabinets(targetFeatures?.features || []);
-      let tools = { elementIds: [], microversion: null, versionName: null };
-      let sourceFaces = {};
-      let targetFaces = {};
-      const extraWarnings = [];
-      try {
-        tools = await toolContext(session, deps);
-      } catch (error) {
-        extraWarnings.push(error instanceof Error ? error.message : "tool version lookup failed");
-      }
-      try {
-        sourceFaces = await libraryPlaneFaces(session, deps, library, category.elementId);
-        targetFaces = target.documentId === library.documentId && target.elementId === category.elementId
-          ? sourceFaces
-          : await evalPlaneFaces(session, deps, target.documentId, target.workspaceId, target.elementId);
-      } catch (error) {
-        extraWarnings.push(`Sketch plane was not resolved (${error instanceof Error ? error.message : "plane lookup failed"}). The cabinet is inserted without moving the base sketch.`);
-      }
-      const sketch = cabinet.features.find((feature) => feature.featureType === "newSketch" || /Sketch/i.test(feature.btType || ""));
-      const planeName = planeNameForSketch(sketch, sourceFaces);
-      const planeFaceId = planeName ? targetFaces?.[planeName] : null;
-      let worldPoint = null;
-      if (body.anchorSelectionId) {
-        const evalPayload = await onshapeJson(
-          session,
-          deps,
-          documentPath(
-            session.server,
-            version(deps),
-            `/partstudios/d/${target.documentId}/w/${target.workspaceId}/e/${target.elementId}/featurescript?rollbackBarIndex=-1`,
-          ),
-          {
-            method: "POST",
-            body: { script: VERTEX_SCRIPT, queries: { picked: [body.anchorSelectionId] } },
-          },
-        );
-        worldPoint = pointFromEval(evalPayload);
-        if (!worldPoint) {
-          throw new HttpError(502, "The placement point did not come back as x, y, z. See docs/ASSUMPTIONS.md.", {
-            evalType: evalPayload?.result?.btType || null,
-          });
-        }
-      }
-      const plan = planInsert({
-        cabinetFeatures: cabinet.features,
+      const ns = await insertNamespaceMap(session, deps, target, collectNamespaces(cabinet.features));
+      const planArgs = {
+        cabinet,
         libraryJobSettingsId: category.jobSettingsFeatureId,
         targetJobSettingsId: targetGrouped.jobSettingsFeatureId,
         room: body.room,
-        planeName,
-        planeFaceId,
-        worldPoint,
-        toolElementIds: tools.elementIds,
-        nextMicroversion: deps.env("RETARGET_TOOLS") === "false" ? null : tools.microversion,
-        retargetTools: deps.env("RETARGET_TOOLS") !== "false",
-      });
-      if (!plan.ok) throw new HttpError(400, plan.error);
-      plan.warnings.push(...extraWarnings);
+        pickId,
+        namespaceFor: namespaceMapper(ns.map, { rejectLocal: true }),
+      };
+      let plan = planInsert(planArgs);
+      if (plan.ok && pickId && plan.placements.some((row) => /-plane$/.test(row.how || ""))) {
+        const pickWorld = await evalPickedPoint(session, deps, target, pickId);
+        plan = planInsert({ ...planArgs, pickWorld });
+      }
+      if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
+      const warnings = [...plan.warnings, ...ns.warnings];
       if (body.dryRun) {
         return json({
           dryRun: true,
-          featureCount: plan.features.length,
-          warnings: plan.warnings,
-          toolChanges: plan.toolChanges,
-          placement: plan.placement,
-          toolVersion: { name: tools.versionName, microversion: tools.microversion },
+          cabinet: cabinet.name,
+          featureCount: plan.items.length,
+          features: plan.items.map((item) => item.name),
+          warnings,
+          placements: plan.placements,
+          toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
+          items: body.debug ? plan.items : undefined,
         }, 200, cors);
       }
-      const result = await postFeatureList(session, deps, target, plan.calls);
+      const warningsBefore = [];
+      const librarySource = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
+      const result = await postFeatureList(session, deps, target, plan.items, { source: librarySource, main: plan.main, warnings: warningsBefore });
+      warnings.push(...warningsBefore);
+      for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the feature list. Open it to see why.`);
       return json({
         ok: true,
+        cabinet: cabinet.name,
         featureIds: result.posted,
-        warnings: [...plan.warnings, ...result.warnings],
-        toolChanges: plan.toolChanges,
-        placement: plan.placement,
-        toolVersion: { name: tools.versionName, microversion: tools.microversion },
+        features: plan.items.map((item) => item.name),
+        warnings,
+        placements: plan.placements,
+        placedAtPick: Boolean(pickId),
+        toolVersion: ns.toolVersion ? { name: ns.toolVersion.name, id: ns.toolVersion.id } : null,
       }, 200, cors);
     }
     if (request.method === "POST" && route === "/save") {
@@ -772,45 +921,57 @@ export async function handleRequest(request, deps) {
       if (!category) throw new HttpError(404, "That library tab is not in the cache. Refresh and try again.");
       const guard = assertSaveTarget({ channel: channelOf(request), categoryName: category.name });
       if (!guard.ok) throw new HttpError(403, guard.error);
-      const sourceFeatures = await onshapeJson(
-        session,
-        deps,
-        documentPath(
-          session.server,
-          version(deps),
-          `/partstudios/d/${source.documentId}/w/${source.workspaceId}/e/${source.elementId}/features?rollbackBarIndex=-1&includeGeometryIds=true&noSketchGeometry=false`,
-        ),
-      );
+      if (source.documentId === library.documentId && source.elementId === category.elementId) {
+        throw new HttpError(400, "That cabinet is already in this library tab.");
+      }
+      const sourceFeatures = await onshapeJson(session, deps, featuresPath(session, deps, source.documentId, source.workspaceId, source.elementId));
       const grouped = groupCabinets(sourceFeatures?.features || []);
       const cabinet = grouped.cabinets.find((item) => item.id === body.cabinetId);
-      if (!cabinet) throw new HttpError(404, "That cabinet was not found in the open Part Studio.");
+      if (!cabinet) throw new HttpError(404, "That cabinet was not found in the open Part Studio. Load the cabinets again.");
+      let featureIds = Array.isArray(body.featureIds) && body.featureIds.length ? body.featureIds : null;
+      if (!featureIds) {
+        // Nothing picked: copy the cabinet as it is, leaving out features that are broken in the job.
+        const statuses = await featureStatuses(session, deps, source, cabinet.features.map((feature) => feature.featureId));
+        featureIds = cabinet.features.filter((feature) => statuses[feature.featureId]?.type !== "ERROR").map((feature) => feature.featureId);
+      }
+      const ns = await saveNamespaceMap(session, deps, source, collectNamespaces(cabinet.features));
+      const specs = await specsFor(session, deps, source, cabinet.features);
       const plan = planSave({
-        cabinetFeatures: cabinet.features,
-        selectedFeatureIds: body.featureIds,
-        keepStyleKeys: body.styleKeys,
+        cabinet,
+        featureIds,
         sourceJobSettingsId: grouped.jobSettingsFeatureId,
         libraryJobSettingsId: category.jobSettingsFeatureId,
         name: body.name,
-        savedAt: new Date().toISOString(),
+        namespaceFor: namespaceMapper(ns.map, { rejectLocal: true }),
+        specsByType: specs,
+        keepOverrideKeys: Array.isArray(body.overrideKeys) ? body.overrideKeys : Array.isArray(body.styleKeys) ? body.styleKeys : null,
+        roomNames: roomNamesOf((sourceFeatures?.features || []).find((feature) => feature.featureId === grouped.jobSettingsFeatureId)),
       });
-      if (!plan.ok) throw new HttpError(400, plan.error);
-      if (!category.jobSettingsFeatureId) {
-        plan.warnings = ["This library tab has no Job Settings feature. The copy still points at the job's Job Settings until you add one on the tab."];
+      if (!plan.ok) throw new HttpError(400, plan.error, plan.detail ? { detail: plan.detail } : undefined);
+      if (body.dryRun) {
+        return json({
+          dryRun: true,
+          cabinet: body.name || cabinet.name,
+          featureCount: plan.items.length,
+          features: plan.items.map((item) => item.name),
+          warnings: [...plan.warnings, ...ns.warnings],
+          toolVersion: ns.version ? { name: ns.version.name, id: ns.version.id } : null,
+          items: body.debug ? plan.items : undefined,
+        }, 200, cors);
       }
-      const result = await postFeatureList(
-        session,
-        deps,
-        { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId },
-        plan.calls,
-        { retryStamp: true },
-      );
+      const libraryTarget = { documentId: library.documentId, workspaceId: library.workspaceId, elementId: category.elementId };
+      const warnings = [...plan.warnings, ...ns.warnings];
+      const result = await postFeatureList(session, deps, libraryTarget, plan.items, { source, main: plan.main, warnings });
       await dbOf(deps).cacheDelete(cacheKey(library.documentId, library.workspaceId));
+      for (const row of result.regen) warnings.push(`${row.name} shows ${row.status === "ERROR" ? "an error" : "a warning"} in the library tab. Open it to see why.`);
       return json({
         ok: true,
+        cabinet: body.name || cabinet.name,
         featureIds: result.posted,
-        warnings: [...(plan.warnings || []), ...result.warnings],
-        toolStamp: plan.toolStamp,
+        features: plan.items.map((item) => item.name),
+        warnings,
         category: category.name,
+        toolVersion: ns.version ? { name: ns.version.name, id: ns.version.id } : null,
       }, 200, cors);
     }
     return json({ error: "Not found." }, 404, cors);

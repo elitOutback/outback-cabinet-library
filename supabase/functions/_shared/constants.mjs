@@ -2,6 +2,12 @@
 export const DEFAULT_LIBRARY_DOCUMENT_ID = "ffb2d7d79c6f1acfbfdcffac";
 
 /**
+ * Document that owns the cabinet Feature Studios (Cabinet Case, Cabinet Openings, Cabinet Output...).
+ * The library's Kitchen Base tab points at versions of this document. Override with TOOLS_DOCUMENT_ID.
+ */
+export const DEFAULT_TOOLS_DOCUMENT_ID = "b6e7aa5deac080bf6c6f7868";
+
+/**
  * Feature Studio tab names Eli uses for the cabinet tools.
  * These are element names, not Part Studio category names.
  */

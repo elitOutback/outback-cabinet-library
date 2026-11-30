@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_LIBRARY_DOCUMENT_ID } from "../supabase/functions/_shared/constants.mjs";
+import { DEFAULT_LIBRARY_DOCUMENT_ID, DEFAULT_TOOLS_DOCUMENT_ID } from "../supabase/functions/_shared/constants.mjs";
 import { handleRequest } from "../supabase/functions/_shared/server.mjs";
 import { createMemoryDb } from "./memory-db.mjs";
+import { CASE_EL, CASE_MV, OPEN_EL, OPEN_MV, jobFeatures, specs } from "./fixtures.mjs";
 
 const workspaceId = "a".repeat(24);
 const microversion = "b".repeat(24);
@@ -12,27 +13,8 @@ const jobId = "1".repeat(24);
 const jobWorkspaceId = "2".repeat(24);
 const jobElementId = "3".repeat(24);
 
-const cabinetFeatures = {
-  features: [
-    { featureId: "job1", name: "01 Job Settings", featureType: "jobSettings", parameters: [] },
-    {
-      btType: "BTMSketch-151",
-      featureType: "newSketch",
-      featureId: "sketch1",
-      name: "Sink base",
-      parameters: [
-        {
-          btType: "BTMParameterQueryList-148",
-          parameterId: "sketchPlane",
-          queries: [{ btType: "BTMIndividualQuery-138", deterministicIds: ["TOPFACE"] }],
-        },
-      ],
-      entities: [{ btType: "BTMSketchPoint-158", entityId: "backLeft", name: "Back left", x: 0, y: 0 }],
-      constraints: [],
-    },
-  ],
-};
-
+const versionId = "9".repeat(24);
+let posted = 0;
 function env(values) {
   return (name) => values[name];
 }
@@ -49,20 +31,30 @@ function onshapeResponse(url, options) {
   const method = options.method || "GET";
   if (path.endsWith("/workspaces")) return json([{ id: workspaceId, name: "Main" }]);
   if (path.endsWith("/currentmicroversion")) return json({ microversion });
+  if (path.includes(`/v/${versionId}/elements`)) {
+    return json([{ id: CASE_EL, microversionId: CASE_MV }, { id: OPEN_EL, microversionId: OPEN_MV }]);
+  }
   if (path.endsWith("/elements")) {
     return json([
-      { id: elementId, name: "Kitchen Base", elementType: "PARTSTUDIO" },
-      { id: "e".repeat(24), name: "01 Job Settings", elementType: "FEATURESTUDIO" },
+      { id: elementId, name: "Kitchen Base", elementType: "PARTSTUDIO", microversionId: microversion },
+      { id: CASE_EL, name: "Cabinet Case", elementType: "FEATURESTUDIO", microversionId: CASE_MV },
     ]);
   }
-  if (path.endsWith("/versions")) {
-    return json([{ id: "v".repeat(24), name: "v1", microversion: toolMicroversion, createdAt: "2026-01-01T00:00:00.000Z" }]);
+  if (path.endsWith("/versions")) return json([{ id: versionId, name: "Round 1", createdAt: "2026-01-01T00:00:00.000Z" }]);
+  if (path.endsWith("/featurespecs")) return json(specs()[0]);
+  if (path.endsWith("/featurescript")) return json({ result: { btType: "com.belmonttech.serialize.fsvalue.BTFSValueMap", value: [] } });
+  if (path.endsWith("/features") && method === "POST") {
+    posted += 1;
+    return json({ feature: { featureId: `Fposted${posted}` }, featureState: { featureStatus: "OK" } });
   }
-  if (path.endsWith("/featurescript")) {
-    return json({ result: { btType: "BTFSValueMap", value: {} } });
+  if (path.endsWith("/features") && path.includes(DEFAULT_LIBRARY_DOCUMENT_ID)) {
+    // a library tab points at a version of the tools document
+    const text = JSON.stringify(jobFeatures())
+      .replaceAll(`e${CASE_EL}::m${CASE_MV}`, `d${DEFAULT_TOOLS_DOCUMENT_ID}::v${versionId}::e${CASE_EL}::m${CASE_MV}`)
+      .replaceAll(`e${OPEN_EL}::m${OPEN_MV}`, `d${DEFAULT_TOOLS_DOCUMENT_ID}::v${versionId}::e${OPEN_EL}::m${OPEN_MV}`);
+    return json({ features: JSON.parse(text) });
   }
-  if (path.endsWith("/features") && method === "POST") return json({ feature: { featureId: "Fposted" } });
-  if (path.endsWith("/features")) return json(cabinetFeatures);
+  if (path.endsWith("/features")) return json({ features: jobFeatures() });
   return json({ message: `unexpected ${method} ${path}` }, 500);
 }
 
@@ -125,15 +117,23 @@ test("library load, insert, and save call the document-id helpers with deps", as
   assert.equal(listed.documentId, DEFAULT_LIBRARY_DOCUMENT_ID);
   assert.equal(listed.workspaceId, workspaceId);
   assert.equal(listed.categories[0].name, "Kitchen Base");
-  assert.equal(listed.categories[0].cabinets[0].name, "Sink base");
+  assert.deepEqual(listed.categories[0].cabinets.map((cabinet) => cabinet.name), ["Sink base", "Tall pantry"]);
+  const cabinetId = listed.categories[0].cabinets[0].id;
+
+  const job = await handleRequest(request(`/job?documentId=${jobId}&workspaceId=${jobWorkspaceId}&elementId=${jobElementId}`, { headers }), deps);
+  const jobBody = await job.json();
+  assert.equal(job.status, 200, jobBody.error);
+  assert.equal(jobBody.cabinets[0].features.length, 6);
+  assert.deepEqual(jobBody.cabinets[0].overrides.groups.map((group) => group.label), ["Leave out bottom: On", "Front type: Drawer"]);
 
   const insert = await handleRequest(request("/insert", {
     method: "POST",
     headers,
     body: {
       libraryElementId: elementId,
-      cabinetId: "sketch1",
+      cabinetId,
       room: "Kitchen",
+      anchorSelectionId: "JHO",
       dryRun: true,
       target: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId },
     },
@@ -141,18 +141,35 @@ test("library load, insert, and save call the document-id helpers with deps", as
   const preview = await insert.json();
   assert.equal(insert.status, 200, preview.error);
   assert.equal(preview.dryRun, true);
-  assert.ok(preview.featureCount >= 1);
-  assert.equal(preview.toolVersion.microversion, toolMicroversion);
-  assert.equal((preview.warnings || []).some((warning) => String(warning).includes("env is not a function")), false);
+  assert.equal(preview.featureCount, 6);
+  assert.equal(preview.toolVersion.id, versionId);
+
+  const realInsert = await handleRequest(request("/insert", {
+    method: "POST",
+    headers,
+    body: {
+      libraryElementId: elementId,
+      cabinetId,
+      requestId: "once-1",
+      target: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId },
+    },
+  }), deps);
+  const inserted = await realInsert.json();
+  assert.equal(realInsert.status, 200, inserted.error);
+  assert.equal(inserted.featureIds.length, 6);
+  const again = await handleRequest(request("/insert", {
+    method: "POST",
+    headers,
+    body: { libraryElementId: elementId, cabinetId, requestId: "once-1", target: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId } },
+  }), deps);
+  assert.equal(again.status, 409, "the same insert request only runs once");
 
   const save = await handleRequest(request("/save", {
     method: "POST",
     headers,
     body: {
       source: { documentId: jobId, workspaceId: jobWorkspaceId, elementId: jobElementId },
-      cabinetId: "sketch1",
-      featureIds: ["sketch1"],
-      styleKeys: [],
+      cabinetId,
       targetElementId: elementId,
       name: "Sink base",
     },
@@ -161,4 +178,6 @@ test("library load, insert, and save call the document-id helpers with deps", as
   assert.equal(save.status, 200, saved.error);
   assert.equal(saved.ok, true);
   assert.equal(saved.category, "Kitchen Base");
+  assert.equal(saved.featureIds.length, 6);
+  assert.equal(saved.toolVersion.id, versionId);
 });

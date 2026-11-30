@@ -132,21 +132,29 @@ export function formatCabinetSize(sketch, features) {
   return parts.length ? parts.join(" × ") : "Size not on the base sketch";
 }
 
+const HEIGHT_PARAM_BY_TYPE = { BASE: "baseHeight", FULL_HEIGHT: "fullOwnHeight", UPPER: "height", CUSTOM: "height" };
+
+/** Inches from an Onshape length expression such as "78.5*in", "35 in" or "0.6 m". */
+export function expressionInches(expression) {
+  const match = String(expression || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*\*?\s*(in|inch|mm|cm|m|ft)?$/i);
+  if (!match) return null;
+  const value = Number(match[1]);
+  const unit = (match[2] || "in").toLowerCase();
+  const factor = { in: 1, inch: 1, mm: 1 / 25.4, cm: 1 / 2.54, m: 1 / 0.0254, ft: 12 }[unit];
+  return value * factor;
+}
+
 function findHeight(features) {
-  for (const feature of features || []) {
-    for (const param of feature?.parameters || []) {
-      const id = `${param.parameterId || ""} ${param.parameterName || ""}`;
-      if (!/height|tall/i.test(id)) continue;
-      if (typeof param.expression === "string" && param.expression.trim()) {
-        return param.expression.trim();
-      }
-      if (typeof param.value === "number") {
-        const inches = formatInches(param.value);
-        if (inches) return `${inches} H`;
-      }
-    }
-  }
-  return null;
+  const root = (features || []).find((feature) => feature?.featureType === "cabinetShape");
+  if (!root) return null;
+  const params = new Map((root.parameters || []).map((item) => [item.parameterId, item]));
+  if (params.get("useJobSize")?.value === true) return "job height";
+  const wanted = HEIGHT_PARAM_BY_TYPE[params.get("cabinetType")?.value];
+  const item = wanted && params.get(wanted);
+  if (!item) return null;
+  const inches = typeof item.expression === "string" ? expressionInches(item.expression) : null;
+  if (inches == null || !(inches > 0)) return item.expression ? `${item.expression.trim()} H` : null;
+  return `${formatInches(inches * METERS_PER_INCH)} H`;
 }
 
 /**
@@ -235,4 +243,161 @@ export function readSketchPlaneId(sketch) {
     if (Array.isArray(ids) && ids[0]) return ids[0];
   }
   return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Placement on a mate connector (Nov 29 rework).                      */
+/* ------------------------------------------------------------------ */
+
+const EPS = 1e-6;
+
+/** Line segments of a sketch as { entityId, a:{x,y}, b:{x,y}, construction }. */
+export function sketchSegments(sketch) {
+  const out = [];
+  for (const entity of sketch?.entities || []) {
+    const g = entity?.geometry;
+    if (!g || typeof g.pntX !== "number" || typeof g.dirX !== "number") continue;
+    const start = Number(entity.startParam ?? 0);
+    const end = Number(entity.endParam ?? 1);
+    out.push({
+      entityId: String(entity.entityId || ""),
+      a: { x: g.pntX + g.dirX * start, y: g.pntY + g.dirY * start },
+      b: { x: g.pntX + g.dirX * end, y: g.pntY + g.dirY * end },
+      construction: Boolean(entity.isConstruction),
+    });
+  }
+  return out;
+}
+
+/**
+ * Back left corner of a cabinet outline, as Eli means it: stand in front of the main face edge
+ * looking at the cabinet; the back left is the far corner on your left hand.
+ * Assumes the sketch normal points up (Top plane, or a mate connector on a Top-plane sketch point),
+ * which is how every Cabinet Shape in Eli's documents is drawn.
+ * Falls back to the minimum-X, maximum-Y corner when the face edge is not in this sketch.
+ */
+export function backLeftCorner(sketch, faceEntityId) {
+  const segments = sketchSegments(sketch).filter((segment) => !segment.construction);
+  const points = segments.flatMap((segment) => [segment.a, segment.b]);
+  if (!points.length) {
+    const old = findBackLeftCorner(sketch);
+    return old ? { x: old.x, y: old.y, source: old.source } : null;
+  }
+  const face = faceEntityId ? segments.find((segment) => segment.entityId === faceEntityId) : null;
+  if (!face) {
+    let best = points[0];
+    for (const p of points) if (p.x < best.x - EPS || (Math.abs(p.x - best.x) <= EPS && p.y > best.y)) best = p;
+    return { x: best.x, y: best.y, source: "minX-maxY" };
+  }
+  const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+  const ex = face.b.x - face.a.x;
+  const ey = face.b.y - face.a.y;
+  const length = Math.hypot(ex, ey) || 1;
+  let nx = ey / length;
+  let ny = -ex / length;
+  const mx = (face.a.x + face.b.x) / 2;
+  const my = (face.a.y + face.b.y) / 2;
+  if (nx * (mx - cx) + ny * (my - cy) < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const dx = -nx;
+  const dy = -ny;
+  const lx = -dy;
+  const ly = dx;
+  let best = null;
+  for (const p of points) {
+    const depth = p.x * dx + p.y * dy;
+    const side = p.x * lx + p.y * ly;
+    if (!best || depth > best.depth + 1e-5 || (Math.abs(depth - best.depth) <= 1e-5 && side > best.side)) {
+      best = { x: p.x, y: p.y, depth, side };
+    }
+  }
+  return { x: best.x, y: best.y, source: "face-edge" };
+}
+
+export const ORIGIN_VERTEX_QUERY = 'query = qCreatedBy(makeId("Origin"), EntityType.VERTEX);';
+
+function qList(parameterId, queries = []) {
+  return { btType: "BTMParameterQueryList-148", queries, parameterId };
+}
+function qEnum(parameterId, enumName, value) {
+  return { btType: "BTMParameterEnum-145", namespace: "", enumName, value, parameterId };
+}
+function qBool(parameterId, value) {
+  return { btType: "BTMParameterBoolean-144", value, parameterId };
+}
+function qLen(parameterId, expression) {
+  return { btType: "BTMParameterQuantity-147", isInteger: false, units: "", value: 0, expression, parameterId };
+}
+
+/** The implicit mate connector Onshape puts under a sketch (copied from Eli's Sketch 1). */
+export function mateConnectorSubFeature(featureId, originQuery) {
+  return {
+    btType: "BTMFeature-134",
+    featureId,
+    subFeatures: [],
+    returnAfterSubfeatures: false,
+    name: "Mate connector",
+    suppressed: false,
+    namespace: "",
+    featureType: "mateConnector",
+    parameters: [
+      qEnum("originType", "OriginCreationType", "ON_ENTITY"),
+      qList("originQuery", [originQuery]),
+      qEnum("entityInferenceType", "EntityInferenceType", "POINT"),
+      qList("secondaryOriginQuery"),
+      qList("originAdditionalQuery"),
+      qBool("realign", false),
+      qList("primaryAxisQuery"),
+      qList("secondaryAxisQuery"),
+      qBool("transform", false),
+      qLen("translationX", "0 in"),
+      qLen("translationY", "0 in"),
+      qLen("translationZ", "0 in"),
+      qEnum("rotationType", "RotationType", "ABOUT_Z"),
+      { ...qLen("rotation", "0 deg") },
+      qBool("allowOwnerEntity", false),
+      qBool("requireOwnerPart", false),
+      qList("ownerPart"),
+      qEnum("attachmentOption", "AttachmentOption", "NONE"),
+      qList("attachTo"),
+      qBool("specifyNormal", false),
+      qLen("nx", "0"),
+      qLen("ny", "0"),
+      qLen("nz", "0"),
+      qBool("flipPrimary", false),
+      qEnum("secondaryAxisType", "MateConnectorAxisType", "PLUS_X"),
+      qBool("isForSubFeature", true),
+    ],
+  };
+}
+
+export function mateConnectorPlaneQuery(subFeatureId) {
+  return {
+    btType: "BTMIndividualCreatedByQuery-137",
+    filterConstruction: false,
+    featureId: subFeatureId,
+    entityType: "BODY",
+    bodyType: "MATE_CONNECTOR",
+    queryString: `query = qBodyType(qCreatedBy(id + "${subFeatureId}", EntityType.BODY), BodyType.MATE_CONNECTOR);`,
+  };
+}
+
+/** How a sketch is placed: on a default plane, on its own mate connector, or on other geometry. */
+export function sketchPlacement(sketch) {
+  const plane = (sketch?.parameters || []).find((param) => param?.parameterId === "sketchPlane");
+  const query = plane?.queries?.[0] || null;
+  const subs = sketch?.subFeatures || [];
+  if (query?.featureId && subs.some((sub) => sub.featureId === query.featureId && sub.featureType === "mateConnector")) {
+    return { kind: "mate", subFeatureId: query.featureId, query };
+  }
+  const text = String(query?.queryString || "");
+  for (const name of ["Top", "Front", "Right"]) {
+    if (text.includes(`S3.7$${name}planeOp`) || text.includes(`S5.7$${name}planeOp`) || text.includes(`makeId("${name}")`) || text.includes(`$${name}planeOp`)) {
+      return { kind: "plane", planeName: name, query };
+    }
+  }
+  return { kind: "other", query };
 }

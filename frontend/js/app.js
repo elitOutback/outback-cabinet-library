@@ -12,6 +12,9 @@ const state = {
   query: "",
   job: null,
   picking: null,
+  vertex: null,
+  busy: false,
+  lastMessage: "",
 };
 
 const app = document.querySelector("#app");
@@ -40,13 +43,39 @@ window.addEventListener("message", (event) => {
 });
 
 const bridge = connectOnshape(ctx, (message) => {
-  if (!state.picking) return;
+  state.lastMessage = describeMessage(message);
   const selection = extractSelection(message);
-  if (!selection) return;
-  const pending = state.picking;
-  state.picking = null;
-  pending.resolve(selection.id);
+  if (selection === "cleared") {
+    state.vertex = null;
+  } else if (selection && (!selection.entityType || selection.entityType === "VERTEX")) {
+    state.vertex = selection;
+    if (state.picking) {
+      const pending = state.picking;
+      state.picking = null;
+      pending.resolve(selection.id);
+    }
+  }
+  updatePickStatus();
 });
+
+function describeMessage(message) {
+  const name = message?.messageName || "message";
+  const keys = Object.keys(message || {}).filter((key) => key !== "messageName").slice(0, 6).join(", ");
+  return `${name}${keys ? ` (${keys})` : ""}`;
+}
+
+/** Live line on every open insert form: is a point picked in Onshape right now? */
+function updatePickStatus() {
+  document.querySelectorAll("[data-pick-status]").forEach((node) => {
+    node.textContent = state.vertex
+      ? "A point is picked in the model. Insert at picked point puts the cabinet's back left corner there."
+      : "No point picked yet. Click a corner (vertex) in the model, or use Insert at origin.";
+    node.className = state.vertex ? "ok" : "note";
+  });
+  document.querySelectorAll("[data-last-message]").forEach((node) => {
+    node.textContent = state.lastMessage ? `Last message from Onshape: ${state.lastMessage}` : "No message from Onshape yet.";
+  });
+}
 
 async function loadSession() {
   if (!sessionToken()) {
@@ -170,12 +199,10 @@ function drawCards() {
   const query = state.query.trim().toLowerCase();
   const cabinets = category.cabinets.filter((cabinet) => !query || cabinet.name.toLowerCase().includes(query));
   if (!cabinets.length) {
-    cards.append(note("No cabinets in this category yet. A cabinet is a base sketch plus the features after it."));
+    cards.append(note("No cabinets in this category yet. Save one from a job with the Save tab."));
     return;
   }
-  for (const cabinet of cabinets) {
-    cards.append(cabinetCard(category, cabinet));
-  }
+  for (const cabinet of cabinets) cards.append(cabinetCard(category, cabinet));
 }
 
 function cabinetCard(category, cabinet) {
@@ -190,125 +217,141 @@ function cabinetCard(category, cabinet) {
   title.textContent = cabinet.name;
   const size = document.createElement("div");
   size.className = "size";
-  size.textContent = cabinet.sizeLabel;
+  size.textContent = [cabinet.typeWord, cabinet.sizeLabel].filter(Boolean).join(" · ");
   const meta = document.createElement("div");
   meta.className = "meta";
-  meta.textContent = `${cabinet.featureCount} features`;
-  const button = document.createElement("button");
-  button.textContent = "Insert";
-  button.addEventListener("click", () => startInsert(category, cabinet, card));
-  body.append(title, size, meta, button);
+  const bits = [`${cabinet.featureCount} features`];
+  if (cabinet.hasDrawersOrDoors) bits.push("doors / drawers");
+  if (cabinet.room) bits.push(`saved in room ${cabinet.room}`);
+  meta.textContent = bits.join(" · ");
+  body.append(title, size, meta, insertForm(category, cabinet));
   card.append(image, body);
   api.thumbnail(category.elementId, cabinet.id).then((thumb) => {
     const img = document.createElement("img");
     img.alt = "";
     img.src = `data:${thumb.contentType};base64,${thumb.base64}`;
     image.replaceWith(img);
-    if (thumb.scope === "element") {
-      meta.textContent = `${cabinet.featureCount} features · category thumbnail`;
-    }
   }).catch(() => {
     image.textContent = "No thumbnail";
   });
   return card;
 }
 
-function startInsert(category, cabinet, card) {
-  if (card.querySelector(".insert-form")) return;
+/** Room box, two insert buttons and a status line, always visible on the card. */
+function insertForm(category, cabinet) {
   const box = document.createElement("div");
-  box.className = "body insert-form";
+  box.className = "insert-form";
   const room = document.createElement("input");
-  room.placeholder = "Room";
-  const chips = document.createElement("div");
-  chips.className = "chips";
-  for (const name of ["Kitchen", "Bath", "Bedroom", "Dinette", "Garage", "Utility"]) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.textContent = name;
-    chip.addEventListener("click", () => {
-      room.value = name;
-    });
-    chips.append(chip);
-  }
-  const pick = document.createElement("button");
-  pick.textContent = "Pick back-left point, then insert";
-  pick.addEventListener("click", async () => {
-    if (!ctx.insideOnshape || ctx.workspaceOrVersion === "v") {
-      showError("Open a Part Studio workspace in Onshape. Versions cannot take a new cabinet.", card);
+  room.placeholder = cabinet.room ? `Room (blank keeps ${cabinet.room})` : "Room (optional)";
+  const pickStatus = document.createElement("div");
+  pickStatus.dataset.pickStatus = "1";
+  const status = document.createElement("div");
+  status.className = "status";
+  status.hidden = true;
+  const atPick = document.createElement("button");
+  atPick.textContent = "Insert at picked point";
+  const atOrigin = document.createElement("button");
+  atOrigin.className = "secondary";
+  atOrigin.textContent = "Insert at origin";
+  const buttons = [atPick, atOrigin];
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(atPick, atOrigin);
+
+  const setStatus = (kind, text) => {
+    status.hidden = false;
+    status.className = `status ${kind}`;
+    status.textContent = text;
+  };
+
+  async function run(usePick) {
+    if (state.busy) {
+      setStatus("note", "Another insert or save is still running. Wait for it to finish.");
       return;
     }
-    if (!room.value.trim()) {
-      showError("Enter the room first.", card);
+    if (!ctx.documentId || !ctx.elementId) {
+      setStatus("error", "Open this panel from a Part Studio in Onshape.");
       return;
     }
-    pick.disabled = true;
-    pick.textContent = "Click a point in the model";
-    bridge.showBubble("Click the point where the cabinet's back left corner should land.");
+    if (ctx.workspaceOrVersion === "v") {
+      setStatus("error", "This tab is a version. Versions cannot take a new cabinet. Switch to the workspace.");
+      return;
+    }
+    state.busy = true;
+    buttons.forEach((button) => (button.disabled = true));
     try {
-      const anchorSelectionId = await waitForPoint();
+      let anchorSelectionId = "";
+      if (usePick) {
+        if (state.vertex?.id) {
+          anchorSelectionId = state.vertex.id;
+        } else {
+          setStatus("note", "Click the point in the model where the cabinet's back left corner goes.");
+          bridge.showBubble("Click the point where the cabinet's back left corner should land.");
+          anchorSelectionId = await waitForPoint();
+        }
+      }
+      setStatus("note", `Inserting ${cabinet.name}...`);
       const result = await api.insert({
         libraryElementId: category.elementId,
         cabinetId: cabinet.id,
         room: room.value.trim(),
         anchorSelectionId,
         workspaceOrVersion: ctx.workspaceOrVersion,
-        target: {
-          documentId: ctx.documentId,
-          workspaceId: ctx.workspaceId,
-          elementId: ctx.elementId,
-        },
+        requestId: `${cabinet.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
       });
-      const lines = [`Inserted ${result.featureIds?.length || 0} features.`];
+      const where = result.placedAtPick ? "at the picked point" : "at the origin";
+      const lines = [`Inserted ${cabinet.name} ${where}: ${result.featureIds?.length || 0} features.`];
       for (const warning of result.warnings || []) lines.push(warning);
-      card.append(okBox(lines.join(" ")));
+      setStatus((result.warnings || []).length ? "warn" : "ok", lines.join(" "));
+      bridge.showBubble(`Inserted ${cabinet.name}.`);
     } catch (error) {
-      showError(error.message, card);
+      setStatus("error", error.message);
     } finally {
-      pick.disabled = false;
-      pick.textContent = "Pick back-left point, then insert";
+      state.busy = false;
+      buttons.forEach((button) => (button.disabled = false));
     }
-  });
-  box.append(label("Room", room), chips, pick);
+  }
+
+  atPick.addEventListener("click", () => run(true));
+  atOrigin.addEventListener("click", () => run(false));
+  box.append(label("Room", room), pickStatus, row, status);
   if (channel() === "test") {
+    const debug = document.createElement("div");
+    debug.className = "meta";
+    debug.dataset.lastMessage = "1";
     const preview = document.createElement("button");
-    preview.className = "secondary";
-    preview.textContent = "Preview insert";
+    preview.className = "tiny";
+    preview.textContent = "Preview (no write)";
     preview.addEventListener("click", async () => {
-      preview.disabled = true;
       try {
         const result = await api.insert({
           libraryElementId: category.elementId,
           cabinetId: cabinet.id,
-          room: room.value.trim() || "Preview",
-          anchorSelectionId: "",
+          room: room.value.trim(),
+          anchorSelectionId: state.vertex?.id || "",
           workspaceOrVersion: ctx.workspaceOrVersion,
           dryRun: true,
-          target: {
-            documentId: ctx.documentId,
-            workspaceId: ctx.workspaceId,
-            elementId: ctx.elementId,
-          },
+          target: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
         });
-        const lines = [`Preview: ${result.featureCount} features, no write.`];
-        for (const warning of result.warnings || []) lines.push(warning);
-        card.append(okBox(lines.join(" ")));
+        setStatus("note", [`Preview: ${result.featureCount} features (${result.features.join(", ")}). Nothing written.`, ...(result.warnings || [])].join(" "));
       } catch (error) {
-        showError(error.message, card);
-      } finally {
-        preview.disabled = false;
+        setStatus("error", error.message);
       }
     });
-    box.append(preview);
+    box.append(preview, debug);
   }
-  card.append(box);
+  queueMicrotask(updatePickStatus);
+  return box;
 }
 
 function waitForPoint() {
   return new Promise((resolve, reject) => {
-    bridge.requestVertex();
+    const messageId = bridge.requestVertex();
     const timer = window.setTimeout(() => {
       state.picking = null;
-      reject(new Error("No point was picked. Try Insert again and click a vertex."));
+      bridge.stopRequest(messageId);
+      reject(new Error("No point was picked within 60 seconds. Click a corner in the model, then press Insert at picked point again."));
     }, 60000);
     state.picking = {
       resolve(id) {
@@ -330,7 +373,7 @@ function renderSave() {
   }
   const button = document.createElement("button");
   button.className = "secondary";
-  button.textContent = "Load cabinets in this Part Studio";
+  button.textContent = state.job ? "Reload cabinets in this Part Studio" : "Load cabinets in this Part Studio";
   button.addEventListener("click", () => loadJob(button));
   app.append(button);
   if (state.job) drawSaveForm();
@@ -338,27 +381,27 @@ function renderSave() {
 
 async function loadJob(button) {
   button.disabled = true;
+  button.textContent = "Loading cabinets...";
   try {
     state.job = await api.job(ctx);
     if (!state.library) state.library = await api.library(false);
     render();
   } catch (error) {
-    showError(error.message);
-  } finally {
     button.disabled = false;
+    showError(error.message);
   }
 }
 
 function drawSaveForm() {
   if (!state.job.cabinets.length) {
-    app.append(note("No cabinet was found. The panel starts a cabinet at each top-level base sketch after Job Settings."));
+    app.append(note("No cabinet was found. A cabinet is a Cabinet Shape feature plus the features built on it."));
     return;
   }
   const picker = document.createElement("select");
   for (const cabinet of state.job.cabinets) {
     const option = document.createElement("option");
     option.value = cabinet.id;
-    option.textContent = cabinet.name;
+    option.textContent = `${cabinet.label || cabinet.name}${cabinet.typeWord ? ` (${cabinet.typeWord})` : ""}`;
     picker.append(option);
   }
   const form = document.createElement("div");
@@ -370,18 +413,52 @@ function drawSaveForm() {
   const draw = () => {
     body.innerHTML = "";
     const cabinet = state.job.cabinets.find((item) => item.id === picker.value);
+    body.append(note([cabinet.sizeLabel, cabinet.room ? `room ${cabinet.room}` : ""].filter(Boolean).join(" · ")));
+
     const features = document.createElement("div");
     features.className = "check-list";
+    const boxes = new Map();
     for (const feature of cabinet.features) {
-      features.append(check(`${feature.name}${feature.sketch ? " (base sketch)" : ""}`, feature.featureId, true, feature.sketch));
+      const broken = feature.status === "ERROR";
+      let text = feature.name;
+      if (feature.required) text += " (needed)";
+      if (broken) text += " (has an error here, left out)";
+      const row = check(text, feature.featureId, !broken && !feature.suppressed, feature.required);
+      if (broken && feature.message) row.title = feature.message;
+      boxes.set(feature.featureId, row.querySelector("input"));
+      features.append(row);
     }
-    const styles = document.createElement("div");
-    styles.className = "check-list";
-    if (!cabinet.styles.length) styles.append(note("No style or type parameters were found on this cabinet."));
-    for (const style of cabinet.styles) {
-      const key = `${style.featureId}:${style.parameterId}`;
-      styles.append(check(`${style.featureName}: ${style.label} = ${style.value}`, key, true, false));
+    // a feature built on an unchecked one cannot be saved alone
+    const sync = () => {
+      for (const feature of cabinet.features) {
+        const input = boxes.get(feature.featureId);
+        const needsOff = (feature.needs || []).some((id) => boxes.get(id) && !boxes.get(id).checked);
+        if (needsOff && input.checked && !feature.required) input.checked = false;
+      }
+    };
+    features.addEventListener("change", sync);
+    sync();
+
+    const overrides = document.createElement("div");
+    overrides.className = "check-list";
+    const groups = cabinet.overrides?.groups || [];
+    if (!cabinet.overrides?.specsFound) overrides.append(note("The cabinet tool settings could not be read, so every setting is saved as it is."));
+    else if (!groups.length) overrides.append(note("This cabinet uses the tool defaults. Nothing to choose."));
+    let lastType = "";
+    for (const group of groups) {
+      if (group.typeName !== lastType) {
+        const head = document.createElement("div");
+        head.className = "group-head";
+        head.textContent = group.typeName;
+        overrides.append(head);
+        lastType = group.typeName;
+      }
+      const count = group.of > 1 ? ` (${group.count} of ${group.of})` : "";
+      const row = check(`${group.label}${count}`, group.keys.join(","), true, false);
+      row.title = `Unchecked: saved as the default (${group.defaultLabel}).`;
+      overrides.append(row);
     }
+
     const name = document.createElement("input");
     name.value = cabinet.name;
     const category = document.createElement("select");
@@ -391,43 +468,51 @@ function drawSaveForm() {
       option.textContent = item.name;
       category.append(option);
     }
+    const status = document.createElement("div");
+    status.hidden = true;
     const save = document.createElement("button");
     save.textContent = "Save this cabinet";
     save.addEventListener("click", async () => {
+      if (state.busy) return;
+      state.busy = true;
       save.disabled = true;
+      status.hidden = false;
+      status.className = "status note";
+      status.textContent = `Saving ${name.value.trim() || cabinet.name}...`;
       try {
-        const featureIds = [...features.querySelectorAll("input:checked")].map((input) => input.value);
-        const styleKeys = [...styles.querySelectorAll("input:checked")].map((input) => input.value);
+        const featureIds = [...boxes.entries()].filter(([, input]) => input.checked).map(([id]) => id);
+        const overrideKeys = [...overrides.querySelectorAll("input:checked")].flatMap((input) => input.value.split(","));
         const result = await api.save({
-          source: {
-            documentId: ctx.documentId,
-            workspaceId: ctx.workspaceId,
-            elementId: ctx.elementId,
-          },
+          source: { documentId: ctx.documentId, workspaceId: ctx.workspaceId, elementId: ctx.elementId },
           cabinetId: cabinet.id,
           featureIds,
-          styleKeys,
+          overrideKeys: cabinet.overrides?.specsFound ? overrideKeys : null,
           targetElementId: category.value,
           name: name.value.trim(),
         });
         state.library = null;
-        const lines = [`Saved into ${result.category}.`];
+        const lines = [`Saved ${result.cabinet} into ${result.category}: ${result.featureIds?.length || 0} features.`];
         for (const warning of result.warnings || []) lines.push(warning);
-        body.append(okBox(lines.join(" ")));
+        status.className = `status ${(result.warnings || []).length ? "warn" : "ok"}`;
+        status.textContent = lines.join(" ");
       } catch (error) {
-        body.append(errorBox(error.message));
+        status.className = "status error";
+        status.textContent = error.message;
       } finally {
+        state.busy = false;
         save.disabled = false;
       }
     });
     body.append(
       h3("Features to save"),
       features,
-      h3("Styles and types to keep"),
-      styles,
+      h3("Settings changed from the tool defaults"),
+      note("Checked settings are saved as they are. Unchecked ones go back to the tool default in the library copy."),
+      overrides,
       label("Name in the library", name),
       label("Library tab", category),
       save,
+      status,
     );
   };
   picker.addEventListener("change", draw);
@@ -482,13 +567,6 @@ function note(text) {
 function errorBox(text) {
   const node = document.createElement("div");
   node.className = "error";
-  node.textContent = text;
-  return node;
-}
-
-function okBox(text) {
-  const node = document.createElement("div");
-  node.className = "ok";
   node.textContent = text;
   return node;
 }

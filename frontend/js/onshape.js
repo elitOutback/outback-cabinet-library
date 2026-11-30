@@ -57,6 +57,9 @@ export function connectOnshape(ctx, onMessage) {
       });
       return messageId;
     },
+    stopRequest(messageId) {
+      if (messageId) post({ messageName: "stopRequest", messageId });
+    },
     showBubble(message) {
       post({ messageName: "showMessageBubble", message });
     },

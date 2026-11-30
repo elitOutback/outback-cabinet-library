@@ -1,210 +1,168 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { groupCabinets, isJobSettingsFeature, listStyleChoices, planInsert, planSave } from "../supabase/functions/_shared/feature-copy.mjs";
-import { buildLibraryPayload, publicLibrary } from "../supabase/functions/_shared/library-view.mjs";
-import { extractSelection } from "../supabase/functions/_shared/selection.mjs";
-import { collectToolStamp, parseNamespace, pickLatestVersion, retargetNamespace } from "../supabase/functions/_shared/tool-version.mjs";
+import { groupCabinets, planInsert, planSave, remapFeatureRefs, roomNamesOf, roomOf } from "../supabase/functions/_shared/feature-copy.mjs";
+import { displayFeatureName } from "../supabase/functions/_shared/cabinet-graph.mjs";
+import { idsInQueryString, remapQueryString, splitCompressed, tokenize, untokenize } from "../supabase/functions/_shared/query-codec.mjs";
+import { collectNamespaces, externalNs, localNs, parseNs } from "../supabase/functions/_shared/namespaces.mjs";
+import { listOverrides, specIndex } from "../supabase/functions/_shared/overrides.mjs";
+import { buildLibraryPayload, publicJob, publicLibrary } from "../supabase/functions/_shared/library-view.mjs";
+import { extractSelection } from "../frontend/js/selection.js";
+import { CASE_EL, CASE_MV, LOCAL_CASE, LOCAL_OPEN, OPEN_EL, OPEN_MV, TOOLS_DOC, deflated, jobFeatures, q, specs } from "./fixtures.mjs";
 
-const elementId = "a".repeat(24);
-const oldMicro = "b".repeat(24);
-const nextMicro = "c".repeat(24);
+const IN = 0.0254;
+const VERSION = "942bc679af59fa9d5ce9e7a3";
+const saveNamespaces = new Map([
+  [LOCAL_CASE, externalNs(TOOLS_DOC, VERSION, CASE_EL, CASE_MV)],
+  [LOCAL_OPEN, externalNs(TOOLS_DOC, VERSION, OPEN_EL, OPEN_MV)],
+]);
+const namespaceFor = (ns) => (saveNamespaces.has(ns) ? saveNamespaces.get(ns) : parseNs(ns)?.kind === "local" ? null : ns);
 
-function sketch(overrides = {}) {
-  return {
-    btType: "BTMSketch-151",
-    featureType: "newSketch",
-    featureId: "sketch1",
-    name: "Sink base",
-    parameters: [
-      {
-        btType: "BTMParameterQueryList-148",
-        parameterId: "sketchPlane",
-        queries: [{ btType: "BTMIndividualQuery-138", deterministicIds: ["TOPFACE"] }],
-      },
-    ],
-    entities: [
-      { btType: "BTMSketchPoint-158", entityId: "backLeft", name: "Back left", x: 0, y: 1 },
-      { btType: "BTMSketchPoint-158", entityId: "frontRight", name: "front right", x: 0.9144, y: 0 },
-    ],
-    constraints: [
-      { btType: "BTMSketchConstraint-2", constraintType: "FIX", entityId: "fix1", parameters: [] },
-      {
-        btType: "BTMSketchConstraint-2",
-        constraintType: "LENGTH",
-        entityId: "len1",
-        parameters: [
-          { btType: "BTMParameterString-149", parameterId: "localFirst", value: "line1" },
-          { btType: "BTMParameterQuantity-147", parameterId: "length", expression: "36 in" },
-        ],
-      },
-      {
-        btType: "BTMSketchConstraint-2",
-        constraintType: "COINCIDENT",
-        entityId: "ext1",
-        parameters: [{ btType: "BTMParameterQueryList-148", parameterId: "externalSecond", queries: [] }],
-      },
-    ],
-    ...overrides,
-  };
+function allQueries(value, out = []) {
+  if (Array.isArray(value)) value.forEach((item) => allQueries(item, out));
+  else if (value && typeof value === "object") {
+    if (value.btType === "BTMIndividualQuery-138") out.push(value);
+    Object.values(value).forEach((item) => allQueries(item, out));
+  }
+  return out;
 }
 
-function cabinetFeature() {
-  return {
-    btType: "BTMFeature-134",
-    featureType: "cabinetShape",
-    featureId: "shape1",
-    name: "Cabinet Shape 1",
-    namespace: `e${elementId}::m${oldMicro}`,
-    parameters: [
-      {
-        btType: "BTMParameterQueryList-148",
-        parameterId: "jobSettings",
-        queries: [{ btType: "BTMIndividualQuery-138", featureId: "jobLib" }],
-      },
-      {
-        btType: "BTMParameterEnum-145",
-        parameterId: "doorStyle",
-        parameterName: "Door style",
-        enumName: "DoorStyle",
-        value: "Shaker",
-      },
-      {
-        btType: "BTMParameterEnum-145",
-        parameterId: "room",
-        parameterName: "Room",
-        enumName: "Room",
-        value: "Kitchen",
-      },
-    ],
-  };
-}
+test("query strings round-trip and feature ids are swapped with their new length", () => {
+  const plain = q("FshapeA000000000_1", { sketchEntityId: "abc" });
+  const body = splitCompressed(plain).body;
+  assert.equal(untokenize(tokenize(body)), body);
+  const packed = deflated(plain);
+  assert.equal(splitCompressed(packed).body, body);
+  const ids = new Set(["FshapeA000000000_1", "Fother"]);
+  assert.deepEqual([...idsInQueryString(packed, ids)], ["FshapeA000000000_1"]);
+  const swapped = remapQueryString(packed, new Map([["FshapeA000000000_1", "Fnew_7"]]));
+  assert.equal(swapped.ok, true);
+  assert.equal(swapped.changed, true);
+  assert.match(swapped.queryString, /S6\.6\$Fnew_7wireOp/);
+  assert.equal(untokenize(tokenize(splitCompressed(swapped.queryString).body)), splitCompressed(swapped.queryString).body);
+});
 
-test("groups cabinets on top-level sketches and keeps a plus-sketch with the previous cabinet", () => {
-  const features = [
-    { featureId: "job1", name: "01 Job Settings", featureType: "jobSettings", parameters: [] },
-    sketch(),
-    cabinetFeature(),
-    { btType: "BTMSketch-151", featureType: "newSketch", featureId: "extra", name: "+ Door opening", entities: [] },
-    { btType: "BTMSketch-151", featureType: "newSketch", featureId: "next", name: "Pantry base", entities: [] },
-  ];
-  const grouped = groupCabinets(features);
-  assert.equal(grouped.jobSettingsFeatureId, "job1");
+test("a cabinet is its Cabinet Shape plus everything built on it, drawers included", () => {
+  const grouped = groupCabinets(jobFeatures());
+  assert.equal(grouped.jobSettingsFeatureId, "FjobSettings0000_0");
   assert.equal(grouped.cabinets.length, 2);
-  assert.deepEqual(grouped.cabinets[0].features.map((feature) => feature.featureId), ["sketch1", "shape1", "extra"]);
-  assert.equal(grouped.cabinets[1].id, "next");
-  assert.equal(isJobSettingsFeature(features[0]), true);
+  const [sink, pantry] = grouped.cabinets;
+  assert.equal(sink.label, "Sink base [1]");
+  assert.deepEqual(sink.features.map((feature) => feature.featureId), [
+    "FsketchA00000000_1",
+    "FshapeA000000000_1",
+    "FframeA000000000_2",
+    "FsketchB00000000_3",
+    "FobstacleA000000_3",
+    "FdrawerA00000000_4",
+  ]);
+  assert.equal(pantry.name, "Tall pantry");
+  assert.equal(displayFeatureName(sink.features[2], sink.label), "Sink base [1] cabinetFaceFrame");
 });
 
-test("insert remaps job settings, moves the named back-left corner, and updates the tool microversion", () => {
-  const plan = planInsert({
-    cabinetFeatures: [sketch(), cabinetFeature()],
-    libraryJobSettingsId: "jobLib",
-    targetJobSettingsId: "jobTarget",
-    room: "Bath",
-    planeName: "Top",
-    planeFaceId: "JCC",
-    worldPoint: { x: 2, y: 3, z: 9 },
-    toolElementIds: [elementId],
-    nextMicroversion: nextMicro,
-    retargetTools: true,
-  });
-  assert.equal(plan.ok, true);
-  const placed = plan.features[0];
-  const corner = placed.entities.find((entity) => entity.entityId === "backLeft");
-  assert.equal(corner.x, 2);
-  assert.equal(corner.y, 3);
-  assert.equal(placed.constraints.some((constraint) => constraint.constraintType === "FIX"), false);
-  assert.equal(placed.constraints.some((constraint) => constraint.constraintType === "LENGTH"), true);
-  assert.equal(placed.constraints.some((constraint) => constraint.constraintType === "COINCIDENT"), false);
-  assert.equal(placed.parameters.find((param) => param.parameterId === "sketchPlane").queries[0].deterministicIds[0], "JCC");
-  const shape = plan.features[1];
-  assert.equal(shape.parameters.find((param) => param.parameterId === "jobSettings").queries[0].featureId, "jobTarget");
-  assert.equal(shape.parameters.find((param) => param.parameterId === "room").value, "Bath");
-  assert.equal(shape.namespace, `e${elementId}::m${nextMicro}`);
-  assert.equal(plan.toolChanges[0].from, oldMicro);
-  assert.notEqual(shape.featureId, "shape1");
-});
-
-test("an unrecognized namespace is left unchanged", () => {
-  const result = retargetNamespace("local-feature", { elementIds: [elementId], nextMicroversion: nextMicro });
-  assert.equal(result.updated, false);
-  assert.equal(result.reason, "unrecognized");
-  const parsed = parseNamespace(`e${elementId}::m${oldMicro}`);
-  assert.equal(parsed.elementId, elementId);
-  assert.equal(parsed.microversionId, oldMicro);
-});
-
-test("save keeps checked styles, drops unchecked ones, and stamps the tool version", () => {
-  const features = [sketch(), cabinetFeature()];
-  const styles = listStyleChoices(features);
-  assert.ok(styles.some((style) => style.parameterId === "doorStyle"));
-  const keep = styles.filter((style) => style.parameterId !== "doorStyle").map((style) => `${style.featureId}:${style.parameterId}`);
-  const plan = planSave({
-    cabinetFeatures: features,
-    selectedFeatureIds: ["sketch1", "shape1"],
-    keepStyleKeys: keep,
-    sourceJobSettingsId: "jobLib",
-    libraryJobSettingsId: "jobOnTab",
-    name: "36 sink",
-    savedAt: "2026-11-29T00:00:00.000Z",
-  });
-  assert.equal(plan.ok, true);
-  assert.equal(plan.features[0].name, "36 sink");
-  const shape = plan.features[1];
-  assert.equal(shape.parameters.some((param) => param.parameterId === "doorStyle"), false);
-  assert.equal(shape.parameters.find((param) => param.parameterId === "jobSettings").queries[0].featureId, "jobOnTab");
-  const stamp = JSON.parse(plan.features[0].parameters.find((param) => param.parameterId === "outbackToolStamp").value);
-  assert.equal(stamp.namespaces.cabinetShape, `e${elementId}::m${oldMicro}`);
-  assert.deepEqual(collectToolStamp([cabinetFeature()]).namespaces.cabinetShape, `e${elementId}::m${oldMicro}`);
-});
-
-test("save refuses a cabinet with the base sketch unchecked", () => {
-  const plan = planSave({
-    cabinetFeatures: [sketch(), cabinetFeature()],
-    selectedFeatureIds: ["shape1"],
-    keepStyleKeys: [],
-  });
-  assert.equal(plan.ok, false);
-});
-
-test("library payload treats part studios as categories and feature studios as tools", () => {
+test("library payload skips sketches left without a Cabinet Shape and hides suppressed cabinets", () => {
+  const features = jobFeatures();
+  features.push({ btType: "BTMSketch-151", featureType: "newSketch", featureId: "Forphan", name: "#cabLabel Cabinet Shape", parameters: [], entities: [] });
+  features.find((feature) => feature.featureId === "FshapeC000000000_5").suppressed = true;
   const payload = buildLibraryPayload({
-    elements: [
-      { id: "e1", name: "Kitchen Base", elementType: "PARTSTUDIO" },
-      { id: "e2", name: "01 Job Settings", elementType: "FEATURESTUDIO" },
-      { id: "e3", name: "Notes", elementType: "DOCUMENT" },
-    ],
-    featuresByElementId: {
-      e1: [
-        { featureId: "job1", name: "01 Job Settings", featureType: "jobSettings" },
-        sketch(),
-        cabinetFeature(),
-      ],
-    },
+    elements: [{ id: "c".repeat(24), name: "Kitchen Base", elementType: "PARTSTUDIO" }],
+    featuresByElementId: { ["c".repeat(24)]: features },
   });
-  assert.equal(payload.categories.length, 1);
-  assert.equal(payload.categories[0].cabinets[0].name, "Sink base");
-  assert.match(payload.categories[0].cabinets[0].sizeLabel, /36"/);
-  assert.equal(payload.toolStudios[0].name, "01 Job Settings");
-  const pub = publicLibrary({ ...payload, documentId: "d", workspaceId: "w", microversion: "m", fromCache: true });
-  assert.equal(pub.categories[0].cabinets[0].features, undefined);
-  assert.equal(pub.fromCache, true);
+  const shown = publicLibrary(payload).categories[0];
+  assert.deepEqual(shown.cabinets.map((cabinet) => cabinet.name), ["Sink base"]);
+  assert.equal(shown.cabinets[0].hasDrawersOrDoors, true);
+  assert.equal(shown.cabinets[0].room, "");
 });
 
-test("latest version prefers createdAt, otherwise the last entry", () => {
-  assert.equal(pickLatestVersion([
-    { id: "old", name: "A", microversion: "1".repeat(24), createdAt: "2020-01-01T00:00:00Z" },
-    { id: "new", name: "B", microversion: "2".repeat(24), createdAt: "2026-01-01T00:00:00Z" },
-  ]).name, "B");
-  assert.equal(pickLatestVersion([{ id: "only", name: "Solo", microversion: "3".repeat(24) }]).id, "only");
+test("save points the tools at a saved version, sits the cabinet on the origin, and keeps the room by name", () => {
+  const features = jobFeatures();
+  const grouped = groupCabinets(features);
+  const plan = planSave({
+    cabinet: grouped.cabinets[0],
+    sourceJobSettingsId: grouped.jobSettingsFeatureId,
+    libraryJobSettingsId: "FlibJob",
+    namespaceFor,
+    roomNames: roomNamesOf(features[0]),
+  });
+  assert.equal(plan.ok, true, plan.error);
+  assert.equal(plan.items.length, 6);
+  for (const item of plan.items) assert.equal(item.feature.featureId, undefined);
+  const namespaces = collectNamespaces(plan.items.map((item) => item.feature));
+  assert.ok([...namespaces].every((ns) => ns === "" || ns.startsWith(`d${TOOLS_DOC}::v${VERSION}::`)), [...namespaces].join(" "));
+  for (const query of allQueries(plan.items.map((item) => item.feature))) {
+    if (query.queryString) assert.deepEqual(query.deterministicIds || [], []);
+  }
+  const sketch = plan.items[0].feature;
+  const mate = sketch.subFeatures.find((sub) => sub.featureType === "mateConnector");
+  assert.ok(mate, "base sketch gets its own mate connector");
+  const origin = mate.parameters.find((item) => item.parameterId === "originQuery").queries[0];
+  assert.match(origin.queryString, /makeId\("Origin"\)/);
+  const plane = sketch.parameters.find((item) => item.parameterId === "sketchPlane").queries[0].queryString;
+  assert.ok(plane.includes(mate.featureId));
+  // back left corner (x -40, y 43: front edge is the y 20 side) is now at 0,0
+  const xs = sketch.entities.flatMap((entity) => [entity.geometry.pntX]);
+  const ys = sketch.entities.flatMap((entity) => [entity.geometry.pntY]);
+  assert.ok(Math.abs(Math.min(...xs)) < 1e-9 && Math.abs(Math.max(...ys)) < 1e-9);
+  assert.ok(Math.abs(Math.max(...xs) - 24 * IN) < 1e-9);
+  const shape = plan.items[1].feature;
+  assert.equal(shape.parameters.find((item) => item.parameterId === "roomTyped").value, "Main");
+  assert.deepEqual(shape.parameters.find((item) => item.parameterId === "roomRef").queries, []);
+  assert.equal(plan.items[3].faceSketch, true);
+  assert.equal(plan.main.sourceId, "FsketchA00000000_1");
 });
 
-test("selection parsing accepts documented id fields and ignores a pending pick", () => {
-  assert.equal(extractSelection({ messageName: "SELECTION", selections: [{ selectionId: "JHD", entityType: "VERTEX" }] }).id, "JHD");
-  assert.equal(extractSelection({ selections: [{ id: "abc" }] }).id, "abc");
-  assert.equal(extractSelection({ statusCode: "PENDING", selections: [{ entityId: "nope" }] }), null);
-  const browserCopy = readFileSync(new URL("../frontend/js/selection.js", import.meta.url), "utf8");
-  const sharedCopy = readFileSync(new URL("../supabase/functions/_shared/selection.mjs", import.meta.url), "utf8");
-  assert.equal(browserCopy, sharedCopy);
+test("save stops with a clear error when a tool has no saved version", () => {
+  const grouped = groupCabinets(jobFeatures());
+  const plan = planSave({ cabinet: grouped.cabinets[0], namespaceFor: (ns) => (parseNs(ns)?.kind === "local" ? null : ns) });
+  assert.equal(plan.ok, false);
+  assert.match(plan.error, /saved version/);
+});
+
+test("insert ties the cabinet to the picked point and later features follow Onshape's new ids", () => {
+  const library = jobFeatures();
+  library[2].parameters.find((item) => item.parameterId === "roomTyped").value = "Main"; // as a saved copy has it
+  const grouped = groupCabinets(library);
+  const plan = planInsert({ cabinet: grouped.cabinets[0], libraryJobSettingsId: "FjobSettings0000_0", targetJobSettingsId: "FtargetJob", pickId: "JHO", room: "", namespaceFor });
+  assert.equal(plan.ok, true, plan.error);
+  const mate = plan.items[0].feature.subFeatures.find((sub) => sub.featureType === "mateConnector");
+  assert.deepEqual(mate.parameters.find((item) => item.parameterId === "originQuery").queries[0].deterministicIds, ["JHO"]);
+  assert.equal(plan.items[1].feature.parameters.find((item) => item.parameterId === "roomTyped").value, "Main", "blank room keeps the saved one");
+  const idMap = new Map([["FsketchA00000000_1", "Fposted_1"], ["FshapeA000000000_1", "Fposted_2"]]);
+  const frame = remapFeatureRefs(structuredClone(plan.items[2].feature), idMap);
+  const text = splitCompressed(frame.parameters[0].queries[0].queryString).body;
+  assert.ok(text.includes("Fposted_2") && !text.includes("FshapeA000000000_1"));
+  const typed = planInsert({ cabinet: grouped.cabinets[0], room: "Bath", namespaceFor });
+  assert.equal(typed.items[1].feature.parameters.find((item) => item.parameterId === "roomTyped").value, "Bath");
+});
+
+test("room names come from the Job Settings room plates", () => {
+  const features = jobFeatures();
+  const names = roomNamesOf(features[0]);
+  assert.deepEqual(names, ["Gooseneck", "Main"]);
+  assert.equal(roomOf(features[2], names), "Main");
+  assert.equal(roomOf(features[8], names), "Gooseneck");
+});
+
+test("only settings changed from the tool default are offered, grouped by value", () => {
+  const grouped = groupCabinets(jobFeatures());
+  const byType = specIndex(specs());
+  const sink = listOverrides(grouped.cabinets[0].features, byType);
+  assert.equal(sink.specsFound, true);
+  assert.deepEqual(sink.groups.map((group) => group.label), ["Leave out bottom: On", "Front type: Drawer"]);
+  assert.deepEqual(sink.groups[1].keys, ["FdrawerA00000000_4:frontType"]);
+  const job = publicJob(jobFeatures(), (cabinet) => listOverrides(cabinet.features, byType), { FdrawerA00000000_4: { type: "ERROR", message: "x" } });
+  assert.equal(job.cabinets[0].features.find((feature) => feature.featureId === "FdrawerA00000000_4").status, "ERROR");
+  assert.equal(job.cabinets[1].overrides.groups.length, 0, "cabinet type is identity, not a style");
+});
+
+test("Onshape SELECTION messages give the picked vertex; an empty one clears it", () => {
+  const picked = extractSelection({ messageName: "SELECTION", selections: [{ selectionType: "ENTITY", selectionId: "JHO", entityType: "VERTEX" }] });
+  assert.deepEqual(picked, { id: "JHO", entityType: "VERTEX", messageName: "SELECTION" });
+  assert.equal(extractSelection({ messageName: "SELECTION", selections: [] }), "cleared");
+  assert.equal(extractSelection({ messageName: "requestSelection", status: "PENDING", selections: [] }), null);
+});
+
+test("namespaces parse both forms", () => {
+  assert.deepEqual(parseNs(LOCAL_CASE), { kind: "local", elementId: CASE_EL, microversionId: CASE_MV });
+  assert.equal(parseNs(externalNs(TOOLS_DOC, VERSION, CASE_EL, CASE_MV)).kind, "external");
+  assert.equal(localNs(CASE_EL, CASE_MV), LOCAL_CASE);
 });

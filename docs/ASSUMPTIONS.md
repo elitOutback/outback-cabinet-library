@@ -1,6 +1,6 @@
 # Assumptions and checks Eli still has to run
 
-Nothing in this file was executed against the CABINET LIBRARY document or a signed-in Onshape account. The code follows the public guides linked here. Where a guide does not specify a field, the code accepts a few likely names and records the failure instead of inventing a success.
+Round 1 (Nov 29, 2026) ran save and insert against real Part Studios: four cabinets from the test document (Kitchen Base with obstacle and drawer, Storage Console with doors and drawers, Kitchen OHC, Steps) were saved into `TEST Bubba panel check 2` in CABINET LIBRARY and inserted at picked vertices in a scratch tab of the test document. Every feature regenerated with the same status as in the source, and moving the sketch that held the picked vertices moved the cabinets with it. The Onshape client messages (`SELECTION` reply shape) are still unconfirmed on a live panel. The rest of this file is from before round 1. The code follows the public guides linked here. Where a guide does not specify a field, the code accepts a few likely names and records the failure instead of inventing a success.
 
 ## Confirmed from Onshape's docs
 

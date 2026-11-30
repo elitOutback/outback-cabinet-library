@@ -1,50 +1,47 @@
 import { TOOL_STUDIO_NAMES } from "./constants.mjs";
-import {
-  cabinetDisplayName,
-  groupCabinets,
-  isSketchFeature,
-  listStyleChoices,
-  summarizeCabinet,
-} from "./feature-copy.mjs";
+import { displayFeatureName, groupCabinets, isCabinetRoot, isSketchFeature } from "./cabinet-graph.mjs";
 import { formatCabinetSize } from "./sketch-placement.mjs";
+import { roomOf } from "./feature-copy.mjs";
 
 function elementType(element) {
   return element?.elementType || element?.type || "";
 }
 
+function sizeOf(cabinet) {
+  const byId = new Map(cabinet.features.map((feature) => [feature.featureId, feature]));
+  const sketch = byId.get(cabinet.baseSketchIds?.[0]) || cabinet.features.find(isSketchFeature);
+  return formatCabinetSize(sketch, cabinet.features.filter(isCabinetRoot));
+}
+
+function summary(cabinet) {
+  return {
+    id: cabinet.id,
+    name: cabinet.name,
+    label: cabinet.label,
+    typeWord: cabinet.typeWord,
+    sizeLabel: sizeOf(cabinet),
+    featureCount: cabinet.features.length,
+    hasDrawersOrDoors: cabinet.features.some((feature) => feature.featureType === "cabinetDoorOrDrawer"),
+    room: roomOf(cabinet.features.find(isCabinetRoot) || {}),
+  };
+}
+
 export function buildLibraryPayload({ elements, featuresByElementId }) {
   const categories = [];
-  const toolStudios = [];
   for (const element of elements || []) {
-    const type = elementType(element);
+    const type = String(elementType(element)).toUpperCase();
     const name = element?.name || "Untitled";
     const elementId = element?.id || element?.elementId;
-    if (!elementId) continue;
-    if (String(type).toUpperCase() === "FEATURESTUDIO") {
-      if (TOOL_STUDIO_NAMES.includes(name)) toolStudios.push({ elementId, name });
-      continue;
-    }
-    if (String(type).toUpperCase() !== "PARTSTUDIO") continue;
-    if (TOOL_STUDIO_NAMES.includes(name)) continue;
-    const features = featuresByElementId?.[elementId] || [];
-    const grouped = groupCabinets(features);
-    const cabinets = grouped.cabinets.map((cabinet) => {
-      const sketch = cabinet.features.find(isSketchFeature);
-      const sizeLabel = formatCabinetSize(sketch, cabinet.features);
-      return {
-        ...summarizeCabinet(cabinet, sizeLabel),
-        features: cabinet.features,
-      };
-    });
+    if (!elementId || type !== "PARTSTUDIO" || TOOL_STUDIO_NAMES.includes(name)) continue;
+    const grouped = groupCabinets(featuresByElementId?.[elementId] || []);
     categories.push({
       elementId,
       name,
       jobSettingsFeatureId: grouped.jobSettingsFeatureId,
-      planeFaces: null,
-      cabinets,
+      cabinets: grouped.cabinets.filter((cabinet) => !cabinet.features.find(isCabinetRoot)?.suppressed).map((cabinet) => ({ ...cabinet, ...summary(cabinet) })),
     });
   }
-  return { categories, toolStudios };
+  return { categories, toolStudios: [] };
 }
 
 export function publicLibrary(payload) {
@@ -53,7 +50,6 @@ export function publicLibrary(payload) {
     workspaceId: payload.workspaceId,
     microversion: payload.microversion,
     fromCache: Boolean(payload.fromCache),
-    toolStudios: payload.toolStudios || [],
     categories: (payload.categories || []).map((category) => ({
       elementId: category.elementId,
       name: category.name,
@@ -61,31 +57,38 @@ export function publicLibrary(payload) {
       cabinets: category.cabinets.map((cabinet) => ({
         id: cabinet.id,
         name: cabinet.name,
+        typeWord: cabinet.typeWord,
         sizeLabel: cabinet.sizeLabel,
         featureCount: cabinet.featureCount,
-        hasNamedBackLeft: cabinet.hasNamedBackLeft,
-        toolStamp: cabinet.toolStamp,
+        hasDrawersOrDoors: cabinet.hasDrawersOrDoors,
+        room: cabinet.room || "",
       })),
     })),
   };
 }
 
-export function publicJob(features) {
+/** Save tab: the cabinets in the open Part Studio, each with its own name and its overrides. */
+export function publicJob(features, overridesFor, statuses = null) {
   const grouped = groupCabinets(features || []);
   return {
     jobSettingsFeatureId: grouped.jobSettingsFeatureId,
     cabinets: grouped.cabinets.map((cabinet) => {
-      const sketch = cabinet.features.find(isSketchFeature);
-      const summary = summarizeCabinet(cabinet, formatCabinetSize(sketch, cabinet.features));
+      const required = new Set([cabinet.rootId, ...(cabinet.baseSketchIds || [])]);
       return {
-        ...summary,
+        ...summary(cabinet),
+        label: cabinet.label,
         features: cabinet.features.map((feature) => ({
           featureId: feature.featureId,
-          name: feature.name || feature.featureType || "Feature",
+          name: displayFeatureName(feature, cabinet.label),
           featureType: feature.featureType || null,
           sketch: isSketchFeature(feature),
+          required: required.has(feature.featureId),
+          needs: cabinet.refs?.[feature.featureId] || [],
+          suppressed: Boolean(feature.suppressed),
+          status: statuses?.[feature.featureId]?.type || null,
+          message: statuses?.[feature.featureId]?.message || null,
         })),
-        styles: listStyleChoices(cabinet.features),
+        overrides: overridesFor ? overridesFor(cabinet) : { groups: [], specsFound: false },
       };
     }),
   };
@@ -97,8 +100,4 @@ export function findCategory(payload, elementId) {
 
 export function findCabinet(category, cabinetId) {
   return (category?.cabinets || []).find((cabinet) => cabinet.id === cabinetId) || null;
-}
-
-export function displayNameOf(cabinet) {
-  return cabinet?.name || cabinetDisplayName(cabinet);
 }
