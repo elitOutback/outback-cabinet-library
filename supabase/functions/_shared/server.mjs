@@ -242,8 +242,9 @@ function version(deps) {
   return apiVersion(deps.env("ONSHAPE_API_VERSION") || DEFAULT_API_VERSION);
 }
 
+// r3: cabinets now carry viewMatrix and tabs their composite parts, so libraries cached by older code are rebuilt once.
 function cacheKey(documentId, workspaceId) {
-  return `library:${documentId}:${workspaceId}`;
+  return `library:r3:${documentId}:${workspaceId}`;
 }
 
 async function resolveWorkspace(session, deps, documentId) {
