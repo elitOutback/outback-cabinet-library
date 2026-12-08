@@ -1,38 +1,32 @@
-# Assumptions and checks Eli still has to run
+# Assumptions
 
-Round 1 (Nov 29, 2026) ran save and insert against real Part Studios: four cabinets from the test document (Kitchen Base with obstacle and drawer, Storage Console with doors and drawers, Kitchen OHC, Steps) were saved into `TEST Bubba panel check 2` in CABINET LIBRARY and inserted at picked vertices in a scratch tab of the test document. Every feature regenerated with the same status as in the source, and moving the sketch that held the picked vertices moved the cabinets with it. The Onshape client messages (`SELECTION` reply shape) are still unconfirmed on a live panel. The rest of this file is from before round 1. The code follows the public guides linked here. Where a guide does not specify a field, the code accepts a few likely names and records the failure instead of inventing a success.
+The tests in this repo do not call Onshape. They use a fake Onshape that counts calls.
 
-## Confirmed from Onshape's docs
+## Checked before this change (Dec 7–8 2026)
 
-- Element right panel iframes, the action URL placeholders, and `applicationInit` before Onshape will send messages. [Extensions](https://onshape-public.github.io/docs/app-dev/extensions/), [element right panel](https://onshape-public.github.io/docs/app-dev/messages/element-right-panel/).
-- `requestSelection` accepts `VERTEX`. The reply's field names are not documented on that page. The panel accepts `selectionId`, `id`, or `entityId`, and ignores a message whose status is `PENDING` or `STOPPED`.
-- OAuth authorize and token URLs, authorization-code and refresh-token form bodies, redirect URI repeated on the token POST, 60-minute access tokens, and refresh tokens that last for the life of the grant. [OAuth](https://onshape-public.github.io/docs/auth/oauth/).
-- Permission scopes are the application checkboxes `OAuth2Read`, `OAuth2Write`, and `OAuth2ReadPII`. A `scope` parameter on the authorize URL is not in that guide, so it is not sent.
-- `company_id` on the authorize URL is documented for enterprise data. It is sent only when the panel's `companyId` query parameter is present and is not `cad`.
-- `GET /api/users/sessioninfo` is the profile URL in the OAuth guide. The guide does not list the JSON fields. The code reads `id` or `userId`, `email` or `userEmail`, and `name`.
-- Document elements, workspaces, versions (including a `microversion` field), and current microversion are generated-client endpoints. [documents guide](https://onshape-public.github.io/docs/api-adv/documents/), [DocumentsApi.md](https://github.com/onshape-public/onshape-clients/blob/master/python/docs/DocumentsApi.md). The microversion response object is not shown in the guide. The code accepts `microversion` or `microversionId`.
-- Parts list with `withThumbnails=true` is in the [assemblies guide](https://onshape-public.github.io/docs/api-adv/assemblies/). Element thumbnail paths are in [ThumbnailsApi.md](https://github.com/onshape-public/onshape-clients/blob/master/python/docs/ThumbnailsApi.md). The allowed `{sz}` values are not listed. The code tries `300x300`, then the path with no size.
-- Feature GET/POST and the sketch plane script are in the features and FeatureScript guides. Default API version in this repo is `v10` because that is what the current documents guide uses. The features page also shows `v9` and `v17`. `ONSHAPE_API_VERSION` changes all of those calls together, which matches the guide's rule that a GET and a POST should use the same version.
-- REST calls use the `server` query parameter when it is `https` and the host is `onshape.com` or a subdomain. The API intro says enterprise accounts use `companyName.onshape.com`. Other hosts are rejected.
+These were run by Bubba in the cabinet-tests document. This pull request did not repeat them.
 
-## Not confirmed on a live model
+- One insert post with every box came back INFO.
+- A feature with only some of its boxes came back red. Onshape does not fill defaults for API-added features.
+- The cross-document namespace `d…::v…::e…::m…` is accepted on that same post.
+- `GET .../featurescriptrepresentation` returns a parsed tree, not Show code, so presets are built from the features JSON plus the adapter.
+- After writing a Feature Studio, the write reply's `sourceMicroversion` is the document microversion. The pack tab's microversion comes from `GET /documents/d/{id}/v/{version}/elements`. Save always does that read.
 
-These are the first things to check with one real insert and one real save.
+## The shop generator
 
-1. **Cabinet grouping.** A new cabinet starts at each top-level sketch. A sketch named with a leading `+` stays in the current cabinet. Subfeatures stay inside their parent feature. If Eli's tabs use extra top-level sketches inside one cabinet, those will show up as separate cards until the extra sketches are renamed.
-2. **Job Settings identity.** A feature matches if its name contains "Job Settings", its `featureType` contains "jobsettings", or the name starts with `01` and contains "setting". The actual `featureType` string from `01 Job Settings` was not read.
-3. **Room parameter.** Any string or enum parameter whose id or name contains "room" is set to the text the user typed. If the tools use a different id, the room is written onto the sketch name instead, and the insert warning says so.
-4. **Back-left corner and plane axes.** A point named "Back left" is authoritative. Otherwise the corner at minimum sketch X and maximum sketch Y is used. World-to-sketch is Top → (x, y), Front → (x, z), Right → (y, z). That axis mapping is not in the API guide. If a cabinet mirrors, the named point still moves by the same delta, so fixing the name fixes which corner moves, but a wrong axis mapping would offset it. Dragging still works because position locks were removed.
-5. **Sketch geometry coverage.** Only point `x`/`y`, line `pntX`/`pntY`, and `xCenter`/`yCenter` are translated. Arcs or splines that store their position under other field names will not move. The solver may then fight the dimensions. The insert warning is the signal to look at the sketch JSON.
-6. **Cross-document namespace.** Replacing the 24-character id after `::m` keeps whatever prefix Onshape stored, including a document id if one is already there. The employee note on [forum 18560](https://forum.onshape.com/discussion/18560/how-do-i-add-a-custom-feature-i-wrote-in-featurescript-to-my-partstudio-using-the-api) says a cross-document feature needs the full namespace. This code does not build a new namespace shape. Compare one hand-inserted feature's `namespace` with the value the panel writes. Use `RETARGET_TOOLS=false` until they match.
-7. **Which microversion a version row refers to.** `getDocumentVersions` returns `microversion`. It is not documented that this is the same id the feature `namespace` stores after `::m`. If retargeting breaks features, turn it off. Unpublished edits are not "current" until someone creates a version.
-8. **`outbackToolStamp`.** An extra string parameter on the sketch may be rejected. Save retries once without it. The namespaces on the custom features are the record that does not depend on this parameter.
-9. **Client-supplied `featureId`.** Examples in the features guide include a `featureId`. If Onshape replaces it, the panel rewrites later features in that same insert. References that are not a string containing the old id will be missed.
-10. **Part thumbnail JSON.** The parts example in the assemblies guide does not show the thumbnail object. The code uses a thumbnail `href` when one is present and otherwise uses the element thumbnail.
-11. **FeatureScript map return.** The plane script asks for Top, Front, and Right in one call, using the documented `transientQueriesToStrings` expression. The guide's examples return one array. If the combined script fails, the insert continues and says the plane was not resolved.
-12. **`evVertexPoint` through the REST eval endpoint.** The function is standard library. The eval body passes the selection id the same way the features guide passes `queries.id`. The JSON shape of the returned vector is handled for a map of numbers or an array of three numbers. Any other shape stops the insert rather than placing the cabinet at the wrong point.
-13. **Integrated Cloud App** is the application type recommended because the UI is embedded. The developer page lists the type names and does not say which one unlocks the Extensions tab.
+`preset_core.js` (`335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183`) and `preset_tables.json` (`4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
 
-## Company ownership
+`scripts/json_to_showcode.py` is the reference converter. The panel adapter matches it on the 15-cabinet features JSON. `test/fixtures/presets/` holds that JSON, the old grouping file, the 21-cabinet merged Show code, and the plain-feature Show code. The 21-cabinet test checks that each cabinet's preset from the whole Part Studio equals the preset of that cabinet alone. Of the 15 reference cabinets, 13 match that grouping file feature for feature. Storage Console and the next cabinet also take sketch `FX4sWObroM8fu1e_1`, which the older grouping left out and the new grouper draws for both.
 
-The Supabase project belongs in the existing Outback Customs org. The Onshape OAuth application belongs in Company settings so the company owns it and the calls count against the company limit. This GitHub repo is `elitOutback/outback-cabinet-library`. Moving it to a company GitHub organization is a GitHub setting. It is not required for the panel to run.
+## Other choices
+
+- Feature Studio writes send `serializationVersion: "1.1.8"` and `rejectMicroversionSkew: false`. If Onshape rejects that version string, the save message quotes what Onshape said and nothing is recorded.
+- Tool imports are pinned with `toolImports` to the current tools version. The tab is the studio id in `preset_tables.json` when that id is in the tools document, otherwise the tab whose name matches the studio (`cabinet case`, and the rest). A missing tab stops the save after the features read.
+- The first time the presets document's workspace is not cached and `PRESETS_WORKSPACE_ID` is unset, Save spends one extra call to read the workspace. After that it is cached.
+- If creating a new pack tab succeeds and the write then fails, the empty tab can remain. This change does not delete anything in Onshape.
+- `GET /library` is always 0 Onshape calls. A person on the shop list then calls regenerate, which is where the tools-version check lives (2 calls the first time, 0 once cached).
+- The old `library_cache` and `thumbnail_cache` tables stay. New code does not read thumbnails from them. It still uses `library_cache` for the tools version, the workspace, and insert dedupe.
+
+## Still for a live pass
+
+Bubba's live pass, still not run from this machine: save the odd cabinet (4 calls, or 5 with a new pack), insert it (1 call, INFO), insert again with a point and a 90° turn, save a second cabinet into the same pack, save several cabinets from one Part Studio, insert into a Part Studio with no Job Settings and read Why, and regenerate after a new tools version.

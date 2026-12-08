@@ -116,5 +116,62 @@ export function createDb({ url, serviceKey, fetchImpl }) {
         body: { id: 1, pinged_at: new Date().toISOString() },
       });
     },
+    async presetList() {
+      return (await rest(db, "presets?select=*&order=created_at.asc")) || [];
+    },
+    async presetGet(idOrShortId) {
+      const key = encodeURIComponent(idOrShortId);
+      const rows = await rest(db, `presets?or=(id.eq.${key},short_id.eq.${key})&select=*&limit=1`);
+      return rows?.[0] || null;
+    },
+    async presetUpsert(row) {
+      const rows = await rest(db, "presets?on_conflict=short_id", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=representation",
+        body: { ...row, updated_at: new Date().toISOString() },
+      });
+      return rows?.[0] || null;
+    },
+    async packForTools(toolsVersionId, stdVersion, packSize) {
+      const rows = await rest(
+        db,
+        `preset_packs?tools_version_id=eq.${encodeURIComponent(toolsVersionId)}&std_version=eq.${Number(stdVersion)}&preset_count=lt.${Number(packSize)}&order=preset_count.asc&limit=1`,
+      );
+      return rows?.[0] || null;
+    },
+    async packUpdate(row) {
+      if (row.id) {
+        const rows = await rest(db, `preset_packs?id=eq.${encodeURIComponent(row.id)}`, {
+          method: "PATCH",
+          prefer: "return=representation",
+          body: { ...row, updated_at: new Date().toISOString() },
+        });
+        return rows?.[0] || null;
+      }
+      const rows = await rest(db, "preset_packs", {
+        method: "POST",
+        prefer: "return=representation",
+        body: row,
+      });
+      return rows?.[0] || null;
+    },
+    async packGet(id) {
+      const rows = await rest(db, `preset_packs?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+      return rows?.[0] || null;
+    },
+    async packCount() {
+      const rows = await rest(db, "preset_packs?select=id");
+      return rows?.length || 0;
+    },
+    async presetsInPack(packId) {
+      return (await rest(db, `presets?pack_id=eq.${encodeURIComponent(packId)}&select=*&order=created_at.asc`)) || [];
+    },
+    async eventAdd(row) {
+      await rest(db, "preset_events", {
+        method: "POST",
+        prefer: "return=minimal",
+        body: row,
+      });
+    },
   };
 }

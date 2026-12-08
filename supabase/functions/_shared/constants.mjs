@@ -1,31 +1,44 @@
-/** Library document given by Outback. Workspace is resolved at runtime. */
-export const DEFAULT_LIBRARY_DOCUMENT_ID = "ffb2d7d79c6f1acfbfdcffac";
+/**
+ * Where preset pack tabs live. The same document as the old library.
+ * Workspace is resolved at runtime. Override with PRESETS_DOCUMENT_ID
+ * (LIBRARY_DOCUMENT_ID still works, for the old secret name).
+ */
+export const DEFAULT_PRESETS_DOCUMENT_ID = "ffb2d7d79c6f1acfbfdcffac";
+export const DEFAULT_LIBRARY_DOCUMENT_ID = DEFAULT_PRESETS_DOCUMENT_ID;
 
 /**
- * Document that owns the cabinet Feature Studios (Cabinet Case, Cabinet Openings, Cabinet Output...).
- * The library's Kitchen Base tab points at versions of this document. Override with TOOLS_DOCUMENT_ID.
+ * Custom Cabinet Tool. Every preset imports a saved version of this document.
+ * Override with TOOLS_DOCUMENT_ID.
  */
-export const DEFAULT_TOOLS_DOCUMENT_ID = "b6e7aa5deac080bf6c6f7868";
+export const DEFAULT_TOOLS_DOCUMENT_ID = "52b729297d7bedfdf422e4c7";
+
+/** Presets written into one Feature Studio tab before the next pack starts. */
+export const DEFAULT_PRESET_PACK_SIZE = 5;
 
 /**
- * Feature Studio tab names Eli uses for the cabinet tools.
- * These are element names, not Part Studio category names.
+ * Shop Preset Maker core (preset_core.js) at brief time, Dec 8 2026.
+ * scripts/sync-preset-core.mjs is how that file gets into this repo.
+ * Save and insert refuse to call Onshape until the vendored copy matches.
  */
-export const TOOL_STUDIO_NAMES = [
-  "01 Job Settings",
-  "02 Cabinet Shape",
-  "03 Obstacle",
-  "04 Face Frame",
-  "05 Mid Stile/Rail",
-  "06 Interior",
-  "07 Remove/Split",
-  "08 Panel",
-  "09 Add Custom Part",
-  "10 Pocket Hole",
-  "11 Door/Drawer",
-  "12 CNC Layout",
-  "13 Countertop",
-];
+export const SHOP_PRESET_CORE_SHA256 = "335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183";
+export const SHOP_PRESET_TABLES_SHA256 = "4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33";
+
+export function presetsDocumentId(env) {
+  const read = typeof env === "function" ? env : () => "";
+  return read("PRESETS_DOCUMENT_ID") || read("LIBRARY_DOCUMENT_ID") || DEFAULT_PRESETS_DOCUMENT_ID;
+}
+
+export function toolsDocumentId(env) {
+  const read = typeof env === "function" ? env : () => "";
+  return read("TOOLS_DOCUMENT_ID") || DEFAULT_TOOLS_DOCUMENT_ID;
+}
+
+export function presetPackSize(env) {
+  const read = typeof env === "function" ? env : () => "";
+  const value = Number(read("PRESET_PACK_SIZE"));
+  if (Number.isFinite(value) && value >= 1) return Math.floor(value);
+  return DEFAULT_PRESET_PACK_SIZE;
+}
 
 /** Documented default API version used by the current documents guide. */
 export const DEFAULT_API_VERSION = "v10";
