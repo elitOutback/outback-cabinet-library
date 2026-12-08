@@ -1,13 +1,32 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { IDS, call, seedPack, shapeFeature, shopSession, sourceBody, warmTools } from "./preset-harness.mjs";
+import { IDS, call, seedPack, shopSession, sourceBody, warmTools } from "./preset-harness.mjs";
+
+const featuresDoc = JSON.parse(readFileSync(new URL("./fixtures/presets/r55one_ps2_15cabinets_features.json", import.meta.url), "utf8"));
+const groups = JSON.parse(readFileSync(new URL("./fixtures/presets/r55one_ps2_15cabinets_groups.json", import.meta.url), "utf8"));
+const realFeatures = featuresDoc.features;
+const cabinetIds = groups.cabinets.map((cabinet) => cabinet.id);
 
 function studio(features) {
   return { features, featureStates: {}, sourceMicroversion: "999999999999999999999999" };
 }
 
+const olderCode = `FeatureScript 3132;
+import(path : "onshape/std/common.fs", version : "3132.0");
+
+annotation { "Feature Type Name" : "First" }
+export const presetOlder001 = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+    });
+// PRESET-MANIFEST v1 {"manifestVersion":1,"featureType":"presetOlder001","typeName":"First","params":[],"problems":[]}
+`;
+
 test("a pack rewrite keeps every preset and moves the others onto the new namespace", async () => {
-  const session = await shopSession({ features: studio([shapeFeature({ id: "Fshape_1", cabinetName: "Second" })]) });
+  const session = await shopSession({ features: studio(realFeatures) });
   await warmTools(session.db);
   const pack = await seedPack(session.db, { count: 1 });
   await session.db.presetUpsert({
@@ -21,7 +40,7 @@ test("a pack rewrite keeps every preset and moves the others onto the new namesp
     element_microversion: "000000000000000000000002",
     namespace: "dold",
     manifest: { parameters: [] },
-    code: "export const presetOlder001 = defineFeature(function(){});\n// PRESET-MANIFEST v1 {\"featureType\":\"presetOlder001\",\"parameters\":[]}\n",
+    code: olderCode,
     source: [],
     source_ref: {},
     group_notes: [],
@@ -29,7 +48,7 @@ test("a pack rewrite keeps every preset and moves the others onto the new namesp
     default_values: {},
     status: "ready",
   });
-  const result = await call(session, "/preset/save", { body: sourceBody(["Fshape_1"], { names: { Fshape_1: "Second" } }) });
+  const result = await call(session, "/preset/save", { body: sourceBody([cabinetIds[1]], { names: { [cabinetIds[1]]: "Second" } }) });
   assert.equal(result.status, 200, result.payload.error);
   const write = session.state.lastWrite.contents;
   assert.match(write, /presetOlder001/);
@@ -41,10 +60,10 @@ test("a pack rewrite keeps every preset and moves the others onto the new namesp
 });
 
 test("a different tools version starts a new pack", async () => {
-  const session = await shopSession({ features: studio([shapeFeature()]) });
+  const session = await shopSession({ features: studio(realFeatures) });
   await warmTools(session.db);
   await seedPack(session.db, { count: 1, toolsVersionId: "000000000000000000000099" });
-  const result = await call(session, "/preset/save", { body: sourceBody(["Fshape_0"]) });
+  const result = await call(session, "/preset/save", { body: sourceBody([cabinetIds[0]]) });
   assert.equal(result.status, 200, result.payload.error);
   assert.equal(result.calls.filter((item) => item.method === "POST" && item.path.includes("/featurestudios/") && !item.path.includes("/e/")).length, 1);
   const packs = session.db.packs();
@@ -53,10 +72,9 @@ test("a different tools version starts a new pack", async () => {
 });
 
 test("six presets spill into a second pack and neither pack holds more than five", async () => {
-  const features = [0, 1, 2, 3, 4, 5].map((index) => shapeFeature({ id: `Fshape_${index}`, cabinetName: `Cab ${index}` }));
-  const session = await shopSession({ features: studio(features) });
+  const session = await shopSession({ features: studio(realFeatures) });
   await warmTools(session.db);
-  const result = await call(session, "/preset/save", { body: sourceBody(features.map((feature) => feature.featureId)) });
+  const result = await call(session, "/preset/save", { body: sourceBody(cabinetIds.slice(0, 6)) });
   assert.equal(result.status, 200, result.payload.error);
   const packs = session.db.packs();
   assert.equal(packs.length, 2);

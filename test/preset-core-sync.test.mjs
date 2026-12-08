@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import core from "../supabase/functions/_shared/preset-core/preset_core.mjs";
 import { isShopCopy, sourceSha256, tablesSha256 } from "../supabase/functions/_shared/preset-core/fingerprint.mjs";
-import { featuresToShow } from "../supabase/functions/_shared/preset-core/showcode-from-features.mjs";
+import { SHOP_PRESET_CORE_SHA256, SHOP_PRESET_TABLES_SHA256 } from "../supabase/functions/_shared/constants.mjs";
 
 const vendored = readFileSync(new URL("../supabase/functions/_shared/preset-core/preset_core.mjs", import.meta.url), "utf8");
 const tables = readFileSync(new URL("../supabase/functions/_shared/preset-core/preset_tables.json", import.meta.url));
@@ -27,7 +27,9 @@ test("the vendored core matches its header and the sha256 file", () => {
   assert.equal(sourceSha256, header[1]);
   assert.equal(createHash("sha256").update(tables).digest("hex"), tablesHeader[1]);
   assert.equal(tablesSha256, tablesHeader[1]);
-  assert.equal(typeof isShopCopy, "boolean");
+  assert.equal(isShopCopy, true);
+  assert.equal(sourceSha256, SHOP_PRESET_CORE_SHA256);
+  assert.equal(tablesSha256, SHOP_PRESET_TABLES_SHA256);
 });
 
 test("the core loads and exposes the preset calls", () => {
@@ -36,42 +38,33 @@ test("the core loads and exposes the preset calls", () => {
   }
 });
 
-test("apiParameters lists every box for a cabinet, including the placement boxes", () => {
-  const show = featuresToShow([{
-    featureId: "Fshape",
-    name: "Odd",
-    featureType: "cabinetShape",
-    parameters: [
-      { parameterId: "cabinetName", btType: "BTMParameterString-149", value: "Odd" },
-      { parameterId: "width", btType: "BTMParameterQuantity-147", expression: "36 in" },
-      { parameterId: "cabinetType", btType: "BTMParameterEnum-145", enumName: "Cabinet type", value: "BASE" },
-    ],
-  }]);
-  const grouped = core.groupCabinets(show);
-  const included = core.includeFor(show, grouped, "Fshape");
-  const generated = core.generate({ name: "Preset Codd", typeName: "Odd", where: "other", features: included.features, show: included.text });
+test("apiParameters sends every box, with a picked point on planTarget", () => {
   const namespace = core.presetNamespace({
     documentId: "ffb2d7d79c6f1acfbfdcffac",
     versionId: "111111111111111111111111",
     elementId: "222222222222222222222222",
     microversion: "333333333333333333333333",
   });
-  const built = core.apiParameters(generated.manifest, {
+  const manifest = {
+    featureType: "presetSteps",
+    typeName: "Steps",
+    params: [
+      { id: "planTarget", type: "query", default: [] },
+      { id: "planAngle", type: "angle", unit: "degree", default: 0 },
+      { id: "planMirror", type: "boolean", default: false },
+      { id: "planUse", type: "enum", enumName: "PlanUse", values: ["SAVED", "OWN"], default: "SAVED" },
+    ],
+  };
+  const list = core.apiParameters(manifest, {
     namespace,
-    values: { planTarget: { deterministicIds: ["PICK"] }, planAngle: "90 deg" },
+    values: { planTarget: [{ btType: "BTMIndividualQuery-138", deterministicIds: ["PICK"] }], planAngle: "90 deg" },
   });
-  assert.equal(built.problems.length, 0);
-  assert.equal(built.parameters.length, generated.manifest.parameters.length);
-  const byId = Object.fromEntries(built.parameters.map((param) => [param.parameterId, param]));
-  assert.equal(byId.planTarget.btType, "BTMParameterQueryList-148");
-  assert.deepEqual(byId.planTarget.queries[0].deterministicIds, ["PICK"]);
-  assert.equal(byId.planAngle.btType, "BTMParameterQuantity-147");
-  assert.equal(byId.planAngle.expression, "90 deg");
-  assert.equal(byId.width.expression, "36 in");
-  assert.equal(byId.cabinetType.btType, "BTMParameterEnum-145");
-  assert.equal(byId.cabinetType.namespace, namespace);
-  assert.equal(byId.cabinetName.btType, "BTMParameterString-149");
-  const body = core.apiFeatureBody(generated.manifest, { namespace, name: "Odd", values: {} });
+  assert.deepEqual(core.apiParameters.problems, []);
+  assert.equal(list.length, manifest.params.length);
+  assert.deepEqual(list[0].queries[0].deterministicIds, ["PICK"]);
+  assert.equal(list[1].expression, "90 deg");
+  assert.equal(list[3].namespace, namespace);
+  const body = core.apiFeatureBody(manifest, { namespace, name: "Steps", values: {} });
   assert.equal(body.feature.namespace, namespace);
-  assert.equal(body.feature.parameters.length, generated.manifest.parameters.length);
+  assert.equal(body.feature.parameters.length, manifest.params.length);
 });

@@ -26,6 +26,19 @@ const PACK_IDS = [
   "777777777777777777777773",
 ];
 
+export function defaultToolElements() {
+  return [
+    { id: "fe69c4a464aa738d9c37f58f", name: "Cabinet Case", microversionId: IDS.mv },
+    { id: "c69226653dc3174e811b39ca", name: "Cabinet Openings", microversionId: IDS.mv },
+    { id: "a9493b0fe94c196a7eb0623f", name: "Pocket Hole", microversionId: IDS.mv },
+    { id: "94df0b0a588208923f6c4d36", name: "Cabinet Output", microversionId: IDS.mv },
+    { id: "210a372760a051f9dfd28532", name: "RazorGage", microversionId: IDS.mv },
+    { id: "fd07c7ef60e74e42eafdda62", name: "Case library", microversionId: IDS.mv },
+    { id: "08c9d78d2c7f27cd02908d96", name: "Obstacle", microversionId: IDS.mv },
+    { id: "345038e1e5f6d290c85a006a", name: "DXF origin", microversionId: IDS.mv },
+  ];
+}
+
 export function toolNamespace(elementId = IDS.sourceTab) {
   return `d${IDS.tools}::v${IDS.toolsVersion}::e${elementId}::m${IDS.mv}`;
 }
@@ -58,12 +71,7 @@ export async function shopSession(extra = {}) {
     bodies: [],
     features: extra.features || { features: [], featureStates: {}, sourceMicroversion: "999999999999999999999999" },
     versions: extra.versions || [{ id: IDS.toolsVersion, name: "Tools Main", createdAt: "2026-12-08T00:00:00Z" }],
-    toolsElements: extra.toolsElements || [
-      { id: IDS.shapeTab, name: "02 Cabinet Shape", microversionId: IDS.mv },
-      { id: IDS.frameTab, name: "04 Face Frame", microversionId: IDS.mv },
-      { id: "aaaaaaaaaaaaaaaaaaaaaaab", name: "11 Door/Drawer", microversionId: IDS.mv },
-      { id: "aaaaaaaaaaaaaaaaaaaaaaac", name: "13 Countertop", microversionId: IDS.mv },
-    ],
+    toolsElements: extra.toolsElements || defaultToolElements(),
     insertStatus: extra.insertStatus || "INFO",
     why: extra.why || "Job Settings is missing",
     failVersion: extra.failVersion || false,
@@ -134,12 +142,7 @@ export async function warmTools(db, { versionId = IDS.toolsVersion, elements } =
     list: [{ id: versionId, name: "Tools Main", createdAt: "2026-12-08T00:00:00Z" }],
   });
   await db.cachePut(`version-elements:${IDS.tools}:${versionId}`, versionId, {
-    elements: elements || [
-      { id: IDS.shapeTab, name: "02 Cabinet Shape", microversionId: IDS.mv },
-      { id: IDS.frameTab, name: "04 Face Frame", microversionId: IDS.mv },
-      { id: "aaaaaaaaaaaaaaaaaaaaaaab", name: "11 Door/Drawer", microversionId: IDS.mv },
-      { id: "aaaaaaaaaaaaaaaaaaaaaaac", name: "13 Countertop", microversionId: IDS.mv },
-    ],
+    elements: elements || defaultToolElements(),
   });
 }
 
@@ -150,7 +153,7 @@ export async function seedPack(db, { count = 0, toolsVersionId = IDS.toolsVersio
     element_id: elementId,
     tools_document_id: IDS.tools,
     tools_version_id: toolsVersionId,
-    std_version: 2678,
+    std_version: 3132,
     preset_count: count,
   });
 }

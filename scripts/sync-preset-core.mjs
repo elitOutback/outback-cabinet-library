@@ -50,6 +50,7 @@ function require(specifier) {
 const module = { exports: {} };
 /* BEGIN SOURCE */
 ${sourceText}/* END SOURCE */
+export const presetTables = PRESET_TABLES;
 export default module.exports;
 `;
 writeFileSync(path.join(outDir, "preset_core.mjs"), wrapped);

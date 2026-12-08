@@ -1,0 +1,443 @@
+{
+ "job": "FpUoKZnnIbhVLNB_0",
+ "cabinets": [
+  {
+   "id": "F1VtWdPIVfvaT5p_1",
+   "name": "Storage Console",
+   "n": 14,
+   "ids": [
+    "FhDI0ibkpGovATc_1",
+    "F1VtWdPIVfvaT5p_1",
+    "FIL78WF5DPz1gfN_2",
+    "FdERREm9lL46inH_3",
+    "Ft523OCqwx3pELF_4",
+    "FZZ3DZIVYVdLR0D_5",
+    "Fdna7x9EYVPNK9u_6",
+    "FJVAhrhNlXu0fVF_7",
+    "Fye4JOgoDQX59ZG_8",
+    "FCy1ojE4l8Z5bn8_9",
+    "FqmDzCFFZ54hzJ6_10",
+    "FJQhnqfQ9OgvrXW_11",
+    "F7YAWPRxLeUz0x3_11",
+    "Fnr619fIxd6uYyo_72"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetDoorOrDrawer",
+    "cabinetDoorOrDrawer",
+    "cabinetDoorOrDrawer",
+    "cabinetMidSplit",
+    "cabinetInterior",
+    "cabinetDoorOrDrawer",
+    "cabinetPanelTool",
+    "newSketch",
+    "extrude",
+    "compositePart"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FhDI0ibkpGovATc_1"
+   ]
+  },
+  {
+   "id": "FLicBVbXMcOam18_11",
+   "name": "Cabinet [2]",
+   "n": 9,
+   "ids": [
+    "F14y2z5RorfxyyB_11",
+    "FLicBVbXMcOam18_11",
+    "FQifCXbLkWipfdE_12",
+    "FHXYf1gBT652hvh_13",
+    "FvdcRCG6KrGiQsJ_12",
+    "FMEco1mZ9IFS935_14",
+    "FrKLz3R0WIxz1Hy_15",
+    "Fr1xAinXIe9gASG_16",
+    "FGpCezTUbdO7Qo9_16"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetRemoveParts",
+    "cabinetDoorOrDrawer",
+    "cabinetDoorOrDrawer",
+    "newSketch",
+    "extrude"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "F14y2z5RorfxyyB_11"
+   ]
+  },
+  {
+   "id": "FwWP3yagpocbMNe_16",
+   "name": "Steps",
+   "n": 9,
+   "ids": [
+    "Ffwl0syg1rWt5FK_16",
+    "F5CoexxXjhbVskX_16",
+    "FwWP3yagpocbMNe_16",
+    "FAbIkVeBEwJT8Dz_20",
+    "FHLd2z2uTxXC9hE_17",
+    "FdpmyKw0ZLvIYo8_18",
+    "F9Q40SoiDBJyg4W_19",
+    "FaXiPcZ5TY6THZp_20",
+    "FKf4Z49cHjVmE8T_22"
+   ],
+   "types": [
+    "newSketch",
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetFaceFrame",
+    "cabinetInterior",
+    "cabinetDoorOrDrawer",
+    "cabinetDoorOrDrawer",
+    "cabinetRemoveParts"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "Ffwl0syg1rWt5FK_16",
+    "F5CoexxXjhbVskX_16"
+   ]
+  },
+  {
+   "id": "FqXfk43bahK0WLe_21",
+   "name": "Step Wall",
+   "n": 4,
+   "ids": [
+    "FtXVUX7tKoee7da_21",
+    "FMMVHH1JzrEuKTi_21",
+    "FqXfk43bahK0WLe_21",
+    "F3zC1m50u9ZuVgT_22"
+   ],
+   "types": [
+    "newSketch",
+    "newSketch",
+    "cabinetShape",
+    "cabinetPanelTool"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FtXVUX7tKoee7da_21"
+   ]
+  },
+  {
+   "id": "F0WteHJZ6IQwMtr_23",
+   "name": "Sofa Fascia",
+   "n": 8,
+   "ids": [
+    "FkJC5Hi5NV6rCrK_22",
+    "F0WteHJZ6IQwMtr_23",
+    "FhKBRv3pImPX77m_24",
+    "FBmIMJaAEFO6bRX_25",
+    "FalJ4F0MEVCI018_26",
+    "FUxQcDwzdadSG3N_69",
+    "FvJtCjNYzToA2sm_69",
+    "F54Oc5FRPo2gxox_70"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetDoorOrDrawer",
+    "newSketch",
+    "extrude",
+    "cabinetCustomPart"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FkJC5Hi5NV6rCrK_22"
+   ]
+  },
+  {
+   "id": "FHWgzG35X0nW04a_27",
+   "name": "Angled Kitchen Base",
+   "n": 8,
+   "ids": [
+    "F1oGTTQJFgj3zBj_27",
+    "FHWgzG35X0nW04a_27",
+    "FeCjP8BvCIEwmfa_28",
+    "F9Hv8omz59VZ5re_29",
+    "FIDdzlYnPRNXg4x_30",
+    "FhfwnG4urZB1rtR_31",
+    "FlFogvim5RpZAxh_31",
+    "FHGjLdah8mlxYO2_31"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetInterior",
+    "newSketch",
+    "cabinetObstacle",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "F1oGTTQJFgj3zBj_27"
+   ]
+  },
+  {
+   "id": "Fomtf1uVfLyKeBR_32",
+   "name": "Kitchen Base",
+   "n": 11,
+   "ids": [
+    "FWgYLuxTL8VmZFd_32",
+    "Fomtf1uVfLyKeBR_32",
+    "FT5sTLPWuCSYYra_33",
+    "FtM4nJdYHH74k44_34",
+    "FhAaJmRaXwIUdsa_35",
+    "F426rRQOGMGSv1K_35",
+    "F0FbBZLOhhZSOEA_35",
+    "FIEj7wzqaKWSvTu_65",
+    "FdWDD2ts14LuOL2_65",
+    "FYhzcUp0xAtN9L0_66",
+    "F8qtu5qd3O3yhmW_70"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "newSketch",
+    "cabinetObstacle",
+    "cabinetDoorOrDrawer",
+    "newSketch",
+    "cabinetCustomPart",
+    "transform",
+    "cabinetCustomPart"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FWgYLuxTL8VmZFd_32"
+   ]
+  },
+  {
+   "id": "FL3dzxRfcrGB1XN_36",
+   "name": "Kitchen OHC",
+   "n": 6,
+   "ids": [
+    "FnMZeXfRZIYv5p7_36",
+    "FL3dzxRfcrGB1XN_36",
+    "Fe1NC59jXaj40JU_37",
+    "FWx0LE1DuPWtQMz_38",
+    "FczGuWwin3bzjWz_39",
+    "F322VE56V42EhaL_40"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetInterior",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FnMZeXfRZIYv5p7_36"
+   ]
+  },
+  {
+   "id": "FIGx6WppUC033Hw_41",
+   "name": "RS OHC",
+   "n": 12,
+   "ids": [
+    "FGeEDH43AtJZTmH_41",
+    "FIGx6WppUC033Hw_41",
+    "F9QYjvaDncoALZi_42",
+    "FIVDrPMdbqTya8E_43",
+    "FnxVTSdH6C99RNC_44",
+    "FBMy0rkSmIWnWM6_45",
+    "FmBuM0ZQC6xYEQX_46",
+    "FlOXipjr6vNvlmN_56",
+    "FomZfbS1txRgDbA_57",
+    "Foyu8V1iPaNeJSF_58",
+    "FkhySfG1B1pk1a6_57",
+    "FfyxbhYKpRAqaZn_57"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetMidSplit",
+    "cabinetInterior",
+    "cabinetDoorOrDrawer",
+    "cabinetCustomPart",
+    "cabinetRemoveParts",
+    "cabinetRemoveParts",
+    "newSketch",
+    "extrude"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FGeEDH43AtJZTmH_41"
+   ]
+  },
+  {
+   "id": "FoQtiDfJiBlkyCI_36",
+   "name": "Fridge Cabinet",
+   "n": 10,
+   "ids": [
+    "FAmxf6veAWGEgEN_36",
+    "FoQtiDfJiBlkyCI_36",
+    "FJrTOL3tpRBOVAy_37",
+    "FQ9fBKde10FAMfL_38",
+    "FN1elSZB8kQcm12_39",
+    "FwDoYpAVmgA5Eae_40",
+    "FULU35AF4zGIsE3_43",
+    "Fgng6wVQoHShNVa_44",
+    "FkQfQ3RTnvC9tjs_44",
+    "FfCjoZ7gLB3f3PL_45"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetInterior",
+    "cabinetRemoveParts",
+    "moveFace",
+    "newSketch",
+    "moveFace",
+    "cabinetObstacle",
+    "cabinetRemoveParts"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FAmxf6veAWGEgEN_36"
+   ]
+  },
+  {
+   "id": "F96bTb8X3GB8Rte_40",
+   "name": "Fridge Tv Cabinet",
+   "n": 4,
+   "ids": [
+    "FVJyXr92G737E1a_40",
+    "F96bTb8X3GB8Rte_40",
+    "F0PpK01Tn0M38jb_41",
+    "F1X3JlfCRrM24iN_42"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FVJyXr92G737E1a_40"
+   ]
+  },
+  {
+   "id": "FB5kDvJjr5jz0E5_45",
+   "name": "Double Hanging Closet",
+   "n": 7,
+   "ids": [
+    "FLlajn1PYN6B0DI_45",
+    "FB5kDvJjr5jz0E5_45",
+    "FXxyelFKHNP2VwC_46",
+    "FnJnEZM4FBkBlY8_47",
+    "F7NbdwXWXrJuNLe_50",
+    "FKxv6y0HhoUN3Ai_48",
+    "Faq2a9vBOWrZ0Xo_49"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetInterior",
+    "cabinetDoorOrDrawer",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FLlajn1PYN6B0DI_45"
+   ]
+  },
+  {
+   "id": "FwWlakrOibjaxvU_51",
+   "name": "Vanity",
+   "n": 9,
+   "ids": [
+    "FaeyBfT2j6eLFLW_51",
+    "FwWlakrOibjaxvU_51",
+    "Fj6ksvFnTov1OoE_52",
+    "Fb0kvggTyS0c4cy_53",
+    "FJbW8wkzLay0Uon_58",
+    "FvUNxEuDyeLy7tt_59",
+    "FSEk6VXYFOtYjmd_54",
+    "FOuOVZHZ1sLydIE_55",
+    "FxhAm9IpPBka7E8_67"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetCustomPart",
+    "cabinetCustomPart",
+    "cabinetDoorOrDrawer",
+    "cabinetInterior",
+    "cabinetCountertop"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "FaeyBfT2j6eLFLW_51"
+   ]
+  },
+  {
+   "id": "FUVTqL6zkYav3Q9_60",
+   "name": "Medicine Cabinet",
+   "n": 6,
+   "ids": [
+    "Flk1HlNW3oVqy4H_60",
+    "FUVTqL6zkYav3Q9_60",
+    "FVNZcBtrneQqCaP_61",
+    "F5MXaD3HJSKoHNF_62",
+    "FXTr3HGOyHL2jry_63",
+    "FCjJw4NaTfbPhQ6_64"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetMidSplit",
+    "cabinetMidSplit",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "Flk1HlNW3oVqy4H_60"
+   ]
+  },
+  {
+   "id": "FQA8mmSOdrz1QlO_70",
+   "name": "Pocket Door",
+   "n": 4,
+   "ids": [
+    "F2BRHIJ7mc8SHqZ_70",
+    "FQA8mmSOdrz1QlO_70",
+    "FBMiq5vUG3kXxG1_71",
+    "FMPvNMFOaFQDWQR_71"
+   ],
+   "types": [
+    "newSketch",
+    "cabinetShape",
+    "cabinetFaceFrame",
+    "cabinetDoorOrDrawer"
+   ],
+   "shared": [],
+   "baseSketchIds": [
+    "F2BRHIJ7mc8SHqZ_70"
+   ]
+  }
+ ]
+}

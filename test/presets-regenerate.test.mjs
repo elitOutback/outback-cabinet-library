@@ -1,27 +1,44 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import core from "../supabase/functions/_shared/preset-core/preset_core.mjs";
+import core, { presetTables } from "../supabase/functions/_shared/preset-core/preset_core.mjs";
 import { featuresToShow } from "../supabase/functions/_shared/preset-core/showcode-from-features.mjs";
 import { IDS, call, seedPack, shapeFeature, shopSession } from "./preset-harness.mjs";
 
-async function storedPreset(db, { name, toolsVersionId, problem = false }) {
-  const feature = shapeFeature({
-    id: `F${name}`,
-    cabinetName: name,
-    parameters: problem ? [{ parameterId: "note", btType: "BTMParameterString-149", value: "PROBLEM This cabinet cannot be rebuilt." }] : [],
-  });
-  const show = featuresToShow([feature]);
-  const grouped = core.groupCabinets(show);
-  const included = core.includeFor(show, grouped, grouped.cabinets[0].id);
+const realFeatures = JSON.parse(readFileSync(new URL("./fixtures/presets/r55one_ps2_15cabinets_features.json", import.meta.url), "utf8")).features;
+const groups = JSON.parse(readFileSync(new URL("./fixtures/presets/r55one_ps2_15cabinets_groups.json", import.meta.url), "utf8"));
+
+function toolMap(versionId) {
+  const map = {};
+  for (const id of Object.values(presetTables.studios)) {
+    map[id] = { documentId: IDS.tools, versionId, microversion: IDS.mv, elementId: id };
+  }
+  return map;
+}
+
+async function storedPreset(db, { name, toolsVersionId, problem = false, cabinetIndex = 0 }) {
+  const cabinet = groups.cabinets[cabinetIndex];
+  const source = problem
+    ? [shapeFeature({ id: "Fshape_0", cabinetName: name })]
+    : realFeatures.filter((feature) => cabinet.ids.includes(feature.featureId) || feature.featureType === "cabinetJobSettings");
+  const parsed = core.parseShowCode(featuresToShow(source));
+  const grouped = core.groupCabinets(parsed);
+  const rows = parsed.features.filter((feature) => feature.callee).map((feature) => ({
+    f: feature,
+    rows: core.buildRows(feature, presetTables),
+    include: false,
+  }));
+  const root = grouped.cabinets[0];
+  if (root) core.includeFor(rows, grouped, root.id);
   const generated = core.generate({
-    name: `Preset C${name}`,
+    name: `Preset C${name.replace(/\W/g, "")}`,
     typeName: name,
+    imports: parsed.imports,
+    version: parsed.version,
+    features: rows,
+    tables: presetTables,
     where: "other",
-    features: included.features,
-    show: included.text,
-    toolImports: {
-      [IDS.sourceTab]: { documentId: IDS.tools, versionId: toolsVersionId, microversion: IDS.mv, elementId: IDS.shapeTab },
-    },
+    toolImports: toolMap(toolsVersionId),
   });
   return db.presetUpsert({
     short_id: name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "preset01",
@@ -34,8 +51,8 @@ async function storedPreset(db, { name, toolsVersionId, problem = false }) {
     namespace: `d${IDS.presets}::v000000000000000000000010::e${IDS.packElement}::m${IDS.mv}`,
     manifest: generated.manifest,
     code: generated.code,
-    source: [feature],
-    source_ref: {},
+    source,
+    source_ref: root ? { cabinetId: root.id } : {},
     group_notes: [],
     tools_version_id: toolsVersionId,
     default_values: {},
@@ -49,7 +66,7 @@ test("a new tools version rewrites packs without reading the source Part Studios
   });
   await seedPack(session.db, { count: 0, toolsVersionId: IDS.toolsVersionNew, elementId: "77777777777777777777777a" });
   await storedPreset(session.db, { name: "Steps", toolsVersionId: IDS.toolsVersion });
-  await storedPreset(session.db, { name: "Shelf", toolsVersionId: IDS.toolsVersion });
+  await storedPreset(session.db, { name: "Shelf", toolsVersionId: IDS.toolsVersion, cabinetIndex: 1 });
   const result = await call(session, "/preset/regenerate", { body: {} });
   assert.equal(result.status, 200, result.payload.error);
   assert.equal(result.calls.some((item) => item.path.includes("/partstudios/") && item.path.includes("/features?")), false);

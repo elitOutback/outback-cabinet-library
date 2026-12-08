@@ -1,10 +1,10 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: 4a84ea55e1d6383b2393181e199e57ce504d5326dd6b8bee7f2a34992aa56771
-tables-sha256: 0aa8ed5153f0950f06cbec78f80450aa51b4c13507b64f6f46b9b251a31bf941
+source-sha256: 335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183
+tables-sha256: 4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
-const PRESET_TABLES = {"stdVersion":2678,"featureTabs":{"cabinetJobSettings":"01 Job Settings","cabinetShape":"02 Cabinet Shape","cabinetObstacle":"03 Obstacle","cabinetFaceFrame":"04 Face Frame","cabinetMidStile":"05 Mid Stile/Rail","cabinetInterior":"06 Interior","cabinetRemove":"07 Remove/Split","cabinetPanel":"08 Panel","cabinetCustomPart":"09 Add Custom Part","cabinetPocketHole":"10 Pocket Hole","cabinetDoorOrDrawer":"11 Door/Drawer","cabinetCncLayout":"12 CNC Layout","cabinetCountertop":"13 Countertop"},"plainTypes":["extrude","transform","moveFace","compositePart","mateConnector","fillet","chamfer","booleanBodies","deletePart","shell","draft","thicken"],"derivedTypes":["derived","importDerived","inContext"],"jobTypes":["cabinetJobSettings","cabinetCncLayout"],"roomTypes":["cabinetRoom","roomPlate"]};
+const PRESET_TABLES = {"itemDefaults":{"cabinetShape":{"faceNotches":{"nPick":{"t":"query"},"nJoint":{"t":"enum","v":"STILE_INTO_RAIL","e":"FFNotchJoint"}},"profiles":{"pFrom":{"t":"enum","v":"TOP","e":"CabShapeFrom"},"pRegion":{"t":"query"},"pFace":{"t":"query"},"pEnd":{"t":"query"},"pFinEnd":{"t":"query"},"pTop":{"t":"query"},"pBottom":{"t":"query"},"pBack":{"t":"query"},"pFinBack":{"t":"query"},"pApplied":{"t":"query"},"pNone":{"t":"query"}},"extendParts":{"exEdge":{"t":"query"},"exToward":{"t":"query"},"exUpTo":{"t":"query"},"exAmount":{"t":"len","v":0}},"cornerJoints":{"cjCorner":{"t":"query"},"cjJoint":{"t":"enum","v":"RUN_PAST","e":"CabMiterJoint"},"cjSwitch":{"t":"bool","v":false}}},"cabinetJobSettings":{"rooms":{"roomName":{"t":"str","v":""},"roomNumber":{"t":"str","v":""},"ceilingHeight":{"t":"len","v":0},"changeTopMat":{"t":"bool","v":false},"rtType":{"t":"enum","v":"LAMINATE","e":"JobTopType"},"roomTopMat":{"t":"str","v":""},"rtOverhang":{"t":"len","v":1.25},"rtBandH":{"t":"len","v":2},"rtStoneThick":{"t":"enum","v":"CM3","e":"JobStoneThick"},"rtStoneCustom":{"t":"len","v":1.181},"rtStoneDrop":{"t":"enum","v":"AUTO","e":"JobStoneDrop"},"rtWfFloor":{"t":"bool","v":false},"rtWfHeight":{"t":"len","v":2},"roomDoorStyle":{"t":"enum","v":"JOB","e":"CabFrontStyle"},"roomMount":{"t":"enum","v":"JOB","e":"CabMount"},"overrideHeights":{"t":"bool","v":false},"rmBaseHeight":{"t":"len","v":35},"rmUpperHeight":{"t":"len","v":24},"ceilingGap":{"t":"len","v":0},"rmFullHeight":{"t":"len","v":84.5},"rmFloor":{"t":"len","v":0},"rmStandoff":{"t":"len","v":5},"rmFullGap":{"t":"len","v":1},"rmFullReadout":{"t":"len","v":0},"rmKnob":{"t":"enum","v":"JOB","e":"CabKnob"},"rmKnobFinish":{"t":"enum","v":"JOB","e":"CabKnobFinish"},"overrideFinish":{"t":"bool","v":false},"rmSpecies":{"t":"enum","v":"MAPLE","e":"CabSpecies"},"rmOtherSpecies":{"t":"str","v":""},"rmFinishKind":{"t":"enum","v":"STAIN","e":"FinishKind"},"rmPaintColor":{"t":"enum","v":"WHITE","e":"PaintColor"},"rmOtherPaint":{"t":"str","v":""},"rmOtherPaintCode":{"t":"str","v":""},"rmStainColorChoice":{"t":"enum","v":"ALDER_NATURAL","e":"StainColor"},"rmOtherStain":{"t":"str","v":""},"rmOtherStainCode":{"t":"str","v":""},"rmSheenChoice":{"t":"enum","v":"SATIN","e":"Sheen"}}},"cabinetFaceFrame":{"ffNotches":{"nPick":{"t":"query"},"nJoint":{"t":"enum","v":"STILE_INTO_RAIL","e":"FFNotchJoint"}},"ffAngled":{"angEdge":{"t":"query"},"angRole":{"t":"enum","v":"AUTO","e":"FFAngledRole"},"angWidth":{"t":"len","v":0}},"ffAngledCorners":{"acPick":{"t":"query"},"acJoint":{"t":"enum","v":"MITER","e":"FFAngledJoint"}}},"cabinetMidSplit":{"moreSplits":{"mEdge":{"t":"query"},"mCount":{"t":"int","v":1},"mMulti":{"t":"bool","v":false},"mTwo":{"t":"bool","v":false},"mOpenOn":{"t":"bool","v":false},"mOpenSize":{"t":"len","v":12},"mOpenShift":{"t":"len","v":0},"mCustom":{"t":"bool","v":false},"mFromHigh":{"t":"bool","v":false},"mFirst":{"t":"len","v":12},"mGap":{"t":"len","v":12},"mPlace":{"t":"enum","v":"CENTER","e":"MidMorePlace"},"mOffset":{"t":"len","v":0},"mDistance":{"t":"len","v":12},"mOverrideWidth":{"t":"bool","v":false},"mWidth":{"t":"len","v":2},"mThrough":{"t":"bool","v":false},"mSkip":{"t":"query"}}},"cabinetInterior":{"items":{"ref":{"t":"query"},"refIsBox":{"t":"bool","v":false},"boxSpace":{"t":"len","v":6},"kind":{"t":"enum","v":"FIXED_SHELF","e":"CabInteriorKind"},"partPos":{"t":"enum","v":"CENTER_STILE","e":"CabPartPos"},"partOffset":{"t":"len","v":0},"shelfPos":{"t":"enum","v":"FROM_RAIL_BOTTOM","e":"CabShelfPos"},"shelfDistance":{"t":"len","v":0.25},"onUpper":{"t":"bool","v":false},"partDado":{"t":"bool","v":true},"dadoInto":{"t":"query"},"upperPartBottom":{"t":"enum","v":"ABOVE","e":"UpperPartBottom"},"thickness":{"t":"len","v":0.75},"extraRefs":{"t":"query"},"useStop":{"t":"bool","v":false},"stopAt":{"t":"query"},"stopFlip":{"t":"bool","v":false},"stopOffset":{"t":"len","v":0}}},"cabinetObstacle":{"wrapCornerRows":{"wcCorner":{"t":"query"},"wcJoint":{"t":"enum","v":"RUN_PAST","e":"CabWrapCornerJoint"},"wcSwitch":{"t":"bool","v":false},"wcSwitchFace":{"t":"bool","v":false}}},"cabinetPanelTool":{"panelExtends":{"extFace":{"t":"query"},"extUpTo":{"t":"query"},"extAmount":{"t":"len","v":0}},"dutchmen":{"dutchFaces":{"t":"query"},"dutchW":{"t":"len","v":0.75},"dutchH":{"t":"len","v":0.75}}},"cabinetCustomPart":{"apOffsets":{"apRef":{"t":"query"},"apDist":{"t":"len","v":2},"apToCenter":{"t":"bool","v":false}}},"cabinetCountertop":{"ctEdgeRows":{"ceEdges":{"t":"query"},"ceKind":{"t":"enum","v":"SAME","e":"CounterEdgeKind"},"ceOverOn":{"t":"bool","v":false},"ceOver":{"t":"len","v":1.25},"ceScribe":{"t":"len","v":0},"ceBandOn":{"t":"bool","v":false},"ceBandH":{"t":"len","v":2},"ceDrop":{"t":"enum","v":"SAME","e":"CounterEdgeDrop"},"ceWfTo":{"t":"enum","v":"JOB","e":"CounterWfTo"},"ceWfHeight":{"t":"len","v":2},"ceWfUpTo":{"t":"query"},"ceWfOffset":{"t":"len","v":0}}}},"enums":{"CabSideType":[{"id":"FACE","label":"Face","hidden":false},{"id":"END","label":"End","hidden":false},{"id":"FINISHED_END","label":"Finished end","hidden":false},{"id":"BACK","label":"Back","hidden":false},{"id":"FINISHED_BACK","label":"Finished back","hidden":false}],"CabinetType":[{"id":"BASE","label":"Base","hidden":false},{"id":"UPPER","label":"Upper","hidden":false},{"id":"FULL_HEIGHT","label":"Full height","hidden":false},{"id":"CUSTOM","label":"Custom","hidden":false}],"FFNotchJoint":[{"id":"STILE_INTO_RAIL","label":"Terminate Notch Stile with Notch Rail","hidden":false},{"id":"RAIL_INTO_STILE","label":"Terminate Notch Rail with Notch Stile","hidden":false},{"id":"OUTSIDE_CORNER","label":"Create Outside Corner","hidden":false}],"FFAngledRole":[{"id":"AUTO","label":"Auto (steep = stile)","hidden":false},{"id":"STILE","label":"Stile","hidden":false},{"id":"RAIL","label":"Rail","hidden":false}],"FFAngledJoint":[{"id":"AUTO","label":"Auto","hidden":false},{"id":"ANGLED_THROUGH","label":"Butt - angled part runs through","hidden":false},{"id":"OTHER_THROUGH","label":"Butt - other part runs through","hidden":false},{"id":"MITER","label":"Miter","hidden":false}],"CabShapeFrom":[{"id":"TOP","label":"Top","hidden":false},{"id":"END","label":"End","hidden":false},{"id":"FACE","label":"Face","hidden":false}],"CabUnassigned":[{"id":"AUTO","label":"Auto (opposite face = Back, others = End)","hidden":false},{"id":"END","label":"End","hidden":false},{"id":"BACK","label":"Back","hidden":false}],"CabSpecies":[{"id":"MAPLE","label":"Maple","hidden":false},{"id":"ALDER","label":"Alder","hidden":false},{"id":"OAK","label":"Oak","hidden":false},{"id":"QUARTER_SAWN_OAK","label":"Quarter Sawn Oak","hidden":false},{"id":"HICKORY","label":"Hickory","hidden":false},{"id":"WALNUT","label":"Walnut","hidden":false},{"id":"CHERRY","label":"Cherry","hidden":true},{"id":"OTHER","label":"Other","hidden":true}],"DoorConstruction":[{"id":"RAISED","label":"Raised Panel","hidden":false},{"id":"MISSION","label":"Mission Style","hidden":false},{"id":"EDGEWATER","label":"Mission with Edgewater","hidden":false}],"CabMount":[{"id":"JOB","label":"Job default","hidden":false},{"id":"OVERLAY","label":"1/2\" overlay","hidden":false},{"id":"INSET","label":"Inset","hidden":false}],"CabFrontStyle":[{"id":"JOB","label":"Job style","hidden":false},{"id":"RAISED","label":"Raised Panel","hidden":false},{"id":"MISSION","label":"Mission Style","hidden":false},{"id":"EDGEWATER","label":"Mission with Edgewater","hidden":false},{"id":"SLAB","label":"Slab","hidden":false}],"JobFrontMount":[{"id":"OVERLAY","label":"Overlay (1/2 in)","hidden":false},{"id":"INSET","label":"Inset (1/8 in gap)","hidden":false}],"JobDrawerDefault":[{"id":"UV","label":"UV Box","hidden":false},{"id":"DOVETAIL","label":"Dovetail","hidden":false}],"CabBottomJoint":[{"id":"DADO","label":"Dado into ends","hidden":false},{"id":"NONE","label":"No connection","hidden":false}],"CabTopMode":[{"id":"AUTO","label":"Auto (no top on base cabinets)","hidden":false},{"id":"TOP","label":"Top","hidden":false},{"id":"NONE","label":"No top","hidden":false},{"id":"ON_TOP","label":"Top on top of the cabinet (no connection, full outline)","hidden":false},{"id":"FINISHED_TOP","label":"Finished top","hidden":false}],"CabCustomBottom":[{"id":"GAP","label":"Bottom elevation","hidden":false},{"id":"HEIGHT","label":"Cabinet height","hidden":false}],"CabCustomTop":[{"id":"HEIGHT","label":"Cabinet height","hidden":false},{"id":"CEILING_GAP","label":"Ceiling gap","hidden":false}],"CabTrimStyle":[{"id":"FLUSH","label":"Flush with the top (runs down the face)","hidden":false},{"id":"TRAY","label":"Tray (sticks up past the top)","hidden":false}],"CabFinTopDutch":[{"id":"WITH_TRIM","label":"When trim lines are picked","hidden":false},{"id":"WITHOUT_TRIM","label":"When no trim lines are picked","hidden":false},{"id":"ALWAYS","label":"Always","hidden":false},{"id":"NEVER","label":"Never","hidden":false}],"CabStopJoint":[{"id":"DADO","label":"Dado","hidden":false},{"id":"BUTT","label":"Butt","hidden":false}],"CabMiterJoint":[{"id":"RUN_PAST","label":"One part runs past the other","hidden":false},{"id":"ANGLE_BUTT","label":"Angle cut on one part, the other butts in square","hidden":false}],"JobKnob":[{"id":"NONE","label":"No knobs","hidden":false},{"id":"ROUND","label":"Round knob (Amerock Edona 1-1/4 in style)","hidden":false}],"CabKnob":[{"id":"JOB","label":"Job / room setting","hidden":false},{"id":"NONE","label":"No knobs","hidden":false},{"id":"ROUND","label":"Round knob (Amerock Edona 1-1/4 in style)","hidden":false}],"KnobFinish":[{"id":"SATIN_NICKEL","label":"Satin Nickel","hidden":false},{"id":"ANTIQUE_SILVER","label":"Antique Silver","hidden":false},{"id":"BURNISHED_BRASS","label":"Burnished Brass","hidden":false},{"id":"CHAMPAGNE_BRONZE","label":"Champagne Bronze","hidden":false},{"id":"MATTE_BLACK","label":"Matte Black","hidden":false},{"id":"OIL_RUBBED_BRONZE","label":"Oil Rubbed Bronze","hidden":false},{"id":"POLISHED_BRASS","label":"Polished Brass","hidden":false},{"id":"POLISHED_CHROME","label":"Polished Chrome","hidden":false},{"id":"POLISHED_NICKEL","label":"Polished Nickel","hidden":false}],"CabKnobFinish":[{"id":"JOB","label":"Job / room finish","hidden":false},{"id":"SATIN_NICKEL","label":"Satin Nickel","hidden":false},{"id":"ANTIQUE_SILVER","label":"Antique Silver","hidden":false},{"id":"BURNISHED_BRASS","label":"Burnished Brass","hidden":false},{"id":"CHAMPAGNE_BRONZE","label":"Champagne Bronze","hidden":false},{"id":"MATTE_BLACK","label":"Matte Black","hidden":false},{"id":"OIL_RUBBED_BRONZE","label":"Oil Rubbed Bronze","hidden":false},{"id":"POLISHED_BRASS","label":"Polished Brass","hidden":false},{"id":"POLISHED_CHROME","label":"Polished Chrome","hidden":false},{"id":"POLISHED_NICKEL","label":"Polished Nickel","hidden":false}],"CabSideKind":[{"id":"END","label":"End (unfinished)","hidden":false},{"id":"FINISHED_END","label":"Finished end","hidden":false},{"id":"FACE","label":"Face (face frame)","hidden":false},{"id":"APPLIED","label":"Applied panel","hidden":false},{"id":"BACK","label":"Back","hidden":false},{"id":"FINISHED_BACK","label":"Finished back","hidden":false},{"id":"NONE","label":"None (no part)","hidden":false}],"JobTopType":[{"id":"LAMINATE","label":"Laminate (3/4 particle board, formica, 3/4 x 2 wood band)","hidden":false},{"id":"SOLID_SURFACE","label":"Solid surface (1/2)","hidden":false},{"id":"QUARTZ","label":"Quartz","hidden":false},{"id":"GRANITE","label":"Granite","hidden":false}],"JobStoneThick":[{"id":"CM2","label":"2 cm","hidden":false},{"id":"CM3","label":"3 cm","hidden":false},{"id":"CUSTOM","label":"Custom","hidden":false}],"JobStoneDrop":[{"id":"AUTO","label":"Auto (stacked on 2 cm, none on 3 cm)","hidden":false},{"id":"NONE","label":"None","hidden":false},{"id":"STACKED","label":"Stacked (one more layer)","hidden":false},{"id":"WATERFALL","label":"Waterfall (45 deg miter)","hidden":false}],"CabStopDir":[{"id":"CUT_ABOVE","label":"Cut above the stop","hidden":false},{"id":"CUT_BELOW","label":"Cut below the stop","hidden":false}],"FFMatchSide":[{"id":"LOW","label":"Bottom edges (rails) / left edges (stiles) line up","hidden":false},{"id":"CENTER","label":"Centers line up","hidden":false},{"id":"HIGH","label":"Top edges (rails) / right edges (stiles) line up","hidden":false}],"FFDefaults":[{"id":"FROM_CABINET","label":"From the cabinet","hidden":false},{"id":"BASE","label":"Base","hidden":false},{"id":"UPPER","label":"Upper","hidden":false},{"id":"FULL_HEIGHT","label":"Full height","hidden":false}],"MidStileFrom":[{"id":"FROM_LEFT","label":"From left","hidden":false},{"id":"FROM_RIGHT","label":"From right","hidden":false}],"MidRailFrom":[{"id":"FROM_BOTTOM","label":"From bottom","hidden":false},{"id":"FROM_TOP","label":"From top","hidden":false}],"MidStilePlace":[{"id":"CENTER","label":"Center","hidden":false},{"id":"FROM_LEFT","label":"From left","hidden":false},{"id":"FROM_RIGHT","label":"From right","hidden":false}],"MidRailPlace":[{"id":"CENTER","label":"Center","hidden":false},{"id":"FROM_BOTTOM","label":"From bottom","hidden":false},{"id":"FROM_TOP","label":"From top","hidden":false}],"MidMorePlace":[{"id":"CENTER","label":"Center","hidden":false},{"id":"FROM_LOW","label":"From left / bottom","hidden":false},{"id":"FROM_HIGH","label":"From right / top","hidden":false}],"CabInteriorKind":[{"id":"FIXED_SHELF","label":"Fixed shelf (dadoed)","hidden":false},{"id":"SHELF","label":"Shelf (loose, gap)","hidden":false},{"id":"ADJUSTABLE_SHELF","label":"Adjustable shelf (pins)","hidden":false},{"id":"PARTITION","label":"Partition","hidden":false}],"UpperPartBottom":[{"id":"ABOVE","label":"Above Bottom","hidden":false},{"id":"SPLIT","label":"Split Bottom","hidden":false}],"CabShelfPos":[{"id":"FROM_RAIL_BOTTOM","label":"Up from bottom of rail (to shelf bottom)","hidden":false},{"id":"FROM_RAIL_TOP","label":"Down from top of rail (to shelf top)","hidden":false},{"id":"FROM_CABINET_BOTTOM","label":"Up from inside bottom (free)","hidden":false}],"CabPartPos":[{"id":"CENTER_STILE","label":"Centered on stile","hidden":false},{"id":"FROM_STILE_LEFT","label":"From stile left edge (to partition left face)","hidden":false},{"id":"FROM_STILE_RIGHT","label":"From stile right edge (to partition right face)","hidden":false}],"CabObstacleMode":[{"id":"SHAPE","label":"Shape around (wrap parts + cap)","hidden":false},{"id":"CUT","label":"Cut around (notch only)","hidden":false}],"CabWrapCorner":[{"id":"MITER","label":"Even miter","hidden":false},{"id":"ANGLE","label":"Angle cut on one part, the other butts in square","hidden":false},{"id":"BUTT","label":"Butt (one wrap runs past, the other butts into it)","hidden":false}],"CabWrapCornerJoint":[{"id":"MITER","label":"Even miter","hidden":false},{"id":"ANGLE_BUTT","label":"Angle cut on one part, the other butts in square","hidden":false},{"id":"RUN_PAST","label":"Butt (one wrap runs past)","hidden":false}],"DoorStylePick":[{"id":"JOB","label":"Job / cabinet style","hidden":false},{"id":"RAISED","label":"Raised Panel","hidden":false},{"id":"MISSION","label":"Mission","hidden":false},{"id":"EDGEWATER","label":"Mission with Edgewater","hidden":false},{"id":"LOUVERED","label":"Louvered","hidden":false},{"id":"SLAB","label":"Slab","hidden":false},{"id":"MIRROR","label":"Mirror","hidden":false},{"id":"GLASS","label":"Glass","hidden":false},{"id":"FLAT_PANEL","label":"Flat Panel (old)","hidden":true},{"id":"LOUVERED_FLAT","label":"Louvered Flat Panel (old)","hidden":true},{"id":"POCKET","label":"Pocket Door","hidden":false},{"id":"BUNK_POCKET","label":"Bunk Pocket Door","hidden":false}],"DoorKnobPick":[{"id":"JOB","label":"Cabinet / job setting","hidden":false},{"id":"NONE","label":"No knob","hidden":false},{"id":"ROUND","label":"Round knob (Amerock Edona 1-1/4 in style)","hidden":false}],"DoorKnobFinish":[{"id":"JOB","label":"Cabinet / job finish","hidden":false},{"id":"SATIN_NICKEL","label":"Satin Nickel","hidden":false},{"id":"ANTIQUE_SILVER","label":"Antique Silver","hidden":false},{"id":"BURNISHED_BRASS","label":"Burnished Brass","hidden":false},{"id":"CHAMPAGNE_BRONZE","label":"Champagne Bronze","hidden":false},{"id":"MATTE_BLACK","label":"Matte Black","hidden":false},{"id":"OIL_RUBBED_BRONZE","label":"Oil Rubbed Bronze","hidden":false},{"id":"POLISHED_BRASS","label":"Polished Brass","hidden":false},{"id":"POLISHED_CHROME","label":"Polished Chrome","hidden":false},{"id":"POLISHED_NICKEL","label":"Polished Nickel","hidden":false}],"DoorKnobSpot":[{"id":"AUTO","label":"By cabinet type (base: top, upper: bottom, tall: by the door's height in the room)","hidden":false},{"id":"BOTTOM","label":"Bottom (1 1/4 up, 1 1/4 in)","hidden":false},{"id":"CENTER","label":"Center up and down (1 1/4 in)","hidden":false},{"id":"TOP","label":"Top (1 1/4 down, 1 1/4 in)","hidden":false}],"DrawerKnobSpot":[{"id":"CENTER","label":"Center of the drawer front","hidden":false},{"id":"TOP","label":"Top (1 1/4 down, centered across)","hidden":false}],"FrontMount":[{"id":"JOB","label":"Job setting","hidden":false},{"id":"OVERLAY","label":"Overlay (1/2 in)","hidden":false},{"id":"INSET","label":"Inset (1/8 in gap)","hidden":false}],"OpeningFrontStyle":[{"id":"SINGLE","label":"Single Door","hidden":false},{"id":"PAIR","label":"Pair Door","hidden":false},{"id":"DRAWER","label":"Drawer","hidden":false},{"id":"FLAT_PANEL","label":"Flat Panel","hidden":false},{"id":"LOUVERED_PANEL","label":"Louvered Panel","hidden":false},{"id":"LOUVERED","label":"Louvered door (old)","hidden":true},{"id":"MIRROR","label":"Mirror (old)","hidden":true},{"id":"GLASS","label":"Glass (old)","hidden":true}],"DrawerKind":[{"id":"UV","label":"UV Box","hidden":false},{"id":"DOVETAIL","label":"Dovetail","hidden":false},{"id":"ROLLOUT","label":"Rollout","hidden":false}],"DoorSwing":[{"id":"NONE","label":"None","hidden":false},{"id":"LEFT","label":"Left","hidden":false},{"id":"RIGHT","label":"Right","hidden":false},{"id":"TOP","label":"Top","hidden":false},{"id":"BOTTOM","label":"Bottom","hidden":false}],"CustomPartMat":[{"id":"UV_34","label":"3/4\" UV","hidden":false},{"id":"PLY1S_34","label":"3/4\" 1s Ply (the cabinet's wood and color)","hidden":false},{"id":"SOLID_34","label":"3/4\" Solid Wood (the cabinet's wood and color)","hidden":false},{"id":"UV_14","label":"1/4\" UV","hidden":false},{"id":"PLY1S_14","label":"1/4\" 1s Ply (the cabinet's wood and color)","hidden":false}],"CustomSpecies":[{"id":"JOB","label":"The cabinet's wood","hidden":false},{"id":"MAPLE","label":"Maple","hidden":false},{"id":"ALDER","label":"Alder","hidden":false},{"id":"OAK","label":"Oak","hidden":false},{"id":"QUARTER_SAWN_OAK","label":"Quarter Sawn Oak","hidden":false},{"id":"HICKORY","label":"Hickory","hidden":false},{"id":"WALNUT","label":"Walnut","hidden":false},{"id":"CHERRY","label":"Cherry","hidden":false},{"id":"OTHER","label":"Type your own","hidden":false}],"CustomPartKind":[{"id":"SKETCH","label":"Part from a sketch","hidden":false},{"id":"ACCESS_PANEL","label":"Removable Access Panel","hidden":false},{"id":"INSET_PANEL","label":"Inset Panel","hidden":false},{"id":"CONVERT","label":"Convert my part","hidden":false}],"AccessPanelSize":[{"id":"S12X8","label":"12\" x 8\"","hidden":false},{"id":"S8X5","label":"8\" x 5\"","hidden":false},{"id":"CUSTOM","label":"Custom","hidden":false}],"CounterTopType":[{"id":"JOB","label":"Job setting","hidden":false},{"id":"LAMINATE","label":"Laminate (3/4 particle board, formica, 3/4 x 2 wood band)","hidden":false},{"id":"SOLID_SURFACE","label":"Solid surface (1/2)","hidden":false},{"id":"QUARTZ","label":"Quartz","hidden":false},{"id":"GRANITE","label":"Granite","hidden":false}],"CounterStoneThick":[{"id":"JOB","label":"Job setting","hidden":false},{"id":"CM2","label":"2 cm","hidden":false},{"id":"CM3","label":"3 cm","hidden":false},{"id":"CUSTOM","label":"Custom","hidden":false}],"CounterDrop":[{"id":"JOB","label":"Job setting","hidden":false},{"id":"AUTO","label":"Auto (stacked on 2 cm, none on 3 cm)","hidden":false},{"id":"NONE","label":"None","hidden":false},{"id":"STACKED","label":"Stacked (one more layer, 1 in wide)","hidden":false},{"id":"WATERFALL","label":"Waterfall (45 deg miter)","hidden":false}],"CounterWfTo":[{"id":"JOB","label":"Job setting (2 in down from the top unless Job Settings says otherwise)","hidden":false},{"id":"FLOOR","label":"To the floor (the room / job floor; a sketch countertop: the sketch plane)","hidden":false},{"id":"HEIGHT","label":"Height down from the top surface","hidden":false},{"id":"UP_TO","label":"Up to a plane, face or point","hidden":false}],"CounterEdgeKind":[{"id":"SAME","label":"As the cabinet side (sketch: finished)","hidden":false},{"id":"FINISHED","label":"Finished (overhang, finished profile)","hidden":false},{"id":"UNFINISHED","label":"Unfinished (flush)","hidden":false}],"CounterEdgeDrop":[{"id":"SAME","label":"As the top","hidden":false},{"id":"NONE","label":"None","hidden":false},{"id":"STACKED","label":"Stacked","hidden":false},{"id":"WATERFALL","label":"Waterfall","hidden":false}],"CounterSource":[{"id":"CABINETS","label":"On cabinets","hidden":false},{"id":"SKETCH","label":"From a sketch (lines = finished outside edge)","hidden":false}],"CounterElev":[{"id":"BOTTOM","label":"Bottom of the countertop","hidden":false},{"id":"TOP","label":"Top of the countertop (finished top surface)","hidden":false}],"FinishKind":[{"id":"STAIN","label":"Stain","hidden":false},{"id":"PAINT","label":"Paint","hidden":false}],"Sheen":[{"id":"SATIN","label":"Satin","hidden":false},{"id":"MATTE","label":"Matte","hidden":false},{"id":"SEMI_GLOSS","label":"Semi-gloss","hidden":false},{"id":"GLOSS","label":"Gloss","hidden":false},{"id":"HIGH_GLOSS","label":"High Gloss","hidden":false}]},"filters":{"roomRef":"(EntityType.EDGE && SketchObject.YES) || (EntityType.FACE && SketchObject.YES) || (EntityType.BODY && SketchObject.YES) || (EntityType.BODY && BodyType.WIRE) || (EntityType.FACE && BodyType.SOLID) || (EntityType.BODY && BodyType.SOLID)","plan":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","faces":"EntityType.EDGE && GeometryType.LINE","ends":"EntityType.EDGE && GeometryType.LINE","finishedEnds":"EntityType.EDGE && GeometryType.LINE","backs":"EntityType.EDGE && GeometryType.LINE","finishedBacks":"EntityType.EDGE && GeometryType.LINE","appliedPanels":"EntityType.EDGE && GeometryType.LINE","noneEdges":"EntityType.EDGE && GeometryType.LINE","endSketch":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","faceSketch":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","endWidthTo":"(EntityType.FACE && GeometryType.PLANE) || EntityType.VERTEX || BodyType.MATE_CONNECTOR","endFace":"EntityType.EDGE && GeometryType.LINE","endTop":"EntityType.EDGE && GeometryType.LINE","endBottom":"EntityType.EDGE && GeometryType.LINE","endBack":"EntityType.EDGE && GeometryType.LINE","endFinBack":"EntityType.EDGE && GeometryType.LINE","endApplied":"EntityType.EDGE && GeometryType.LINE","endNone":"EntityType.EDGE && GeometryType.LINE","faceEnd":"EntityType.EDGE && GeometryType.LINE","faceTop":"EntityType.EDGE && GeometryType.LINE","faceBottom":"EntityType.EDGE && GeometryType.LINE","faceFinEnd":"EntityType.EDGE && GeometryType.LINE","faceApplied":"EntityType.EDGE && GeometryType.LINE","faceNone":"EntityType.EDGE && GeometryType.LINE","nPick":"EntityType.VERTEX || (EntityType.EDGE && GeometryType.LINE)","pRegion":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","pFace":"EntityType.EDGE && GeometryType.LINE","pEnd":"EntityType.EDGE && GeometryType.LINE","pFinEnd":"EntityType.EDGE && GeometryType.LINE","pTop":"EntityType.EDGE && GeometryType.LINE","pBottom":"EntityType.EDGE && GeometryType.LINE","pBack":"EntityType.EDGE && GeometryType.LINE","pFinBack":"EntityType.EDGE && GeometryType.LINE","pApplied":"EntityType.EDGE && GeometryType.LINE","pNone":"EntityType.EDGE && GeometryType.LINE","exEdge":"EntityType.EDGE && GeometryType.LINE","exToward":"EntityType.EDGE || EntityType.FACE || EntityType.VERTEX || BodyType.MATE_CONNECTOR","exUpTo":"(EntityType.FACE && GeometryType.PLANE) || EntityType.VERTEX || BodyType.MATE_CONNECTOR","cornerOrder":"EntityType.EDGE && GeometryType.LINE","cjCorner":"EntityType.VERTEX","trimEdges":"EntityType.EDGE && GeometryType.LINE","trimStops":"(EntityType.FACE && GeometryType.PLANE) || BodyType.MATE_CONNECTOR","extraScribeEdges":"EntityType.EDGE && GeometryType.LINE","face":"EntityType.FACE && GeometryType.PLANE","angEdge":"EntityType.EDGE && GeometryType.LINE","acPick":"EntityType.VERTEX","splitEdges":"EntityType.EDGE && GeometryType.LINE","splitMatchTo":"(EntityType.BODY && BodyType.SOLID) || EntityType.EDGE || EntityType.VERTEX || EntityType.FACE","splitSkip":"EntityType.EDGE || EntityType.FACE || EntityType.VERTEX","mEdge":"EntityType.EDGE && GeometryType.LINE","mSkip":"EntityType.EDGE || EntityType.FACE || EntityType.VERTEX","resizeMembers":"EntityType.BODY && BodyType.SOLID","ref":"(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE) || (EntityType.EDGE && GeometryType.LINE)","dadoInto":"EntityType.FACE && GeometryType.PLANE","extraRefs":"(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE)","stopAt":"(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE)","cabinet":"EntityType.BODY && BodyType.SOLID","obstacle":"(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO)","wrapStop":"(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE) || BodyType.MATE_CONNECTOR","skipDadoFaces":"EntityType.FACE || (EntityType.BODY && BodyType.SOLID)","noWrapEdges":"(EntityType.EDGE && GeometryType.LINE) || (EntityType.FACE && GeometryType.PLANE)","wcCorner":"EntityType.VERTEX || (EntityType.EDGE && GeometryType.LINE)","wrapScribeEdges":"EntityType.EDGE && GeometryType.LINE","parts":"EntityType.BODY && BodyType.SOLID","splitTargets":"EntityType.BODY && BodyType.SOLID","splitAt":"(EntityType.FACE && GeometryType.PLANE) || (EntityType.EDGE && GeometryType.LINE) || BodyType.MATE_CONNECTOR","splitSide":"EntityType.FACE || EntityType.EDGE || EntityType.VERTEX || EntityType.BODY","frontEdge":"EntityType.EDGE && GeometryType.LINE","eachEdges":"EntityType.EDGE && GeometryType.LINE","gapFrom":"EntityType.FACE","panelFaces":"EntityType.FACE && GeometryType.PLANE","extFace":"EntityType.FACE && GeometryType.PLANE","extUpTo":"(EntityType.FACE && GeometryType.PLANE) || BodyType.MATE_CONNECTOR","dutchFaces":"EntityType.FACE && GeometryType.PLANE","ipEdge":"EntityType.EDGE && GeometryType.LINE","cvParts":"EntityType.BODY && BodyType.SOLID","cvCabinet":"EntityType.BODY && BodyType.SOLID","cvGoodFace":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","regions":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","apFace":"EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO","apRotRef":"(EntityType.EDGE && GeometryType.LINE) || (EntityType.FACE && GeometryType.PLANE)","apRef":"(EntityType.FACE && GeometryType.PLANE) || (EntityType.EDGE && GeometryType.LINE)","ctCabinets":"EntityType.BODY && BodyType.SOLID","ctRegion":"EntityType.FACE && GeometryType.PLANE","ctLink":"EntityType.BODY && BodyType.SOLID","ctWfUpTo":"(EntityType.FACE && GeometryType.PLANE) || EntityType.VERTEX || BodyType.MATE_CONNECTOR","ceEdges":"EntityType.EDGE && (GeometryType.LINE || GeometryType.CIRCLE || GeometryType.ARC)","ceWfUpTo":"(EntityType.FACE && GeometryType.PLANE) || EntityType.VERTEX || BodyType.MATE_CONNECTOR","ctSeams":"EntityType.EDGE && GeometryType.LINE","camOverrides":"(EntityType.FACE && GeometryType.PLANE) || (EntityType.EDGE && GeometryType.LINE)"},"defaults":{"cabinetShape":{"cabinetName":{"t":"str","v":""},"roomTyped":{"t":"str","v":""},"overrideNumber":{"t":"bool","v":false},"cabinetNumber":{"t":"str","v":""},"cabinetType":{"t":"enum","v":"BASE"},"shapeFrom":{"t":"enum","v":"TOP"},"cabWidth":{"t":"len","v":24},"endWidthOffset":{"t":"len","v":0},"endSketchSide":{"t":"enum","v":"END"},"endFarSide":{"t":"enum","v":"END"},"faceOnBack":{"t":"bool","v":false},"cabDepth":{"t":"len","v":24},"faceSketchSide":{"t":"enum","v":"FACE"},"faceFarSide":{"t":"enum","v":"BACK"},"flipBuild":{"t":"bool","v":false},"unassigned":{"t":"enum","v":"AUTO"},"obstacleWalls":{"t":"bool","v":true},"wrapCapJoint":{"t":"enum","v":"DADO"},"faceMiter":{"t":"bool","v":true},"overrideCorner":{"t":"bool","v":false},"useJobSize":{"t":"bool","v":true},"baseHeight":{"t":"len","v":35},"fullOwnHeight":{"t":"len","v":78.5},"customBottomBy":{"t":"enum","v":"GAP"},"bottomElevation":{"t":"len","v":54},"customTopBy":{"t":"enum","v":"HEIGHT"},"height":{"t":"len","v":24},"customCeilGap":{"t":"len","v":0},"gapReadout":{"t":"len","v":0},"ceilReadout":{"t":"len","v":0},"heightReadout":{"t":"len","v":0},"changeHeights":{"t":"bool","v":false},"standoff":{"t":"len","v":5},"ceilingGap":{"t":"len","v":1},"upperCeilingGap":{"t":"len","v":0},"cabFloor":{"t":"len","v":0},"cabCeiling":{"t":"len","v":0},"roomHeight":{"t":"len","v":84.5},"topMode":{"t":"enum","v":"AUTO"},"trimStyle":{"t":"enum","v":"FLUSH"},"trimThick":{"t":"len","v":0.75},"trimTrayDown":{"t":"len","v":1},"trimUp":{"t":"len","v":2},"trimDown":{"t":"len","v":1},"useTrimStop":{"t":"bool","v":false},"trimStopOffset":{"t":"len","v":0},"omitBottom":{"t":"bool","v":false},"bottomJoint":{"t":"enum","v":"DADO"},"bottomCleats":{"t":"bool","v":true},"cleatScribe":{"t":"len","v":0},"insetBottom":{"t":"bool","v":true},"insetThickness":{"t":"len","v":0.25},"insetGap":{"t":"len","v":2.8125},"backVents":{"t":"bool","v":true},"bhOver":{"t":"bool","v":false},"bhQty":{"t":"int","v":3},"bhGap":{"t":"len","v":12},"bhEnd":{"t":"len","v":12},"wireOver":{"t":"bool","v":false},"wireHOff":{"t":"len","v":0.375},"wireMinGap":{"t":"len","v":1},"wireW":{"t":"len","v":6},"dutchman":{"t":"bool","v":true},"dutchmanWidth":{"t":"len","v":0.75},"dutchmanHeight":{"t":"len","v":0.75},"cabDoorStyle":{"t":"enum","v":"JOB"},"cabMount":{"t":"enum","v":"JOB"},"cabKnob":{"t":"enum","v":"JOB"},"cabKnobFinish":{"t":"enum","v":"JOB"},"overrideFinish":{"t":"bool","v":false},"species":{"t":"enum","v":"MAPLE"},"otherSpecies":{"t":"str","v":""},"finishKind":{"t":"enum","v":"STAIN"},"paintColor":{"t":"enum","v":"WHITE"},"otherPaint":{"t":"str","v":""},"otherPaintCode":{"t":"str","v":""},"stainColorChoice":{"t":"enum","v":"ALDER_NATURAL"},"otherStain":{"t":"str","v":""},"otherStainCode":{"t":"str","v":""},"sheenChoice":{"t":"enum","v":"SATIN"},"finishedInterior":{"t":"bool","v":false},"overrideScribes":{"t":"bool","v":false},"scribeEnd":{"t":"len","v":0.25},"scribeBackUpper":{"t":"len","v":0.75},"scribeBack":{"t":"len","v":0},"scribeTopBase":{"t":"len","v":0},"scribeBottomBase":{"t":"len","v":3.75},"scribeTopFull":{"t":"len","v":0},"scribeBottomFull":{"t":"len","v":0},"scribeTop":{"t":"len","v":0.75},"scribeBottomUpper":{"t":"len","v":0},"scribeBottom":{"t":"len","v":0.75},"noneScribe":{"t":"len","v":0},"extraScribe":{"t":"bool","v":false},"extraScribeAmount":{"t":"len","v":0.25},"overrideThick":{"t":"bool","v":false},"topThickness":{"t":"len","v":0.75},"bottomThickness":{"t":"len","v":0.75},"upperBottomThickness":{"t":"len","v":0.25},"changeTopMat":{"t":"bool","v":false},"cbtType":{"t":"enum","v":"LAMINATE"},"cabTopMat":{"t":"str","v":""},"cbtOverhang":{"t":"len","v":1.25},"cbtBandH":{"t":"len","v":2},"cbtStoneThick":{"t":"enum","v":"CM3"},"cbtStoneCustom":{"t":"len","v":1.181},"cbtStoneDrop":{"t":"enum","v":"AUTO"},"cbtWfFloor":{"t":"bool","v":false},"cbtWfHeight":{"t":"len","v":2}},"cabinetJobSettings":{"jobName":{"t":"str","v":""},"species":{"t":"enum","v":"MAPLE"},"otherSpecies":{"t":"str","v":""},"doorConstruction":{"t":"enum","v":"RAISED"},"frontMount":{"t":"enum","v":"OVERLAY"},"drawerDefault":{"t":"enum","v":"UV"},"finishKind":{"t":"enum","v":"STAIN"},"paintColor":{"t":"enum","v":"WHITE"},"otherPaint":{"t":"str","v":""},"otherPaintCode":{"t":"str","v":""},"stainColorChoice":{"t":"enum","v":"ALDER_NATURAL"},"otherStain":{"t":"str","v":""},"otherStainCode":{"t":"str","v":""},"sheenChoice":{"t":"enum","v":"SATIN"},"showSizes":{"t":"bool","v":false},"baseHeight":{"t":"len","v":35},"baseDepth":{"t":"len","v":24},"upperHeight":{"t":"len","v":24},"upperBottom":{"t":"len","v":54},"upperDepth":{"t":"len","v":13},"fullHeight":{"t":"len","v":84.5},"jobFloor":{"t":"len","v":0},"jobStandoff":{"t":"len","v":5},"jobFullGap":{"t":"len","v":1},"jobFullReadout":{"t":"len","v":0},"fullDepth":{"t":"len","v":24},"showFrame":{"t":"bool","v":false},"baseTopRail":{"t":"len","v":5.5},"baseBottomRail":{"t":"len","v":5.5},"baseStile":{"t":"len","v":2},"upperTopRail":{"t":"len","v":3},"upperBottomRail":{"t":"len","v":3.5},"upperStile":{"t":"len","v":2},"fullTopRail":{"t":"len","v":2},"fullBottomRail":{"t":"len","v":2},"fullStile":{"t":"len","v":2},"midWidth":{"t":"len","v":2},"showFronts":{"t":"bool","v":false},"frontThickness":{"t":"len","v":0.75},"frontOverlay":{"t":"len","v":0.5},"doorStile":{"t":"len","v":2.5},"doorRail":{"t":"len","v":2.5},"drawerSide":{"t":"len","v":0.75},"drawerEnd":{"t":"len","v":0.75},"slideClearance":{"t":"len","v":0.5},"showTops":{"t":"bool","v":false},"topType":{"t":"enum","v":"LAMINATE"},"topMatName":{"t":"str","v":""},"topOverhang":{"t":"len","v":1.25},"topBandH":{"t":"len","v":2},"topStoneThick":{"t":"enum","v":"CM3"},"topStoneCustom":{"t":"len","v":1.181},"topStoneDrop":{"t":"enum","v":"AUTO"},"topWfFloor":{"t":"bool","v":false},"topWfHeight":{"t":"len","v":2},"knobKind":{"t":"enum","v":"NONE"},"knobFinish":{"t":"enum","v":"SATIN_NICKEL"},"useEarlier":{"t":"bool","v":false},"cabStart":{"t":"int","v":1},"roomStart":{"t":"int","v":1}},"cabinetFaceFrame":{"defaults":{"t":"enum","v":"FROM_CABINET"},"overrideSizes":{"t":"bool","v":false},"topRail":{"t":"len","v":2},"bottomRail":{"t":"len","v":2},"leftStile":{"t":"len","v":2},"rightStile":{"t":"len","v":2},"openingSize":{"t":"bool","v":false},"openW":{"t":"len","v":24},"openH":{"t":"len","v":24},"openShiftX":{"t":"len","v":0},"openShiftY":{"t":"len","v":0},"roLeftStile":{"t":"len","v":0},"roRightStile":{"t":"len","v":0},"roTopRail":{"t":"len","v":0},"roBottomRail":{"t":"len","v":0},"notchJoint":{"t":"enum","v":"STILE_INTO_RAIL"},"notchStileW":{"t":"len","v":2},"notchRailW":{"t":"len","v":2},"angledJoint":{"t":"enum","v":"AUTO"},"maxMiter":{"t":"ang","v":60},"overrideFinish":{"t":"bool","v":false},"species":{"t":"enum","v":"MAPLE"},"otherSpecies":{"t":"str","v":""},"finishKind":{"t":"enum","v":"STAIN"},"paintColor":{"t":"enum","v":"WHITE"},"otherPaint":{"t":"str","v":""},"otherPaintCode":{"t":"str","v":""},"stainColorChoice":{"t":"enum","v":"ALDER_NATURAL"},"otherStain":{"t":"str","v":""},"otherStainCode":{"t":"str","v":""},"sheenChoice":{"t":"enum","v":"SATIN"}},"cabinetMidSplit":{"splitIsRail":{"t":"bool","v":false},"splitCount":{"t":"int","v":1},"splitMulti":{"t":"bool","v":false},"splitTwo":{"t":"bool","v":false},"splitCanTop":{"t":"bool","v":false},"splitCanBot":{"t":"bool","v":false},"splitCanLeft":{"t":"bool","v":false},"splitCanRight":{"t":"bool","v":false},"splitOpenR":{"t":"bool","v":false},"splitOpenRH":{"t":"len","v":12},"splitOpenRShift":{"t":"len","v":0},"splitFillBot":{"t":"len","v":0},"splitFillTop":{"t":"len","v":0},"splitOpenS":{"t":"bool","v":false},"splitOpenSW":{"t":"len","v":12},"splitOpenSShift":{"t":"len","v":0},"splitFillLeft":{"t":"len","v":0},"splitFillRight":{"t":"len","v":0},"splitCustom":{"t":"bool","v":false},"splitRailFrom":{"t":"enum","v":"FROM_BOTTOM"},"splitStileFrom":{"t":"enum","v":"FROM_LEFT"},"splitFirst":{"t":"len","v":12},"splitGap":{"t":"len","v":12},"splitMatch":{"t":"bool","v":false},"splitMatchSide":{"t":"enum","v":"LOW"},"splitMatchOffset":{"t":"len","v":0},"railPlace":{"t":"enum","v":"CENTER"},"railOffset":{"t":"len","v":0},"railDistance":{"t":"len","v":12},"stilePlace":{"t":"enum","v":"CENTER"},"stileOffset":{"t":"len","v":0},"stileDistance":{"t":"len","v":12},"splitTopOn":{"t":"bool","v":false},"splitBotOn":{"t":"bool","v":false},"splitSideOpen":{"t":"bool","v":false},"splitOpenHL":{"t":"len","v":12},"splitOffL":{"t":"len","v":0},"splitOpenHR":{"t":"len","v":12},"splitOffR":{"t":"len","v":0},"splitRailTL":{"t":"len","v":1.5},"splitRailTR":{"t":"len","v":1.5},"splitRailBL":{"t":"len","v":1.5},"splitRailBR":{"t":"len","v":1.5},"splitLeftOn":{"t":"bool","v":false},"splitRightOn":{"t":"bool","v":false},"splitSideOpenS":{"t":"bool","v":false},"splitOpenWD":{"t":"len","v":12},"splitOffD":{"t":"len","v":0},"splitOpenWU":{"t":"len","v":12},"splitOffU":{"t":"len","v":0},"splitStileLL":{"t":"len","v":1.5},"splitStileLU":{"t":"len","v":1.5},"splitStileRL":{"t":"len","v":1.5},"splitStileRU":{"t":"len","v":1.5},"splitOverrideWidth":{"t":"bool","v":false},"splitWidth":{"t":"len","v":2},"splitThrough":{"t":"bool","v":false},"resizeOn":{"t":"bool","v":false},"resizeWidth":{"t":"len","v":2}},"cabinetInterior":{"gap":{"t":"len","v":0.0625},"gapFrontBack":{"t":"len","v":0.0625},"pinCount":{"t":"int","v":5},"pinSpacing":{"t":"len","v":1.25984252},"pinDiameter":{"t":"len","v":0.25},"pinDepth":{"t":"len","v":0.375},"frontSetback":{"t":"len","v":3},"backSetback":{"t":"len","v":3},"pinLineSpacing":{"t":"len","v":0},"pinsOnBacks":{"t":"bool","v":false}},"cabinetObstacle":{"obstacleFlip":{"t":"bool","v":false},"useWrapStop":{"t":"bool","v":false},"wrapStopOffset":{"t":"len","v":0},"mode":{"t":"enum","v":"SHAPE"},"caseWrapT":{"t":"bool","v":true},"wrapThickness":{"t":"len","v":0.75},"wrapCapJoint":{"t":"enum","v":"DADO"},"wrapCorner":{"t":"enum","v":"MITER"},"wrapFrontThrough":{"t":"bool","v":false},"wrapSwitchFace":{"t":"bool","v":false},"prettyFlip":{"t":"bool","v":false},"wrapScribe":{"t":"bool","v":false},"wrapScribeAmount":{"t":"len","v":0.25},"wrapEndPiece":{"t":"bool","v":true}},"cabinetRemoveParts":{"splitParts":{"t":"bool","v":false},"splitRemove":{"t":"bool","v":false},"fillDados":{"t":"bool","v":true},"healSplit":{"t":"bool","v":true}},"cabinetDoorOrDrawer":{"eachOpening":{"t":"bool","v":false},"frontStyle":{"t":"enum","v":"SINGLE"},"glassPair":{"t":"bool","v":false},"doorPairGap":{"t":"len","v":0.125},"leftSwing":{"t":"enum","v":"LEFT"},"rightSwing":{"t":"enum","v":"RIGHT"},"swing":{"t":"enum","v":"NONE"},"hingeAngle":{"t":"ang","v":110},"drawerKind":{"t":"enum","v":"UV"},"drawerFront":{"t":"bool","v":true},"heavyDutySlides":{"t":"bool","v":false},"useOpeningFit":{"t":"bool","v":true},"sideClearance":{"t":"len","v":0.5},"bottomClearance":{"t":"len","v":0.5},"boxHeight":{"t":"len","v":6},"boxDepth":{"t":"len","v":18},"raiseSubfront":{"t":"bool","v":false},"subfrontDrop":{"t":"len","v":1},"rolloutHeight":{"t":"len","v":4},"rolloutCount":{"t":"int","v":1},"rolloutGap":{"t":"len","v":2},"rolloutLift":{"t":"len","v":0.5},"gapBelow":{"t":"bool","v":false},"stylePick":{"t":"enum","v":"JOB"},"knobPick":{"t":"enum","v":"JOB"},"knobFinishPick":{"t":"enum","v":"JOB"},"drawerKnobSpot":{"t":"enum","v":"CENTER"},"doorKnobSpot":{"t":"enum","v":"AUTO"},"knobOffsets":{"t":"bool","v":false},"knobUp":{"t":"len","v":1.25},"knobIn":{"t":"len","v":1.25},"mount":{"t":"enum","v":"JOB"},"overrideOverlay":{"t":"bool","v":false},"ovTop":{"t":"len","v":0.5},"ovBottom":{"t":"len","v":0.5},"ovLeft":{"t":"len","v":0.5},"ovRight":{"t":"len","v":0.5},"doorNotes":{"t":"str","v":""},"useJobFront":{"t":"bool","v":true},"frontThickness":{"t":"len","v":0.75},"frontOverlay":{"t":"len","v":0.5},"doorStile":{"t":"len","v":2.5},"doorRail":{"t":"len","v":2.5}},"cabinetPanelTool":{"buttGap":{"t":"len","v":0}},"cabinetCustomPart":{"customKind":{"t":"enum","v":"SKETCH"},"ipInset":{"t":"bool","v":false},"ipDepthIn":{"t":"len","v":2.75},"ipDepth":{"t":"len","v":2.75},"cvMat":{"t":"enum","v":"UV_34"},"cvChangeFinish":{"t":"bool","v":false},"cvSpecies":{"t":"enum","v":"JOB"},"cvOtherSpecies":{"t":"str","v":""},"cvNoFinish":{"t":"bool","v":false},"cvFinishKind":{"t":"enum","v":"STAIN"},"cvPaintColor":{"t":"enum","v":"WHITE"},"cvOtherPaint":{"t":"str","v":""},"cvOtherPaintCode":{"t":"str","v":""},"cvStainColor":{"t":"enum","v":"ALDER_NATURAL"},"cvOtherStain":{"t":"str","v":""},"cvOtherStainCode":{"t":"str","v":""},"cvSheen":{"t":"enum","v":"SATIN"},"cvToSaw":{"t":"bool","v":true},"cvToCnc":{"t":"bool","v":true},"customMat":{"t":"enum","v":"UV_34"},"customToSaw":{"t":"bool","v":false},"customToCnc":{"t":"bool","v":true},"customFlip":{"t":"bool","v":false},"apSize":{"t":"enum","v":"S12X8"},"apLength":{"t":"len","v":12},"apWidth":{"t":"len","v":8},"apAngle":{"t":"ang","v":0},"customName":{"t":"str","v":"Custom Part"}},"cabinetCountertop":{"ctSource":{"t":"enum","v":"CABINETS"},"ctElevMode":{"t":"enum","v":"BOTTOM"},"ctElev":{"t":"len","v":0},"ctFlipUp":{"t":"bool","v":false},"ctMatName":{"t":"str","v":""},"ctType":{"t":"enum","v":"JOB"},"ctOverOn":{"t":"bool","v":false},"ctOverhang":{"t":"len","v":1.25},"ctStoneThick":{"t":"enum","v":"JOB"},"ctStoneCustom":{"t":"len","v":1.181},"ctDrop":{"t":"enum","v":"JOB"},"ctWfTo":{"t":"enum","v":"JOB"},"ctWfHeight":{"t":"len","v":2},"ctWfOffset":{"t":"len","v":0},"ctBandOn":{"t":"bool","v":false},"ctBandH":{"t":"len","v":2},"ctTemplates":{"t":"bool","v":true},"ctTplOn":{"t":"bool","v":false},"ctTplT":{"t":"len","v":0.5},"ctTplLam":{"t":"bool","v":false},"ctTplLamOn":{"t":"bool","v":false},"ctTplLamT":{"t":"len","v":0.5},"ctDropSeam":{"t":"bool","v":false}},"cabinetCutList":{"onlyCabinet":{"t":"str","v":""}},"cabinetCountertopCutList":{"onlyCabinet":{"t":"str","v":""}},"cabinetDoorCutList":{"onlyCabinet":{"t":"str","v":""},"printLayout":{"t":"bool","v":true}},"cabinetCncLayout":{"showPartLabels":{"t":"bool","v":true}},"cabinetCncLayoutData":{"onlyCabinet":{"t":"str","v":""}}},"toolStudio":{"cabinetShape":"01_cabinet_case.fs","cabinetJobSettings":"01_cabinet_case.fs","cabinetFaceFrame":"01_cabinet_case.fs","cabinetMidSplit":"01_cabinet_case.fs","cabinetInterior":"01_cabinet_case.fs","cabinetObstacle":"01_cabinet_case.fs","cabinetRemoveParts":"01_cabinet_case.fs","cabinetDoorOrDrawer":"02_cabinet_openings.fs","cabinetPanelTool":"02_cabinet_openings.fs","cabinetCustomPart":"02_cabinet_openings.fs","cabinetCountertop":"02_cabinet_openings.fs","cabinetCncLayout":"03_cabinet_output.fs","cabinetPocketHole":"05_pocket_hole.fs","cabinetDxfToOrigin":"07_dxf_origin.fs"},"studios":{"00_case_library.fs":"fd07c7ef60e74e42eafdda62","06_cabinet_obstacle.fs":"08c9d78d2c7f27cd02908d96","01_cabinet_case.fs":"fe69c4a464aa738d9c37f58f","02_cabinet_openings.fs":"c69226653dc3174e811b39ca","03_cabinet_output.fs":"94df0b0a588208923f6c4d36","04_razorgage_export.fs":"210a372760a051f9dfd28532","05_pocket_hole.fs":"a9493b0fe94c196a7eb0623f","07_dxf_origin.fs":"345038e1e5f6d290c85a006a"},"studioVersions":{"fe69c4a464aa738d9c37f58f":"b2f0801fd7630df554adeba0","c69226653dc3174e811b39ca":"a9cc1f2c1bd12869b98cb01c","a9493b0fe94c196a7eb0623f":"a51d05f1bd6e20196c78b178","94df0b0a588208923f6c4d36":"27f38b620b2dfc5a8e745387","210a372760a051f9dfd28532":"9bb6869d0cd21bf68a2fcb71","fd07c7ef60e74e42eafdda62":"8d93290c34fb96b30a6d2032","08c9d78d2c7f27cd02908d96":"1453c1342086d63f00e335f6","345038e1e5f6d290c85a006a":"1ff264b1f37b94a700a899cd"}};
 function require(specifier) {
   const name = String(specifier).replaceAll("\\", "/");
   if (name.endsWith("preset_tables.json")) return PRESET_TABLES;
@@ -12,645 +12,4177 @@ function require(specifier) {
 }
 const module = { exports: {} };
 /* BEGIN SOURCE */
-/**
- * Preset generator used by the panel until Eli's Preset Maker core
- * (sha256 335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183)
- * is copied in with scripts/sync-preset-core.mjs.
- * Same calls the panel needs: generate, groupCabinets, packPresets, apiParameters.
- * Do not hand-edit the vendored copy; edit this source and re-run the sync,
- * or replace this source with the shop file and re-run the sync.
- */
-const TABLES = require("./preset_tables.json");
+/* Outback Preset Maker core: reads a Part Studio's "Show code" text and writes a Feature Studio preset tool.
+   Pure JS, no Onshape calls. Works in a browser (window.PresetCore) and in node (module.exports). */
+(function (root) {
+'use strict';
 
-const JOB_TYPES = new Set(TABLES.jobTypes || []);
-const ROOM_TYPES = new Set(TABLES.roomTypes || []);
-const PLAIN_TYPES = new Set(TABLES.plainTypes || []);
-const DERIVED_TYPES = new Set(TABLES.derivedTypes || []);
-const SKETCH_TYPES = new Set(["newSketch", "sketch"]);
+var UNITS = { meter: 1, millimeter: 0.001, centimeter: 0.01, inch: 0.0254, foot: 0.3048, yard: 0.9144, degree: Math.PI / 180, radian: 1 };
+var LENGTH_UNITS = { meter: 1, millimeter: 1, centimeter: 1, inch: 1, foot: 1, yard: 1 };
+var NUM = '-?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?';
 
-function camel(name) {
-  const parts = String(name || "").split(/[^A-Za-z0-9]+/).filter(Boolean);
-  if (!parts.length) return "preset";
-  const head = parts[0].charAt(0).toLowerCase() + parts[0].slice(1);
-  const tail = parts.slice(1).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-  return head + tail;
-}
-
-function presetNamespace({ documentId, versionId, elementId, microversion }) {
-  return `d${documentId}::v${versionId}::e${elementId}::m${microversion}`;
-}
-
-function parseNs(namespace) {
-  if (typeof namespace !== "string" || !namespace || namespace === "-") return null;
-  const external = namespace.match(/^d([0-9a-f]{24})::v([0-9a-f]{24})::e([0-9a-f]{24})::m([0-9a-f]{24})$/i);
-  if (external) {
-    return { documentId: external[1], versionId: external[2], elementId: external[3], microversion: external[4] };
+// ---------- small text helpers (string aware) ----------
+function skipString(s, i) { // s[i] is a quote; returns index after the closing quote
+  var q = s[i]; i++;
+  while (i < s.length) {
+    if (s[i] === '\\') { i += 2; continue; }
+    if (s[i] === q) return i + 1;
+    i++;
   }
-  const local = namespace.match(/^e([0-9a-f]{24})::m([0-9a-f]{24})$/i);
-  if (local) return { elementId: local[1], microversion: local[2] };
+  return i;
+}
+function matchClose(s, i) { // s[i] is ( [ or {; returns index of the matching close
+  var open = s[i], depth = 0;
+  for (var k = i; k < s.length; k++) {
+    var c = s[k];
+    if (c === '"' || c === "'") { k = skipString(s, k) - 1; continue; }
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') { depth--; if (depth === 0) return k; }
+  }
+  return -1;
+}
+function splitTop(s) { // split on depth-0 commas
+  var out = [], depth = 0, start = 0;
+  for (var k = 0; k < s.length; k++) {
+    var c = s[k];
+    if (c === '"' || c === "'") { k = skipString(s, k) - 1; continue; }
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') depth--;
+    else if (c === ',' && depth === 0) { out.push(s.slice(start, k)); start = k + 1; }
+  }
+  if (s.slice(start).trim() !== '') out.push(s.slice(start));
+  return out;
+}
+function parseMapEntries(inner) { // text between { and } -> [{key, value}]
+  var out = [], parts = splitTop(inner);
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim();
+    if (!p) continue;
+    var m = /^("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*)\s*:\s*([\s\S]*)$/.exec(p);
+    if (!m) { out.push({ key: null, value: p, raw: true }); continue; }
+    var key = m[1];
+    if (key[0] === '"' || key[0] === "'") key = key.slice(1, -1);
+    out.push({ key: key, value: m[2].trim() });
+  }
+  return out;
+}
+function jsq(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+function camel(name) {
+  var w = String(name).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  var s = w.map(function (x, i) { return i === 0 ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1); }).join('');
+  if (!s || /^\d/.test(s)) s = 'preset' + s;
+  return s;
+}
+function pascal(name) { var c = camel(name); return c.charAt(0).toUpperCase() + c.slice(1); }
+
+// ---------- value classification ----------
+function quantityOf(v) { // returns {kind:'length'|'angle'|'number'|'int', num (display units), exprText} or null
+  v = v.trim();
+  var m = /^\{\s*'value'\s*:\s*try\(([\s\S]+)\)\s*,\s*'expression'\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}\.value$/.exec(v);
+  var inner = m ? m[1].trim() : v;
+  var expr = m ? m[2] : '';
+  var u = new RegExp('^(' + NUM + ')\\s*\\*\\s*(meter|millimeter|centimeter|inch|foot|yard|degree|radian)$').exec(inner);
+  if (u) {
+    var base = parseFloat(u[1]) * UNITS[u[2]];
+    if (u[2] === 'degree' || u[2] === 'radian') return { kind: 'angle', num: base / UNITS.degree, expr: expr };
+    return { kind: 'length', num: base / UNITS.inch, expr: expr };
+  }
+  if (new RegExp('^' + NUM + '$').test(inner)) {
+    var isInt = !/[.eE]/.test(inner);
+    return { kind: isInt ? 'int' : 'number', num: parseFloat(inner), expr: expr };
+  }
   return null;
 }
-
-function tabNameForFeature(feature) {
-  if (feature?.toolTabName) return feature.toolTabName;
-  const type = feature?.type || feature?.featureType;
-  return TABLES.featureTabs[type] || null;
+function inlineQueries(v, qdefs) {
+  var guard = 0, prev;
+  do {
+    prev = v;
+    v = v.replace(/\b([A-Za-z_]\w*_query)\b/g, function (all, name) { return qdefs[name] !== undefined ? qdefs[name] : all; });
+  } while (v !== prev && ++guard < 10);
+  return v;
+}
+function isQueryText(v) { return /^q[A-Z]\w*\s*\(/.test(v) || /^\w+_query$/.test(v) || /^qNothing\s*\(/.test(v); }
+function classify(v, qdefs) {
+  v = v.trim();
+  var q = quantityOf(v);
+  if (q) return { kind: q.kind, q: q };
+  if (/^(true|false)$/.test(v)) return { kind: 'bool', val: v === 'true' };
+  if (/^"(?:[^"\\]|\\.)*"$/.test(v)) return { kind: 'string', val: v.slice(1, -1) };
+  var inl = inlineQueries(v, qdefs || {});
+  if (isQueryText(inl)) return { kind: 'query', inl: inl };
+  if (v[0] === '[') return { kind: 'array' };
+  if (v[0] === '{') return { kind: 'map' };
+  var e = /^((?:[A-Za-z_]\w*::)*)([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/.exec(v);
+  if (e) return { kind: 'enum', ns: e[1], enumName: e[2], member: e[3] };
+  return { kind: 'raw' };
+}
+function queryElements(inl) { // qUnion([a, b]) -> [a, b]; anything else -> [itself]
+  var m = /^qUnion\s*\(\s*\[([\s\S]*)\]\s*\)$/.exec(inl.trim());
+  if (m) return splitTop(m[1]).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (/^qNothing\s*\(\s*\)$/.test(inl.trim())) return [];
+  return [inl.trim()];
 }
 
-function parseShow(text) {
-  const chunks = String(text || "").split(/\n(?=\/\/ @feature )/);
-  const features = [];
-  for (const chunk of chunks) {
-    const match = chunk.match(/^\/\/ @feature (\{[\s\S]*?\})\n([\s\S]*)$/);
-    if (!match) continue;
-    let header;
-    try {
-      header = JSON.parse(match[1]);
-    } catch {
+// ---------- reading the Show code ----------
+function parseShowCode(text) {
+  var out = { version: null, imports: [], features: [], notes: [], guesses: collectGuessDecls(text) };
+  var mv = /FeatureScript\s+(\d+)\s*;/.exec(text);
+  if (mv) out.version = mv[1];
+  var impRe = /^[ \t]*(export[ \t]+)?((?:[A-Za-z_]\w*::)*)import\(\s*path\s*:\s*"([^"]*)"\s*,\s*version\s*:\s*"([^"]*)"\s*\)\s*;/gm, im;
+  while ((im = impRe.exec(text)) !== null)
+    out.imports.push({ ns: im[2], path: im[3], version: im[4], isExport: !!im[1], raw: im[0].trim() });
+  var fre = /features\.([A-Za-z_]\w*)\s*=\s*function\s*\(\s*id\s*\)\s*\{/g, fm;
+  while ((fm = fre.exec(text)) !== null) {
+    var open = text.indexOf('{', fm.index + fm[0].length - 1);
+    var close = matchClose(text, open);
+    if (close < 0) { out.notes.push('Could not read the end of feature block ' + fm[1]); continue; }
+    var block = text.slice(open + 1, close);
+    fre.lastIndex = close;
+    out.features.push(readFeatureBlock(fm[1], block, out));
+  }
+  return out;
+}
+function readFeatureBlock(key, block, out) {
+  var f = { key: key, fid: key, callee: null, name: key, suppressed: false, sketchLike: false, entries: [], qdefs: {}, idText: null, raw: block };
+  var sup = /\bif\s*\(\s*(true|false)\s*\)/.exec(block);
+  if (sup && sup[1] === 'false') f.suppressed = true;
+  // query variables: "X_query = <expr>;" (with or without var)
+  var lines = block.split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++) {
+    var qm = /^\s*(?:var\s+)?([A-Za-z_]\w*_query)\s*=\s*([\s\S]*?);\s*$/.exec(lines[i]);
+    if (qm) f.qdefs[qm[1]] = qm[2].trim();
+  }
+  // the call:  [ns::]name(context, id + "FID", { ... })
+  // A sketch may first create a mate connector (the plane it is drawn on). That nested call must not be
+  // taken as the feature: if this block's own id is the newSketch id, it is a sketch (round 54j, Steps Sketch 5).
+  var skCall = /newSketch\s*\(\s*context\s*,\s*id\s*\+\s*"([^"]+)"\s*,\s*\{/.exec(block);
+  var isThisSketch = !!(skCall && skCall[1] === key);
+  if (isThisSketch) {
+    f.sketchLike = true;
+    f.callee = 'newSketch';
+    f.idText = key;
+  } else {
+    var callRe = /([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*\(\s*context\s*,\s*id\s*\+\s*"([^"]+)"\s*,\s*\{/g, cm, best = null;
+    while ((cm = callRe.exec(block)) !== null) {
+      if (/^(newSketch|skLineSegment|skPoint|skCircle|skArc|skConstraint|skSolve|skSetInitialGuess)$/.test(cm[1])) { best = best || { m: cm, sketch: true }; continue; }
+      if (cm[2] === key || !best || best.sketch) best = { m: cm, sketch: false };
+      if (cm[2] === key) break;
+    }
+    if (/newSketch\s*\(/.test(block) && !best) f.sketchLike = true;
+    if (/newSketch\s*\(/.test(block) && (!best || best.sketch)) f.sketchLike = true;
+    if (!best || best.sketch) { f.callee = f.sketchLike ? 'newSketch' : null; }
+    else {
+      var cm2 = best.m;
+      f.callee = cm2[1]; f.idText = cm2[2];
+      var o = block.indexOf('{', cm2.index + cm2[0].length - 1);
+      var c = matchClose(block, o);
+      f.entries = c < 0 ? [] : parseMapEntries(block.slice(o + 1, c));
+    }
+  }
+  // the name just above the call (for a sketch, just above newSketch, not a nested mate connector)
+  var nm = null, nre = /annotation\s*\{\s*"Feature Name"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g, n1;
+  var nameSrc = isThisSketch ? block.slice(0, skCall.index) : block;
+  while ((n1 = nre.exec(nameSrc)) !== null) nm = n1[1];
+  if (nm) f.name = cleanFeatureName(nm);
+  // round 55plain: a plain Onshape feature (Transform with its own mate connectors ...) can make sub-features inside its own block. They are read
+  // here (like a sketch's mate connector) so the preset can make them again, and the feature's own query variables are read from its own
+  // lines only (a sub-feature's query names can repeat the parent's).
+  if (!isThisSketch && f.callee && /features\.[A-Za-z_]\w*\s*=\s*function\s*\(\s*id\s*\)/.test(block)) {
+    f.subs = [];
+    var own = block, sre2 = /features\.([A-Za-z_]\w*)\s*=\s*function\s*\(\s*id\s*\)\s*\{/g, sm2;
+    while ((sm2 = sre2.exec(block)) !== null) {
+      var so2 = block.indexOf('{', sm2.index + sm2[0].length - 1), sc2 = matchClose(block, so2);
+      if (sc2 < 0) continue;
+      f.subs.push(readFeatureBlock(sm2[1], block.slice(so2 + 1, sc2), out));
+      own = own.slice(0, sm2.index) + own.slice(sm2.index, sc2 + 1).replace(/[^\n]/g, ' ') + own.slice(sc2 + 1);
+      sre2.lastIndex = sc2;
+    }
+    if (f.subs.length) {
+      f.qdefs = {};
+      own.split(/\r?\n/).forEach(function (ln) { var qm2 = /^\s*(?:var\s+)?([A-Za-z_]\w*_query)\s*=\s*([\s\S]*?);\s*$/.exec(ln); if (qm2) f.qdefs[qm2[1]] = qm2[2].trim(); });
+    }
+  }
+  var ix = f.callee ? f.callee.lastIndexOf('::') : -1;
+  f.ns = ix >= 0 ? f.callee.slice(0, ix + 2) : '';
+  f.fn = f.callee ? (ix >= 0 ? f.callee.slice(ix + 2) : f.callee) : null;
+  f.isCustom = !!f.callee && !f.sketchLike && (f.ns !== '' || /^(cabinet\w+)$/.test(f.fn));
+  f.isStd = !!f.callee && !f.sketchLike && !f.isCustom;
+  if (f.sketchLike) {
+    f.sketch = readSketch(block, out);
+    // round 54j: features made inside the sketch's own block (the mate connector the sketch is drawn on)
+    f.subs = [];
+    var sre = /features\.([A-Za-z_]\w*)\s*=\s*function\s*\(\s*id\s*\)\s*\{/g, sm;
+    while ((sm = sre.exec(block)) !== null) {
+      var so = block.indexOf('{', sm.index + sm[0].length - 1), sc = matchClose(block, so);
+      if (sc < 0) continue;
+      f.subs.push(readFeatureBlock(sm[1], block.slice(so + 1, sc), out));
+      sre.lastIndex = sc;
+    }
+  }
+  return f;
+}
+
+// Onshape's Show code writes sketch geometry "out of line": skSetInitialGuess(sketch, initialGuess<FeatureId>) hands the solver the entity positions
+// (std sketch.fs: "used when sketch data is written out of line, as in generated Part Studios"), and skLineSegment / skPoint / skCircle may
+// carry no start / end / position at all. Round 53 left those statements out (the variable lives outside the feature block, so the preset said
+// "Variable initialGuess... not found") on the guess that the solver did not need them. Round 54c: that guess was wrong, lines with no
+// coordinates collapse and the sketch has no closed region. Now the guess data is found in the pasted text and copied INTO the sketch's own block
+// as a local variable (same values, valid name). Only when the data is nowhere in the paste are the statements left out, with a red PROBLEM.
+function splitStatements(body) {
+  var out = [], depth = 0, start = 0;
+  for (var k = 0; k < body.length; k++) {
+    var c = body[k];
+    if (c === '"' || c === "'") { k = skipString(body, k) - 1; continue; }
+    if (c === '/' && body[k + 1] === '/') { var e = body.indexOf('\n', k); k = e < 0 ? body.length : e; continue; }
+    if (c === '{' || c === '(' || c === '[') depth++;
+    else if (c === '}' || c === ')' || c === ']') depth--;
+    else if (c === ';' && depth === 0) { out.push(body.slice(start, k + 1)); start = k + 1; }
+  }
+  if (body.slice(start).trim()) out.push(body.slice(start));
+  return out;
+}
+// every "[var|const] initialGuess<...> [is map] = { ... };" anywhere in the pasted text -> { name: "{ ... }" }
+function collectGuessDecls(text) {
+  var out = {}, re = /(?:\b(?:var|const)\s+)?\b([A-Za-z_]*[iI]nitialGuess\w*)\s*(?:is\s+map\s*)?=\s*(?=\{)/g, m;
+  while ((m = re.exec(text)) !== null) {
+    var open = text.indexOf('{', m.index + m[0].length - 1), close = matchClose(text, open);
+    if (close < 0) continue;
+    out[m[1]] = text.slice(open, close + 1);
+    re.lastIndex = close;
+  }
+  return out;
+}
+function blankStrings(t) { var o = '', k; for (k = 0; k < t.length; k++) { if (t[k] === '"' || t[k] === "'") { var e = skipString(t, k); o += '""'; k = e - 1; } else o += t[k]; } return o; }
+function guessNamesIn(body) { var out = [], t = blankStrings(body), re = /\b([A-Za-z_]*[iI]nitialGuess\w*)\b/g, m; while ((m = re.exec(t)) !== null) if (m[1] !== 'skSetInitialGuess' && out.indexOf(m[1]) < 0) out.push(m[1]); return out; }
+// body of a sketch -> { body, decls: [{name, text}], missing: [names] }: a guess found in the paste is kept (declared locally), any other is left out
+function keepSolverGuess(body, guesses) {
+  var names = guessNamesIn(body), decls = [], missing = [];
+  if (!names.length) return { body: body, decls: decls, missing: missing };
+  names.forEach(function (n) { if (guesses && guesses[n] !== undefined) decls.push({ name: n, text: guesses[n] }); else missing.push(n); });
+  var kept = splitStatements(body).map(function (st) {
+    // a declaration of a found guess inside the body: the local copy replaces it (one declaration only)
+    var dm = /^\s*(?:(?:var|const)\s+)?([A-Za-z_]*[iI]nitialGuess\w*)\s*(?:is\s+map\s*)?=/.exec(st);
+    if (dm) return '';
+    var refs = guessNamesIn(st);
+    if (!refs.length) return st;
+    var lostRef = refs.some(function (n) { return missing.indexOf(n) >= 0; });
+    if (!lostRef) return st;
+    var sv = /^\s*skSolve\s*\(\s*([A-Za-z_]\w*)/.exec(st);
+    if (sv) return '\nskSolve(' + sv[1] + ');';
+    return '';
+  }).join('').trim();
+  return { body: kept, decls: decls, missing: missing };
+}
+function stripSolverGuess(body) { return keepSolverGuess(body, {}).body; } // kept for the old tests: leaves every guess statement out
+
+// ---- offline look at the geometry a redrawn sketch will make (round 54c) ----
+function numWithUnit(t) { // "0.5", "2 * inch", "{ 'value' : try(2 * inch) ...}.value" -> meters, or null
+  t = t.trim();
+  var q = quantityOf(t);
+  if (q) return q.kind === 'length' ? q.num * UNITS.inch : q.num;
+  var m = new RegExp('^(' + NUM + ')\\s*\\*\\s*(meter|millimeter|centimeter|inch|foot|yard)$').exec(t);
+  if (m) return parseFloat(m[1]) * UNITS[m[2]];
+  if (new RegExp('^' + NUM + '$').test(t)) return parseFloat(t);
+  return null;
+}
+function readVec2(t) { // "vector(0.1, -0.2) * meter" / "vector(1 * inch, 2 * inch)" -> [x, y] meters or null
+  if (!t) return null;
+  var m = /^\s*vector\s*\(([\s\S]*)\)\s*(?:\*\s*(meter|millimeter|centimeter|inch|foot|yard))?\s*$/.exec(t);
+  if (!m) return null;
+  var parts = splitTop(m[1]);
+  if (parts.length < 2) return null;
+  var k = m[2] ? UNITS[m[2]] : 1, x = numWithUnit(parts[0]), y = numWithUnit(parts[1]);
+  if (x === null || y === null) return null;
+  return [x * k, y * k];
+}
+function entryOf(text, key) {
+  var o = text.indexOf('{'); if (o < 0) return null;
+  var c = matchClose(text, o); if (c < 0) return null;
+  var es = parseMapEntries(text.slice(o + 1, c));
+  for (var i = 0; i < es.length; i++) if (es[i].key === key) return es[i].value;
+  return null;
+}
+function sketchGeometry(sk) {
+  var rep = { rects: 0, circles: 0, segs: 0, openEnds: 0, loops: 0, noCoords: [], hasConstraints: false, entities: 0 };
+  if (!sk || !sk.body) return rep;
+  var pts = {}, segsList = [];
+  function key(p) { return Math.round(p[0] / 1e-4) + ',' + Math.round(p[1] / 1e-4); }
+  splitStatements(sk.body).forEach(function (st) {
+    var cm = /^\s*(sk[A-Za-z]+)\s*\(\s*[A-Za-z_]\w*\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*(\{[\s\S]*\})\s*\)\s*;?\s*$/.exec(st);
+    if (!cm) return;
+    var fn = cm[1], id = cm[2], map = cm[3];
+    if (fn === 'skConstraint') { rep.hasConstraints = true; return; }
+    if (fn === 'skRectangle') {
+      rep.entities++;
+      var a = readVec2(entryOf(map, 'firstCorner')), b = readVec2(entryOf(map, 'secondCorner'));
+      if (!a || !b) rep.noCoords.push(id); else rep.rects++;
+      return;
+    }
+    if (fn === 'skCircle') {
+      rep.entities++;
+      var cc = readVec2(entryOf(map, 'center')), rr = entryOf(map, 'radius');
+      if (!cc || rr === null || numWithUnit(rr) === null) rep.noCoords.push(id); else rep.circles++;
+      return;
+    }
+    if (fn === 'skLineSegment' || fn === 'skArc') {
+      rep.entities++;
+      if (/"construction"\s*:\s*true/.test(map)) return;
+      var s1 = readVec2(entryOf(map, 'start')), e1 = readVec2(entryOf(map, 'end'));
+      if (!s1 || !e1) { rep.noCoords.push(id); return; }
+      rep.segs++; segsList.push({ k: [key(s1), key(e1)], p: [s1, e1] });
+      return;
+    }
+    if (fn === 'skPoint') { rep.entities++; if (!readVec2(entryOf(map, 'position'))) rep.noCoords.push(id); }
+  });
+  // a closed shape exists when the lines hold a cycle: join the joints (a line end resting on the middle of another line splits it), then
+  // keep taking off line ends that touch only one line; whatever is left is a loop. (Round 54c: a plain "every joint has 2 lines" test
+  // wrongly failed real floor plans with extra lines hanging off the outline.)
+  var raw = segsList, pt = {}, edges = [];
+  function addPt(k, p2) { pt[k] = p2; }
+  raw.forEach(function (sg) { addPt(sg.k[0], sg.p[0]); addPt(sg.k[1], sg.p[1]); });
+  var keys = Object.keys(pt);
+  raw.forEach(function (sg) {
+    var A = sg.p[0], B = sg.p[1], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy, onIt = [];
+    if (L2 > 1e-12 && raw.length < 800) keys.forEach(function (k) {
+      if (k === sg.k[0] || k === sg.k[1]) return;
+      var P = pt[k], t = ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / L2;
+      if (t <= 0 || t >= 1) return;
+      var cx = A[0] + t * dx - P[0], cy = A[1] + t * dy - P[1];
+      if (cx * cx + cy * cy < 1e-8) onIt.push({ t: t, k: k });   // within 0.1 mm
+    });
+    onIt.sort(function (a, b) { return a.t - b.t; });
+    var chain = [sg.k[0]].concat(onIt.map(function (o) { return o.k; }), [sg.k[1]]);
+    for (var q = 0; q + 1 < chain.length; q++) if (chain[q] !== chain[q + 1]) edges.push([chain[q], chain[q + 1]]);
+  });
+  var adj = {};
+  edges.forEach(function (e) { (adj[e[0]] = adj[e[0]] || []).push(e[1]); (adj[e[1]] = adj[e[1]] || []).push(e[0]); });
+  var alive = {}, queue = [];
+  Object.keys(adj).forEach(function (k) { alive[k] = adj[k].length; if (alive[k] < 2) queue.push(k); });
+  rep.openEnds = queue.length;
+  while (queue.length) {
+    var kq = queue.pop();
+    if (alive[kq] === undefined) continue;
+    adj[kq].forEach(function (nb) { if (alive[nb] !== undefined) { alive[nb]--; if (alive[nb] < 2 && alive[nb] >= 0) queue.push(nb); } });
+    delete alive[kq];
+  }
+  rep.cyclic = Object.keys(alive).length >= 3;
+  rep.loops = rep.rects + rep.circles + (rep.cyclic ? 1 : 0);
+  return rep;
+}
+
+// a sketch feature: "var <name> = newSketch(context, id + "FID", { "sketchPlane" : ..., ... }); <drawing calls> skSolve(<name>);"
+// The drawing calls are kept as written so the preset can draw the same sketch again on a plane picked in the new model.
+function readSketch(block, out) {
+  var re = /(?:var\s+)?([A-Za-z_]\w*)\s*=\s*newSketch\s*\(\s*context\s*,\s*id\s*\+\s*"([^"]+)"\s*,\s*\{/g, m = re.exec(block);
+  if (!m) return null;
+  var open = block.indexOf('{', m.index + m[0].length - 1), close = matchClose(block, open);
+  if (close < 0) return null;
+  var allOpts = parseMapEntries(block.slice(open + 1, close)), planeEntry = null;
+  allOpts.forEach(function (e) { if (e.key === 'sketchPlane') planeEntry = e; });
+  var opts = allOpts.filter(function (e) { return e.key && e.key !== 'sketchPlane'; });
+  var paren = block.indexOf(')', close), end = block.indexOf(';', paren);
+  if (paren < 0 || end < 0) return null;
+  var rest = block.slice(end + 1), depth = 0, cut = rest.length;
+  for (var k = 0; k < rest.length; k++) {
+    var c = rest[k];
+    if (c === '"' || c === "'") { k = skipString(rest, k) - 1; continue; }
+    if (c === '{' || c === '(' || c === '[') depth++;
+    else if (c === '}' || c === ')' || c === ']') { if (depth === 0) { cut = k; break; } depth--; }
+  }
+  // the guess may be declared before the newSketch call inside this block (not in "rest"): look at the whole block for the names too
+  var raw = rest.slice(0, cut).trim();
+  var kg = keepSolverGuess(raw, (out && out.guesses) || {});
+  var geom = kg.body.match(/\bsk(?:LineSegment|Rectangle|Circle|Arc|EllipticalArc|Ellipse|Point|Polyline|Spline|Fit|Text|Image|Intersect|Use|Pattern)\w*\s*\(/g) || [];
+  var sk = { varName: m[1], opts: opts, planeText: planeEntry ? planeEntry.value : '', body: kg.body, hasGeom: geom.length > 0, guessDecls: kg.decls, guessMissing: kg.missing };
+  sk.geometry = sketchGeometry(sk);
+  return sk;
+}
+function canRedraw(f) { return !!(f.sketchLike && f.sketch && f.sketch.hasGeom); }
+
+// ---------- round 54j: keep / shed list (features, and only the values changed from the tool default) ----------
+function cleanFeatureName(nm) {
+  nm = String(nm == null ? '' : nm);
+  nm = nm.replace(/^#cabLabel\s+/, '');
+  if (nm === '#phLabel' || /^#phLabel\s*$/.test(nm)) return 'Pocket Hole';
+  return nm.replace(/\s*\(#count\)\s*$/, '');
+}
+var SCALAR_KINDS = { length: 1, angle: 1, int: 1, number: 1, bool: 1, string: 1, enum: 1 };
+function isScalarRow(row) { return !!(row && SCALAR_KINDS[row.kind]); }
+// true when this value is not known to be the tool's default (changed, or we have no default to compare)
+function isChangedFromDefault(row) { return isScalarRow(row) && row.isDefault !== true; }
+function displayValue(row) {
+  var c = row && row.cls || {};
+  if (c.kind === 'length' && c.q) return trim6(c.q.num) + ' in';
+  if (c.kind === 'angle' && c.q) return trim6(c.q.num) + ' deg';
+  if ((c.kind === 'int' || c.kind === 'number') && c.q) return trim6(c.q.num);
+  if (c.kind === 'bool') return c.val ? 'true' : 'false';
+  if (c.kind === 'string') return c.val === '' ? '(empty)' : String(c.val);
+  if (c.kind === 'enum') return String(c.member || '');
+  var t = String(row && row.text || '').replace(/\s+/g, ' ');
+  return t.length > 60 ? t.slice(0, 57) + '...' : t;
+}
+function overrideCaption(row, featureName) {
+  var lab = (row && row.label) || (row && row.key) || '';
+  var prefix = (featureName || '') + ' - ';
+  if (prefix !== ' - ' && lab.indexOf(prefix) === 0) lab = lab.slice(prefix.length);
+  if (!lab) lab = row && row.key || '';
+  return lab + ' = ' + displayValue(row);
+}
+
+
+
+// ---------- offline check: names the generated code uses but never defines (round 53: "Variable initialGuess... not found") ----------
+var FS_KEYWORDS = ['var','const','if','else','for','in','while','return','true','false','undefined','is','try','catch','silent','throw','function','new','continue','break','export','import','annotation','precondition','predicate','enum','type','as','returns','definition','context','id','const'];
+// names that come from the FeatureScript standard library (units, enums, constants) - the ones generated presets legitimately use bare
+var FS_STD = ['inch','inches','meter','millimeter','centimeter','foot','yard','degree','degrees','radian','unitless','second','PI','EntityType','GeometryType','BodyType','Query','ValueWithUnits','Context','Id','map','array','string','number','boolean','Vector','Plane','function','MeasureUnit',
+  'BooleanOperationType','ExtendType','SubfeatureId','ErrorStringEnum','ToolBodyType','NewBodyOperationType','SketchProjectionType','Mirror','Offset'];
+function undefinedNames(code, knownEnums, extraKnown) {
+  // 1. blank out strings and comments, so only code is looked at
+  var t = '', k, c;
+  for (k = 0; k < code.length; k++) {
+    c = code[k];
+    if (c === '"' || c === "'") { var e = skipString(code, k); t += '""'; k = e - 1; continue; }
+    if (c === '/' && code[k + 1] === '/') { while (k < code.length && code[k] !== '\n') k++; t += '\n'; continue; }
+    if (c === '/' && code[k + 1] === '*') { var e2 = code.indexOf('*/', k + 2); k = e2 < 0 ? code.length : e2 + 1; t += ' '; continue; }
+    t += c;
+  }
+  t = t.replace(/^\s*FeatureScript[^;]*;/, '').replace(/\bimport\s*\([^)]*\)\s*;?/g, '');
+  var em, ere = /\benum\s+[A-Za-z_]\w*\s*\{/g;                     // enum members are declared inside "enum Name { ... }"
+  while ((em = ere.exec(t))) { var ob = t.indexOf('{', em.index), cb = matchClose(t, ob); if (cb > 0) { t = t.slice(0, ob + 1) + t.slice(ob + 1, cb).replace(/[^\n]/g, ' ') + t.slice(cb); ere.lastIndex = ob + 1; } }
+  // 2. what is declared anywhere in the code
+  var declared = {}, m, re;
+  re = /\b(?:var|const|function|enum|export\s+enum|export\s+function|export\s+const|predicate)\s+([A-Za-z_]\w*)/g;
+  while ((m = re.exec(t))) declared[m[1]] = true;
+  re = /\b([A-Za-z_]\w*)\s+is\s+[A-Za-z_]/g;                      // parameters: "context is Context", "definition is map"
+  while ((m = re.exec(t))) declared[m[1]] = true;
+  re = /\bfunction\s*\(([^)]*)\)/g;                                 // untyped parameters of a function literal
+  while ((m = re.exec(t))) m[1].split(',').forEach(function (p) { p = p.trim().split(/\s+/)[0]; if (p) declared[p] = true; });
+  re = /\bcatch\s*\(\s*([A-Za-z_]\w*)\s*\)/g;
+  while ((m = re.exec(t))) declared[m[1]] = true;
+  re = /\bfor\s*\(\s*(?:var\s+)?([A-Za-z_]\w*)\s+in\b/g;
+  while ((m = re.exec(t))) declared[m[1]] = true;
+  re = /\bfor\s*\(\s*var\s+([A-Za-z_]\w*)\s*=/g;
+  while ((m = re.exec(t))) declared[m[1]] = true;
+  // enums written in "enum Name { ... }" blocks declare their member names after a dot: those are skipped below (preceded by a dot)
+  var known = {}; FS_KEYWORDS.concat(FS_STD, knownEnums || [], extraKnown || []).forEach(function (n) { known[n] = true; });
+  // 3. every bare name (not a call, not after a dot or ::, not before ::, not a map key before a colon) must be declared or known
+  var bad = {}, line = 1, last = 0;
+  re = /[A-Za-z_]\w*|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|\n/g;
+  while ((m = re.exec(t))) {
+    var w = m[0], p = m.index;
+    if (w === '\n') { line++; continue; }
+    if (/^\d/.test(w)) continue;
+    var before = t.slice(Math.max(0, p - 4), p).replace(/\s+$/, ''), after = t.slice(p + w.length, p + w.length + 3);
+    if (/\b(?:is|as)$/.test(before)) continue;                       // a type name after "is" / "as"
+    if (/\.$/.test(before) || /::$/.test(before) || /^\s*::/.test(after)) continue;
+    if (/^\s*\(/.test(after)) continue;                              // a call: functions are not checked here
+    if (declared[w] || known[w]) continue;
+    // "EnumName.MEMBER" with an enum the studios define (CabinetType.BASE ...)
+    if (/^\s*\./.test(after) && /^[A-Z]/.test(w)) continue;
+    // an annotation map key written without quotes (e.g. { "Name" : ... } is quoted, so nothing to skip) - unit names
+    if (/^(sqrt|meter|millimeter|centimeter|inch|inches|foot|yard|degree|degrees|radian|unitless|second)$/.test(w)) continue;
+    if (!bad[w]) bad[w] = line;
+  }
+  return Object.keys(bad).map(function (n) { return { name: n, line: bad[n] }; });
+}
+
+// ---------- tables built from our own studios (enum members, dialog pick filters) ----------
+var DEFAULT_FILTER = '(EntityType.VERTEX) || (EntityType.EDGE) || (EntityType.FACE) || (EntityType.BODY)';
+
+
+// ---------- reading compressed queries ("&1d2$eJx..." = hex length, then base64 of a zlib stream) ----------
+// a small inflate (no libraries), so the page can see which tool a compressed pick points at
+function inflateZlib(u8) {
+  var pos = 2, bitBuf = 0, bitCnt = 0, out = [];
+  function bits(n) { while (bitCnt < n) { bitBuf |= u8[pos++] << bitCnt; bitCnt += 8; } var v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return v; }
+  function build(lengths) {
+    var count = new Array(16).fill(0), offs = new Array(16).fill(0), syms = [], i;
+    for (i = 0; i < lengths.length; i++) count[lengths[i]]++;
+    count[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    for (i = 0; i < lengths.length; i++) if (lengths[i]) syms[offs[lengths[i]]++] = i;
+    return { count: count, syms: syms };
+  }
+  function decode(h) {
+    var code = 0, first = 0, index = 0;
+    for (var len = 1; len < 16; len++) {
+      code |= bits(1);
+      var c = h.count[len];
+      if (code - c < first) return h.syms[index + (code - first)];
+      index += c; first += c; first <<= 1; code <<= 1;
+    }
+    throw new Error('bad code');
+  }
+  var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  var fixedL = null, fixedD = null, final;
+  do {
+    final = bits(1);
+    var type = bits(2), lt, dt;
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      var len = u8[pos] | (u8[pos + 1] << 8); pos += 4;
+      for (var k = 0; k < len; k++) out.push(u8[pos++]);
       continue;
     }
-    if (!header.id) continue;
-    features.push({
-      id: header.id,
-      featureId: header.id,
-      type: header.type || "feature",
-      featureType: header.type || "feature",
-      name: header.name || header.type || "Feature",
-      suppressed: Boolean(header.suppressed),
-      namespace: header.ns && header.ns !== "-" ? header.ns : "",
-      toolTabName: header.toolTabName || "",
-      raw: chunk.trim(),
-      parameters: parametersFromBody(match[2]),
-    });
-  }
-  return features;
-}
-
-function parametersFromBody(body) {
-  const params = {};
-  const re = /"([^"]+)"\s*:\s*("(?:\\.|[^"\\])*"|true|false|-?\d+(?:\.\d+)?)/g;
-  let match;
-  while ((match = re.exec(body))) {
-    try {
-      params[match[1]] = JSON.parse(match[2]);
-    } catch {
-      params[match[1]] = match[2];
-    }
-  }
-  return params;
-}
-
-function asFeatures(input) {
-  if (typeof input === "string") return parseShow(input);
-  if (Array.isArray(input)) {
-    return input.map((feature) => ({
-      ...feature,
-      id: feature.id || feature.featureId,
-      featureId: feature.featureId || feature.id,
-      type: feature.type || feature.featureType,
-      featureType: feature.featureType || feature.type,
-      raw: feature.raw || "",
-      name: feature.name || feature.featureType || "Feature",
-    }));
-  }
-  if (input && Array.isArray(input.features)) return asFeatures(input.features);
-  return [];
-}
-
-function isSketch(feature) {
-  return SKETCH_TYPES.has(feature.type) || /sketch\(/i.test(feature.raw || "");
-}
-
-function isJob(feature) {
-  return JOB_TYPES.has(feature.type) || /job settings/i.test(feature.name || "");
-}
-
-function isRoom(feature) {
-  return ROOM_TYPES.has(feature.type) || /^room$/i.test(String(feature.name || "").trim());
-}
-
-function isVariable(feature) {
-  return feature.type === "assignVariable" || /assignVariable\(/.test(feature.raw || "");
-}
-
-function isRoot(feature) {
-  return feature.type === "cabinetShape" && !feature.suppressed;
-}
-
-function plainCopyable(feature) {
-  const type = feature?.type || feature?.featureType || "";
-  const name = feature?.name || type || "Feature";
-  if (DERIVED_TYPES.has(type)) {
-    return { ok: false, why: "a derived or imported part cannot be copied into a preset" };
-  }
-  if (PLAIN_TYPES.has(type)) return { ok: true };
-  if (!feature?.namespace && !TABLES.featureTabs[type] && !isSketch(feature) && !isVariable(feature) && !isJob(feature) && !isRoom(feature) && !isRoot(feature)) {
-    return { ok: false, why: `${name} is a Part Studio feature the preset cannot rebuild` };
-  }
-  return { ok: true };
-}
-
-function idsMentioned(feature, known) {
-  const found = new Set();
-  const text = feature.raw || "";
-  const ordered = [...known].sort((a, b) => b.length - a.length);
-  for (const id of ordered) {
-    if (id === feature.id) continue;
-    let from = 0;
-    while (from <= text.length) {
-      const at = text.indexOf(id, from);
-      if (at < 0) break;
-      const before = at === 0 ? "" : text[at - 1];
-      const after = text[at + id.length] || "";
-      if (!/[A-Za-z0-9_]/.test(before) && !/[A-Za-z0-9_]/.test(after)) found.add(id);
-      from = at + Math.max(id.length, 1);
-    }
-  }
-  return found;
-}
-
-function variableName(feature) {
-  const fromParam = feature.parameters?.variableName || feature.parameters?.name;
-  if (typeof fromParam === "string" && fromParam) return fromParam.replace(/^#/, "");
-  const match = String(feature.raw || "").match(/"variableName"\s*:\s*"([^"]+)"/);
-  if (match) return match[1].replace(/^#/, "");
-  const named = String(feature.name || "").replace(/^#/, "");
-  return named || "";
-}
-
-function variableValue(feature) {
-  if (feature.parameters && "value" in feature.parameters && feature.parameters.variableName) {
-    return feature.parameters.value;
-  }
-  const match = String(feature.raw || "").match(/"value"\s*:\s*("(?:\\.|[^"\\])*"|true|false|-?\d+(?:\.\d+)?)/);
-  if (!match) return "";
-  try {
-    return JSON.parse(match[1]);
-  } catch {
-    return match[1];
-  }
-}
-
-function readsVariable(feature, name) {
-  if (!name) return false;
-  const text = feature.raw || "";
-  return text.includes(`#${name}`) || text.includes(`"${name}"`);
-}
-
-function cabinetNumber(root, ordinal) {
-  if (root.parameters?.overrideNumber === true || root.parameters?.overrideNumber === "true") {
-    const typed = String(root.parameters.cabinetNumber || "").trim();
-    if (typed) return typed;
-  }
-  return String(ordinal);
-}
-
-function cabinetTitle(root) {
-  return String(root.parameters?.cabinetName || root.name || "Cabinet").trim() || "Cabinet";
-}
-
-function groupCabinets(input) {
-  const features = asFeatures(input).filter((feature) => feature.id && !feature.suppressed);
-  const byId = new Map(features.map((feature) => [feature.id, feature]));
-  const known = new Set(byId.keys());
-  const refs = new Map();
-  for (const feature of features) refs.set(feature.id, idsMentioned(feature, known));
-
-  const roots = features.filter(isRoot);
-  const owners = new Map();
-  for (const feature of features) owners.set(feature.id, new Set());
-  for (const root of roots) owners.get(root.id).add(root.id);
-
-  let moved = true;
-  while (moved) {
-    moved = false;
-    for (const feature of features) {
-      if (isSketch(feature) || isJob(feature) || isRoom(feature) || isVariable(feature) || isRoot(feature)) continue;
-      const mine = owners.get(feature.id);
-      for (const ref of refs.get(feature.id) || []) {
-        for (const rootId of owners.get(ref) || []) {
-          if (!mine.has(rootId)) {
-            mine.add(rootId);
-            moved = true;
-          }
-        }
-      }
-    }
-  }
-
-  const warnings = [];
-  for (const feature of features) {
-    if (isSketch(feature) || isJob(feature) || isRoom(feature) || isVariable(feature) || isRoot(feature)) continue;
-    const mine = owners.get(feature.id);
-    if (mine.size === 1) continue;
-    warnings.push({
-      featureId: feature.id,
-      name: feature.name,
-      reason: mine.size > 1
-        ? `${feature.name} is tied to more than one cabinet, so it was left out of every preset.`
-        : `${feature.name} is not tied to a cabinet, so it was left out.`,
-    });
-  }
-
-  const sketchUsers = new Map();
-  for (const sketch of features.filter(isSketch)) sketchUsers.set(sketch.id, new Set());
-  for (const feature of features) {
-    if (isSketch(feature)) continue;
-    const mine = [...(owners.get(feature.id) || [])];
-    if (mine.length !== 1) continue;
-    for (const ref of refs.get(feature.id) || []) {
-      if (sketchUsers.has(ref)) sketchUsers.get(ref).add(mine[0]);
-    }
-  }
-
-  const cabinets = roots.map((root, index) => {
-    const ordinal = index + 1;
-    const number = cabinetNumber(root, ordinal);
-    const name = cabinetTitle(root);
-    const members = features.filter((feature) => {
-      if (isJob(feature) || isRoom(feature) || isSketch(feature) || isVariable(feature)) return false;
-      return owners.get(feature.id)?.size === 1 && owners.get(feature.id).has(root.id);
-    });
-    const sketchIds = [];
-    for (const [sketchId, users] of sketchUsers) {
-      if (users.has(root.id)) sketchIds.push(sketchId);
-    }
-    const shared = sketchIds.filter((id) => sketchUsers.get(id).size > 1);
-    const notes = [];
-    if (shared.length) {
-      notes.push(`Shares ${shared.length} sketch${shared.length === 1 ? "" : "es"} with another cabinet; the preset draws its own copy.`);
-    }
-    const firstIndex = features.findIndex((feature) => feature.id === root.id);
-    const varFeatures = features.filter(isVariable);
-    const chosenVars = [];
-    if (roots.length === 1) {
-      chosenVars.push(...varFeatures);
+    if (type === 1) {
+      if (!fixedL) { var fl = []; for (var q = 0; q < 288; q++) fl.push(q < 144 ? 8 : q < 256 ? 9 : q < 280 ? 7 : 8); fixedL = build(fl); fixedD = build(new Array(30).fill(5)); }
+      lt = fixedL; dt = fixedD;
     } else {
-      const needed = new Set();
-      const consider = [...members, ...sketchIds.map((id) => byId.get(id))];
-      for (const feature of consider) {
-        if (!feature) continue;
-        for (const variable of varFeatures) {
-          const varName = variableName(variable);
-          if (readsVariable(feature, varName)) needed.add(varName);
+      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4, ord = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Array(19).fill(0), i2;
+      for (i2 = 0; i2 < hclen; i2++) cl[ord[i2]] = bits(3);
+      var ch = build(cl), ls = [];
+      while (ls.length < hlit + hdist) {
+        var sym = decode(ch);
+        if (sym < 16) ls.push(sym);
+        else { var rep, val = 0; if (sym === 16) { val = ls[ls.length - 1]; rep = 3 + bits(2); } else if (sym === 17) rep = 3 + bits(3); else rep = 11 + bits(7); while (rep--) ls.push(val); }
+      }
+      lt = build(ls.slice(0, hlit)); dt = build(ls.slice(hlit));
+    }
+    for (;;) {
+      var sy = decode(lt);
+      if (sy < 256) out.push(sy);
+      else if (sy === 256) break;
+      else { sy -= 257; var l = LB[sy] + bits(LE[sy]), ds = decode(dt), d = DB[ds] + bits(DE[ds]); for (var z = 0; z < l; z++) out.push(out[out.length - d]); }
+    }
+  } while (!final);
+  return out;
+}
+function b64bytes(s) {
+  var tbl = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', out = [], buf = 0, n = 0;
+  s = s.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  for (var i = 0; i < s.length; i++) { buf = (buf << 6) | tbl.indexOf(s[i]); n += 6; if (n >= 8) { n -= 8; out.push((buf >> n) & 255); } }
+  return out;
+}
+var decodeCache = {};
+// text a pick "contains": itself plus every compressed piece opened up
+function pickText(x) {
+  if (decodeCache[x] !== undefined) return decodeCache[x];
+  var t = x, re = /"&[0-9a-fA-F]+\$([A-Za-z0-9+\/_=-]+)"/g, m;
+  while ((m = re.exec(x)) !== null) {
+    try { t += ' ' + String.fromCharCode.apply(null, inflateZlib(b64bytes(m[1]))); } catch (e) { /* leave it as it is */ }
+  }
+  decodeCache[x] = t;
+  return t;
+}
+
+
+// does the pick point at geometry made inside the preset? Yes if it mentions a ticked tool and no tool that is left out
+// (a sketch region on a ticked tool's face mentions both: it is still the sketch's, so it stays an outside pick)
+function isInner(x, includedFids, allFids) {
+  var t = pickText(x);
+  var hasIn = includedFids.some(function (fid) { return t.indexOf(fid) >= 0; });
+  if (!hasIn) return false;
+  var out = (allFids || []).some(function (fid) { return includedFids.indexOf(fid) < 0 && t.indexOf(fid) >= 0; });
+  return !out;
+}
+
+// ---------- the model the page shows ----------
+// rows for one feature: every entry classified. Query rows keep their elements; which are "external" (point outside the
+// preset's own tools) is worked out in generate(), because it depends on which tools are ticked.
+function buildRows(f, tables) {
+  var rows = [];
+  for (var i = 0; i < f.entries.length; i++) {
+    var e = f.entries[i];
+    if (e.raw || !e.key) continue;
+    var cls = classify(e.value, f.qdefs);
+    var row = { key: e.key, kind: cls.kind, text: e.value, cls: cls, expose: null, label: f.name + ' - ' + e.key, note: '' };
+    if (cls.kind === 'query') row.els = queryElements(cls.inl);
+    else if (cls.kind === 'array') {
+      var inner = e.value.trim().slice(1, -1);
+      row.hasPicks = /qCompressed|qSketch|qCreatedBy|\w+_query/.test(inlineQueries(inner, f.qdefs));
+      row.itemCount = splitTop(inner).filter(function (x) { return x.trim(); }).length;
+      if (row.hasPicks) {
+        row.kind = 'pickArray';
+        row.arrQ = [];
+        splitTop(inner).forEach(function (it) {
+          it = it.trim();
+          if (it[0] !== '{') return;
+          parseMapEntries(it.slice(1, -1)).forEach(function (en) {
+            if (!en.key) return;
+            var c2 = classify(en.value, f.qdefs);
+            if (c2.kind === 'query') row.arrQ.push({ key: en.key, els: queryElements(c2.inl) });
+          });
+        });
+      }
+    } else if (cls.kind === 'enum') {
+      row.canExpose = !!(tables && tables.enums && tables.enums[cls.enumName]);
+      if (!row.canExpose) row.note = 'enum not in my table: stays baked';
+    }
+    if (cls.kind !== 'query') setDefault(row, f, tables);
+    rows.push(row);
+  }
+  if (f.fn === 'assignVariable') variableRows(f, rows);
+  return rows;
+}
+// round 54k_e: a Variable feature shows as its own NAME with just two rows: the name and the value. The value's box is labelled with the variable's
+// name ("Height"), a box for the name itself starts with the old name, and every other field of the feature (angleValue, anyValue, row*, column*,
+// conversionFactor ...) is hidden (it is still written out as it was).
+function variableRows(f, rows) {
+  var nameRow = null, valRow = null, typ = '';
+  rows.forEach(function (r) { if (r.key === 'name') nameRow = r; if (r.key === 'variableType' && r.cls) typ = r.cls.member || ''; });
+  var byType = { LENGTH: 'lengthValue', ANGLE: 'angleValue', NUMBER: 'numberValue', ANY: 'anyValue' };
+  // the real Variable feature has one value field per type (lengthValue / angleValue / numberValue / anyValue) chosen by variableType; "value" is unused there
+  if (typ && byType[typ]) rows.forEach(function (r) { if (r.key === byType[typ]) valRow = r; });
+  if (!valRow) rows.forEach(function (r) { if (r.key === 'value') valRow = r; });
+  var m = nameRow && nameRow.cls && nameRow.cls.kind === 'string' ? nameRow.cls.val : '';
+  f.varName = m || null;
+  if (m && /###|#name|#value/.test(f.name)) f.name = 'Variable ' + m;
+  rows.forEach(function (r) {
+    r.hidden = (r !== nameRow && r !== valRow);
+    if (r === valRow) { r.label = m || 'Variable'; r.isDefault = false; r.isVarValue = true; }
+    else if (r === nameRow) { r.label = (m || 'Variable') + ' (variable name)'; r.isDefault = false; }
+  });
+  if (nameRow) nameRow.hidden = false;
+  if (valRow) f.varValueKey = valRow.key;
+}
+// the tool's own default for this value (from the tool's dialog spec): isDefault true / false / null (not known), defText = what to write to go back to it
+function setDefault(row, f, tables) {
+  row.isDefault = null; row.defText = null; row.defShown = '';
+  var d = tables && tables.defaults && f.fn && tables.defaults[f.fn] && tables.defaults[f.fn][row.key];
+  if (!d) return;
+  var c = row.cls;
+  if (c.kind === 'length' && d.t === 'len') { row.isDefault = Math.abs(c.q.num - d.v) < 1e-5; row.defText = trim6(d.v) + ' * inch'; row.defShown = trim6(d.v) + ' in'; }
+  else if (c.kind === 'angle' && d.t === 'ang') { row.isDefault = Math.abs(c.q.num - d.v) < 1e-5; row.defText = trim6(d.v) + ' * degree'; row.defShown = trim6(d.v) + ' deg'; }
+  else if ((c.kind === 'int' || c.kind === 'number') && (d.t === 'int' || d.t === 'num')) { row.isDefault = Math.abs(c.q.num - d.v) < 1e-9; row.defText = trim6(d.v); row.defShown = trim6(d.v); }
+  else if (c.kind === 'bool' && d.t === 'bool') { row.isDefault = c.val === d.v; row.defText = d.v ? 'true' : 'false'; row.defShown = row.defText; }
+  else if (c.kind === 'string' && d.t === 'str') { row.isDefault = c.val === d.v; row.defText = jsq(d.v); row.defShown = d.v === '' ? '(empty)' : d.v; }
+  else if (c.kind === 'enum' && d.t === 'enum') { row.isDefault = c.member === d.v; row.defText = (c.ns || '') + c.enumName + '.' + d.v; row.defShown = d.v; }
+}
+// what a query row means with the tools that are ticked: 'pick' (needs a pick in the new model), 'baked' (points at a
+// tool inside the preset), 'empty'
+function queryStatus(row, includedFids, allFids) {
+  var ext = [], inn = [];
+  (row.els || []).forEach(function (x) {
+    (isInner(x, includedFids, allFids) ? inn : ext).push(x);
+  });
+  return { ext: ext, inn: inn, status: ext.length ? 'pick' : (inn.length ? 'baked' : 'empty') };
+}
+// a list with picks: 'inner' if any pick in it points at geometry made by a ticked tool (then the list stays locked as built),
+// 'pick' if it has outside picks only, 'none' otherwise
+function arrayStatus(row, includedFids, allFids) {
+  var ext = 0, inn = 0;
+  (row.arrQ || []).forEach(function (q) {
+    q.els.forEach(function (x) { if (isInner(x, includedFids, allFids)) inn++; else ext++; });
+  });
+  return { ext: ext, inn: inn, status: inn ? 'inner' : (ext ? 'pick' : 'none') };
+}
+function isExposed(row, qs) {
+  if (row.kind === 'query') { if (row.expose === null || row.expose === undefined) return qs.status === 'pick' && row.key !== 'roomRef'; return !!row.expose; }
+  if (row.kind === 'pickArray') { if (qs && qs.status !== 'pick') return false; return row.expose === null || row.expose === undefined ? true : !!row.expose; }
+  return !!row.expose;
+}
+
+// ---------- writing the Feature Studio ----------
+function bakedValue(row, f) {
+  var c = row.cls;
+  if (c.kind === 'length') return trim6(c.q.num) + ' * inch';
+  if (c.kind === 'angle') return trim6(c.q.num) + ' * degree';
+  if (c.kind === 'int' || c.kind === 'number') return trim6(c.q.num);
+  return inlineQueries(row.text, f.qdefs);
+}
+function trim6(x) { return String(Math.round(x * 1e6) / 1e6); }
+
+// ---------- round 54: the plan outline of a redrawn sketch, and the offline "is everything filled" check ----------
+// Cabinet Shape needs ONE closed sketch region for its outline. A pick copied from the Part Studio (a compressed "face" pick) did not find the
+// region of the sketch the preset draws again (browser test: "Select the plan outline (a closed sketch region)." and 0 parts). So the preset asks
+// the new sketch for its own regions at run time: qSketchRegion(id + "<sketch id>", true) (true = leave out regions inside other regions;
+// Cabinet Shape then takes the biggest one, as it does for a sketch picked from the feature list).
+var OUTLINE_KEY_OF = { TOP: 'plan', END: 'endSketch', FACE: 'faceSketch' };
+var OUTLINE_LABEL = { plan: 'Plan outline', endSketch: 'End sketch', faceSketch: 'Face sketch' };
+function shapeFromOf(rows) { // 'TOP' | 'END' | 'FACE' (the tool's default is TOP)
+  for (var i = 0; i < rows.length; i++) if (rows[i].key === 'shapeFrom' && rows[i].cls && rows[i].cls.kind === 'enum') return rows[i].cls.member;
+  return 'TOP';
+}
+// does the drawing code make at least one closed shape (a rectangle, circle, ellipse, or 3+ lines / arcs / a polyline)? A guess from the text.
+function sketchHasClosedShape(sk) {
+  if (!sk || !sk.body) return false;
+  if (/\bsk(?:Rectangle|Circle|Ellipse|Polyline|Spline|Fit)\w*\s*\(/.test(sk.body)) return true;
+  return (sk.body.match(/\bsk(?:LineSegment|Arc|EllipticalArc)\w*\s*\(/g) || []).length >= 3;
+}
+// the redrawn sketches (position in the ticked list < before) that a pick points at
+function redrawnSketchesOf(els, inc, before) {
+  var out = [];
+  inc.forEach(function (x, ix) {
+    if (ix >= before || !x.f.sketchLike) return;
+    if (els.some(function (e) { return pickText(e).indexOf(x.f.fid) >= 0; })) out.push({ x: x, ix: ix });
+  });
+  return out;
+}
+// what each tool needs picked or it throws (from the tools' own "Select ..." / "Pick ..." errors); the check is on the code the preset writes
+var NEEDS_PICK = {
+  cabinetFaceFrame: [['face', 'Select the front face of a face frame blank']],
+  cabinetMidSplit: [['splitEdges', 'Pick the opening edge']],
+  cabinetObstacle: [['cabinet', 'Pick any part of the cabinet'], ['obstacle', 'Pick the obstacle']],
+  cabinetPocketHole: [['pocketFace', 'Pick the faces the screws go into']],
+  cabinetDxfToOrigin: [['originPoint', 'Click the corner that goes to the origin']]
+};
+function isEmptyValue(v) { return v === undefined || /^\s*(qNothing\s*\(\s*\)|qUnion\s*\(\s*\[\s*\]\s*\)|\[\s*\])\s*$/.test(v); }
+// calls: [{ f, vals: {key: written text}, shapeFrom }] -> PROBLEM notes for every needed pick the preset leaves empty
+function checkNeededPicks(calls) {
+  var out = [];
+  calls.forEach(function (c) {
+    var need = (c.f.fn === 'cabinetShape') ? [[OUTLINE_KEY_OF[c.shapeFrom] || 'plan', 'Select the ' + (OUTLINE_LABEL[OUTLINE_KEY_OF[c.shapeFrom] || 'plan']).toLowerCase() + ' (a closed sketch region)']] : (NEEDS_PICK[c.f.fn] || []);
+    need.forEach(function (n) {
+      if (isEmptyValue(c.vals[n[0]]))
+        out.push('PROBLEM: "' + c.f.name + '" needs "' + n[0] + '" (' + n[1] + ') but this preset leaves it empty, so it will stop with that error and make no parts. Tick the box for it in the details, or tick the sketch it comes from.');
+    });
+  });
+  return out;
+}
+
+
+// Feature Studio cannot use Part Studio-only names (the Part Studio's "build" function, a PartStudioData pick, "lookup").
+// Round 54b: Job Settings wrote earlierStudio : { "buildFunction" : build, "configuration" : {}, "partQuery" : qUnion([]) } as PartStudioData
+// and Onshape rejected the Feature Studio with "Variable build not found". Those values are left out of the call so the tool default is used.
+function isPartStudioBound(v) {
+  return /\bas\s+PartStudioData\b/.test(v) || /"buildFunction"\s*:/.test(String(v));
+}
+function exprUndefinedNames(expr, knownEnums, extraKnown) {
+  var stub = 'FeatureScript 3132;\nexport function _check(context is Context, id is Id, definition is map)\n{\n    const _v = ' + expr + ';\n}\n';
+  return undefinedNames(stub, knownEnums, extraKnown).filter(function (u) { return u.name !== '_check' && u.name !== '_v'; });
+}
+function rewritePartStudioExpr(val) {
+  // lookup('Panel') and #Panel work in a Part Studio Show, not in a Feature Studio. Use the variable of the same name.
+  if (val == null) return val;
+  var t = String(val);
+  t = t.replace(/\blookup\s*\(\s*(['"])([^'"]+)\1\s*\)/g, 'getVariable(context, "$2")');
+  // a #Name in an expression (not inside a string) is the Part Studio shorthand for that variable
+  t = t.replace(/(['"])(?:\\.|[^\\])*?\1|#[A-Za-z_][A-Za-z0-9_]*/g, function (w) {
+    if (w.charAt(0) === '#') return 'getVariable(context, ' + jsq(w.slice(1)) + ')';
+    return w;
+  });
+  return t;
+}
+function unsafeCallValue(val, knownEnums, extraKnown) {
+  if (val == null || String(val).trim() === '') return [];
+  if (isPartStudioBound(val)) return [{ name: 'build', line: 1 }];
+  if (/\blookup\s*\(/.test(String(val))) return [{ name: 'lookup', line: 1 }];
+  return exprUndefinedNames(val, knownEnums, extraKnown);
+}
+
+
+// ---------- round 54d: edge picks that point at a redrawn sketch's lines (Cabinet Shape faces / ends / backs ...) ----------
+// Onshape's saved query text spells a sketch line as: queryType SKETCH_ENTITY, operationId <sketch id>.wireOp, sketchEntityId <line id>. A string there is
+// written as S<length>[.<length>...]$<text>: the lengths are those of the pieces between dots, the dots themselves are left out.
+function readSavedString(text, fieldName) { // the string after the field name, dots put back; null if not found
+  var i = text.indexOf('$' + fieldName);
+  if (i < 0) return null;
+  var rest = text.slice(i + 1 + fieldName.length);
+  // the value follows the type tags: skip "B2$IdA1" style tags up to the first S<lengths>$
+  var m = /S([0-9a-f]+(?:\.[0-9a-f]+)*)\$/.exec(rest);
+  if (!m) return null;
+  var pos = m.index + m[0].length, pieces = m[1].split('.'), out = [];
+  for (var k = 0; k < pieces.length; k++) { var n = parseInt(pieces[k], 16); out.push(rest.substr(pos, n)); pos += n; }
+  return out.join('.');
+}
+// -> { fid, entity } when the pick is one line of a sketch (id <fid>.wireOp), else null
+function decodeSketchLinePick(pickText) {
+  // a plain sketch-line pick holds exactly one query (a region or a derived pick nests more, and is not mapped)
+  if (!/\$SKETCH_ENTITY/.test(pickText) || !/\$EDGE/.test(pickText) || (pickText.match(/\$queryType/g) || []).length !== 1 || /disambiguationData/.test(pickText)) return null;
+  var op = readSavedString(pickText, 'operationId'), ent = readSavedString(pickText, 'sketchEntityId');
+  if (!op || !ent) return null;
+  var mm = /^(.+)\.wireOp$/.exec(op);
+  if (!mm || mm[1].indexOf('.') >= 0) return null;
+  return { fid: mm[1], entity: ent };
+}
+// round 54j: any plain pick of one sketch entity (an edge or a vertex), with the whole id of the sketch (it can have several parts: Face Frame
+// opening markers are <face frame id>.openMark.op1). -> { comps: [id parts], fid: first part, entity, type: 'EDGE' | 'VERTEX' } or null
+function decodeSketchEntityPick(pickText) {
+  if (!/\$SKETCH_ENTITY/.test(pickText) || (pickText.match(/\$queryType/g) || []).length !== 1 || /disambiguationData/.test(pickText)) return null;
+  var type = /\$VERTEX/.test(pickText) ? 'VERTEX' : (/\$EDGE/.test(pickText) ? 'EDGE' : null);
+  var op = readSavedString(pickText, 'operationId'), ent = readSavedString(pickText, 'sketchEntityId');
+  if (!type || !op || !ent) return null;
+  var comps = op.split('.');
+  if (comps.length < 2 || comps[comps.length - 1] !== 'wireOp') return null;
+  comps.pop();
+  return { comps: comps, fid: comps[0], entity: ent, type: type };
+}
+// the standard plane a saved plane pick names (Top / Front / Right), or ''
+function planeNameOf(planeText) {
+  var t = pickText(planeText), o = /\$DUMMY/.test(t) ? readSavedString(t, 'operationId') : null, m = o && /^(Top|Front|Right)\.planeOp$/.exec(o);
+  return m ? m[1] : '';
+}
+// round 54j: the plane a sketch is drawn on when the Part Studio drew it on a mate connector made inside its own feature (Steps Sketch 5).
+// round 54j_e: the mate connector tool is NOT run any more (it stopped inside Onshape with a bare "Execution error" and no reason). The plane is
+// worked out directly from the same two picks with plain math (FN_mcPlane, see FS_MCPLANE): origin = the picked end point, Z = the picked line's own
+// direction, Y = the normal of the plane the line's sketch is drawn on, X = Y x Z. Checked against Onshape's own answer for the Steps (read from the
+// Testing "TEST steps preset" tab, round 54j_e): origin (-30, 0, 0) in, X = +X, Z = -Y; Sketch 5 plane = the same.
+// Only the settings the math covers are accepted: origin ON a line with a POINT inference and the end point as second pick, no realign, no flip,
+// secondary axis PLUS_X, no turn; a move (translationX / Y / Z) is applied along the mate connector's own X / Y / Z. Anything else -> not ok
+// (the plane box stays required, with a plain note).
+// opts: { who: 'Sketch 5', param: 'p2_plane' } (for the messages)
+// -> { ok, lines (statements that leave the plane in <planeVar>), from: 'Sketch 4' } or { ok: false, why }
+function mateConnectorCall(sub, inc, fi, tables, opts) {
+  opts = opts || {};
+  var who = opts.who || 'The sketch', param = opts.param || 'plane', planeVar = opts.planeVar || 'planeV';
+  var rows = buildRows(sub, tables), pre = [], from = [], bad = '', V = {}, picks = {};
+  var isZero = function (t) { return /^\s*0(\.0+)?\s*\*\s*\w+\s*$/.test(t) || /^\s*0(\.0+)?\s*$/.test(t); };
+  rows.forEach(function (row) {
+    if (bad) return;
+    if (row.kind === 'query') {
+      var els = row.els || [], outs = [], saved = [], names = [], types = [];
+      els.forEach(function (el) {
+        var d = decodeSketchEntityPick(pickText(el)), tg = null;
+        if (d && d.comps.length === 1) inc.forEach(function (y, iy) { if (iy < fi && y.f.sketchLike && y.f.fid === d.fid) tg = y; });
+        if (!tg) { bad = 'its "' + row.key + '" pick is not a line or point of a sketch the preset draws'; return; }
+        if (from.indexOf(tg.f.name) < 0) from.push(tg.f.name);
+        outs.push('FN_skEnt(context, id + ' + jsq(d.fid) + ', EntityType.' + d.type + ', ' + jsq(d.entity) + ')');
+        saved.push(el); types.push(d.type);
+        names.push((d.type === 'VERTEX' ? 'point ' : 'line ') + d.entity + ' of ' + tg.f.name);
+      });
+      if (bad) return;
+      if (outs.length) {
+        var mv = 'mc_' + row.key;
+        pre.push('var ' + mv + ' = qUnion([' + outs.join(', ') + ']);',
+                 'if (isQueryEmpty(context, ' + mv + '))',
+                 '    ' + mv + ' = qUnion([' + saved.join(', ') + ']);',
+                 'if (isQueryEmpty(context, ' + mv + '))',
+                 '    throw regenError(' + jsq(who + ': the plane it is drawn on could not be worked out - its "' + row.key + '" pick (' + names.join(', ') + ') was not found in the sketch the preset drew. Pick a plane or mate connector for it.') + ', ["' + param + '"]);');
+        picks[row.key] = { v: mv, types: types };
+      }
+    } else V[row.key] = bakedValue(row, sub);
+  });
+  if (bad) return { ok: false, why: bad };
+  if (!from.length) return { ok: false, why: 'it is not placed on a sketch line the preset draws' };
+  var need = function (k, re) { return V[k] !== undefined && re.test(V[k]); };
+  if (!need('originType', /ON_ENTITY$/)) return { ok: false, why: 'its origin type is not "on entity"' };
+  if (!need('entityInferenceType', /\.POINT$/)) return { ok: false, why: 'its inference is not "point"' };
+  if (!picks.originQuery || picks.originQuery.types.length !== 1 || picks.originQuery.types[0] !== 'EDGE') return { ok: false, why: 'its origin is not one sketch line' };
+  if (!picks.secondaryOriginQuery || picks.secondaryOriginQuery.types.length !== 1 || picks.secondaryOriginQuery.types[0] !== 'VERTEX') return { ok: false, why: 'its second pick is not one end point of that line' };
+  if (V.realign !== 'false') return { ok: false, why: 'it is realigned' };
+  if (V.flipPrimary !== 'false') return { ok: false, why: 'its primary axis is flipped' };
+  if (!need('secondaryAxisType', /\.PLUS_X$/)) return { ok: false, why: 'its secondary axis is not +X' };
+  if (V.specifyNormal === 'true') return { ok: false, why: 'it has a typed normal' };
+  var tr = V.transform === 'true' ? ['translationX', 'translationY', 'translationZ'].map(function (k) { return V[k] || '0 * inch'; }) : ['0 * inch', '0 * inch', '0 * inch'];
+  if (V.transform === 'true' && !isZero(V.rotation || '0 * degree')) return { ok: false, why: 'it is turned about an axis' };
+  var out = pre.slice();
+  out.push(planeVar + ' = FN_mcPlane(context, ' + picks.originQuery.v + ', ' + picks.secondaryOriginQuery.v + ', ' + tr.join(', ') + ', ' + jsq(who) + ', ["' + param + '"]);');
+  return { ok: true, lines: out, from: from.join(' / ') };
+}
+// ---------- round 54f: list items from an older tool version ----------
+// A tool reads every field of each list item (rooms, mid stile members, interior items ...). A Show code made with an OLDER version of the tool
+// (e.g. the cabinet library's) can lack fields the current tool needs, and then the tool fails with a bare "Error regenerating". Each item gets the
+// missing fields from the current tool's own defaults.
+// ---------- round 54k: size variables ----------
+// The sketches Cabinet Shape builds from (the plan, and the side profile) are drawn by the preset from explicit point positions that come from
+// size variables. Every distinct X position and every distinct Y position of the sketch is a "level". The level nearest the sketch origin stays
+// put (the anchor); the farthest is the overall size (plan: width / depth; side profile: height, and its width shares the plan's variable when the
+// sizes match); the ones in between are numbered from the anchor (width1.., depth1.., height1.., run1..). At run time each one is read from a
+// variable named <prefix><name> (a Variable feature above the preset, or a Variable Studio); one that is not there keeps the drawn size, and a
+// level in between that is not there moves in proportion with its overall size. Line positions are then worked out from the levels, so lines
+// stay straight and joined; the sketch's own dimensions and equal / parallel constraints are left out (the sizes come from the variables).
+var SIZE_KEEP_CONSTRAINTS = { COINCIDENT: true, HORIZONTAL: true, VERTICAL: true };
+function guessNumbers(sk) { // id -> [numbers] from the solver guesses copied from the paste
+  var out = {};
+  (sk.guessDecls || []).forEach(function (g) {
+    var re = /"((?:[^"\\]|\\.)*)"\s*:\s*\[([^\]]*)\]/g, m;
+    while ((m = re.exec(g.text)) !== null) {
+      var nums = m[2].split(',').map(function (x) { return Number(x.trim()); });
+      if (nums.every(function (x) { return isFinite(x); })) out[m[1]] = nums;
+    }
+  });
+  return out;
+}
+function sizeCallsOf(body) { // every sk...( ... ); in the body -> { fn, s (start index), e (index after ;), args: [..], map }
+  var out = [], k = 0, re = /^sk([A-Za-z]+)\s*\(/;
+  while (k < body.length) {
+    var ch = body[k];
+    if (ch === '"' || ch === "'") { k = skipString(body, k); continue; }
+    if (ch === '/' && body[k + 1] === '/') { var nl = body.indexOf('\n', k); k = nl < 0 ? body.length : nl; continue; }
+    var m = (ch === 's' && (k === 0 || !/[\w.]/.test(body[k - 1]))) ? re.exec(body.slice(k, k + 60)) : null;
+    if (!m) { k++; continue; }
+    var open = k + m[0].length - 1, close = matchClose(body, open);
+    if (close < 0) break;
+    var e = close + 1;
+    while (e < body.length && /[ \t]/.test(body[e])) e++;
+    if (body[e] === ';') e++;
+    var args = splitTop(body.slice(open + 1, close)).map(function (x) { return x.trim(); });
+    out.push({ fn: 'sk' + m[1], s: k, e: e, args: args });
+    k = e;
+  }
+  return out;
+}
+// -> { ok, why, ents: [{ id, fn, pts: { start:[u,v], end:[u,v] } | { firstCorner, secondCorner } | { position } }] }
+function sizeEntities(sk) {
+  var gs = guessNumbers(sk), ents = [], why = '';
+  sizeCallsOf(sk.body).forEach(function (c) {
+    if (why) return;
+    if (c.fn === 'skConstraint' || c.fn === 'skSolve' || c.fn === 'skSetInitialGuess') return;
+    var idm = /^"((?:[^"\\]|\\.)*)"$/.exec(c.args[1] || ''), map = c.args[2] || '';
+    if (!idm) { why = 'a ' + c.fn + ' with no plain name'; return; }
+    var id = idm[1], g = gs[id];
+    if (c.fn === 'skLineSegment') {
+      var s = readVec2(entryOf(map, 'start')), e = readVec2(entryOf(map, 'end'));
+      if ((!s || !e) && g && g.length === 6) { s = [g[0] + g[4] * g[2], g[1] + g[4] * g[3]]; e = [g[0] + g[5] * g[2], g[1] + g[5] * g[3]]; }
+      if (!s || !e) { why = 'line ' + id + ' has no position'; return; }
+      ents.push({ id: id, fn: c.fn, pts: { start: s, end: e }, construction: /"construction"\s*:\s*true/.test(map) });
+    } else if (c.fn === 'skRectangle') {
+      var a = readVec2(entryOf(map, 'firstCorner')), b = readVec2(entryOf(map, 'secondCorner'));
+      if (!a || !b) { why = 'rectangle ' + id + ' has no corners'; return; }
+      ents.push({ id: id, fn: c.fn, pts: { firstCorner: a, secondCorner: b } });
+    } else if (c.fn === 'skPoint') {
+      var p = readVec2(entryOf(map, 'position'));
+      if (!p && g && g.length === 2) p = [g[0], g[1]];
+      if (!p) { why = 'point ' + id + ' has no position'; return; }
+      ents.push({ id: id, fn: c.fn, pts: { position: p } });
+    } else why = 'it has a ' + c.fn.replace(/^sk/, '').toLowerCase() + ' (only straight lines, rectangles and points can follow size variables)';
+  });
+  if (!why && !ents.length) why = 'it has no lines';
+  return { ok: !why, why: why, ents: ents };
+}
+function levelsOf(vals) { // distinct positions (1/1000 mm), the anchor (end nearest 0) and the distances from it
+  var u = [];
+  vals.forEach(function (v) { if (!u.some(function (w) { return Math.abs(w - v) < 1e-6; })) u.push(v); });
+  u.sort(function (a, b) { return a - b; });
+  var lo = u[0], hi = u[u.length - 1], anchor = Math.abs(lo) <= Math.abs(hi) ? lo : hi, sign = anchor === lo ? 1 : -1;
+  var d = u.map(function (v) { return Math.abs(v - anchor); }).sort(function (a, b) { return a - b; });
+  return { anchor: anchor, sign: sign, d: d };
+}
+// plan the variables for the plan sketch (and the side profile sketch, when there is one): { sketches: { fid: {...} }, groups: [...], notes }
+function planSizeVars(planX, profX) {
+  var res = { sketches: {}, groups: [], notes: [] };
+  function axis(lv, overall, inner) {
+    var names = lv.d.map(function (x, i) { return i === 0 ? null : (i === lv.d.length - 1 ? overall : inner + i); });
+    return { anchor: lv.anchor, sign: lv.sign, d: lv.d, names: names };
+  }
+  function addGroup(ax) {
+    if (ax.d.length < 2) return;
+    res.groups.push({ names: ax.names.slice(1), base: ax.d.slice(1) });
+  }
+  function prep(x) {
+    var se = sizeEntities(x.f.sketch);
+    if (!se.ok) { res.notes.push(x.f.name + ': it is drawn as in the Part Studio, the size variables do not change it (' + se.why + ').'); return null; }
+    var us = [], vs = [];
+    se.ents.forEach(function (en) { Object.keys(en.pts).forEach(function (k) { us.push(en.pts[k][0]); vs.push(en.pts[k][1]); }); });
+    return { se: se, lu: levelsOf(us), lv: levelsOf(vs) };
+  }
+  var pl = planX ? prep(planX) : null, planW = null, planD = null;
+  if (pl) {
+    var ax = axis(pl.lu, 'width', 'width'), ay = axis(pl.lv, 'depth', 'depth');
+    planW = ax.d[ax.d.length - 1]; planD = ay.d[ay.d.length - 1];
+    addGroup(ax); addGroup(ay);
+    res.sketches[planX.f.fid] = { x: planX, ents: pl.se.ents, ax: ax, ay: ay, role: 'plan' };
+  }
+  var pr = profX ? prep(profX) : null;
+  if (pr) {
+    var wu = pr.lu.d[pr.lu.d.length - 1], over = 'profileWidth';
+    if (planW !== null && Math.abs(wu - planW) < 1e-6) over = 'width';
+    else if (planD !== null && Math.abs(wu - planD) < 1e-6) over = 'depth';
+    var bx = axis(pr.lu, over, 'run'), by = axis(pr.lv, 'height', 'height');
+    addGroup(bx); addGroup(by);
+    res.sketches[profX.f.fid] = { x: profX, ents: pr.se.ents, ax: bx, ay: by, role: 'profile', shares: over };
+  }
+  return res;
+}
+// round 54k_j: the corners / points of a saved sketch, from its line ends in the preset's own code, with plain names
+function sketchRefPoints(block, groups) {
+  var S = {};
+  (groups || []).forEach(function (g) { g.names.forEach(function (n, i) { S[n] = g.base[i]; }); });
+  function grab(t, from) { var d = 0, i = from; for (; i < t.length; i++) { var ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') { if (d === 0) break; d--; } else if ((ch === ',' || ch === '}') && d === 0) break; } return t.slice(from, i).trim(); }
+  function clean(e) { var m = /^\(\w+ == undefined \? (vector\([\s\S]*\)) : \w+\[[\s\S]*\]\[\d\]\)$/.exec(e); return m ? m[1] : e; }
+  function num(e) { try { var js = e.replace(/presetSizes\[("[^"]+")\]/g, 'S[$1]').replace(/\binch\b/g, '0.0254').replace(/\bmeter\b/g, '1').replace(/\bvector\(/g, 'V('); var V = function (a, b) { return [a, b]; }; var r = eval(js); return Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) ? r : null; } catch (er) { return null; } }
+  var pts = [], seen = {};
+  var re = /skLineSegment\(sketch, "[^"]+", \{/g, m;
+  while ((m = re.exec(block))) {
+    ['"start" : ', '"end" : '].forEach(function (k) {
+      var at = block.indexOf(k, m.index); if (at < 0) return;
+      var e = clean(grab(block, at + k.length)), v = num(e);
+      if (!v) return;
+      var key = v[0].toFixed(5) + ',' + v[1].toFixed(5);
+      if (!seen[key]) { seen[key] = true; pts.push({ expr: e, x: v[0], y: v[1] }); }
+    });
+  }
+  if (!pts.length) return [];
+  var xs = pts.map(function (q) { return q.x; }), ys = pts.map(function (q) { return q.y; });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), eps = 1e-6;
+  var inch = function (v) { return String(Math.round(v / 0.0254 * 100) / 100); };
+  pts.forEach(function (q) {
+    var lr = Math.abs(q.x - x0) < eps ? 'left' : Math.abs(q.x - x1) < eps ? 'right' : null;
+    var fb = Math.abs(q.y - y0) < eps ? 'front' : Math.abs(q.y - y1) < eps ? 'back' : null;
+    q.rank = (fb === 'front' ? 0 : fb === 'back' ? 2 : 4) + (lr === 'left' ? 0 : lr === 'right' ? 1 : 1.5);
+    if (lr && fb) q.label = fb.charAt(0).toUpperCase() + fb.slice(1) + ' ' + lr + ' corner';
+    else q.label = 'Point ' + inch(q.x - x0) + ' in from the left, ' + inch(q.y - y0) + ' in from the front';
+  });
+  pts.sort(function (a, b) { return a.rank - b.rank; });
+  return pts;
+}
+// round 54k_l: one expression from a call's map text (up to the comma / brace at its own depth)
+function grabExpr(t, from) { var d = 0, i = from; for (; i < t.length; i++) { var ch = t[i]; if (ch === '(' || ch === '[' || ch === '{') d++; else if (ch === ')' || ch === ']' || ch === '}') { if (d === 0) break; d--; } else if (ch === ',' && d === 0) break; } return t.slice(from, i).trim(); }
+// round 54k_l: the lines of a redrawn sketch block, worked out at the drawn sizes: [{ id, a: [x, y], b: [x, y] }] (metres)
+function sketchLinesOf(block, groups) {
+  var S = {};
+  (groups || []).forEach(function (g) { g.names.forEach(function (n, i) { S[n] = g.base[i]; }); });
+  function clean(e) { var m = /^\(\w+ == undefined \? (vector\([\s\S]*\)) : \w+\[[\s\S]*\]\[\d\]\)$/.exec(e); return m ? m[1] : e; }
+  function num(e) { try { var js = e.replace(/presetSizes\[("[^"]+")\]/g, 'S[$1]').replace(/\binch\b/g, '0.0254').replace(/\bmeter\b/g, '1').replace(/\bvector\(/g, 'V('); var V = function (a, b) { return [a, b]; }; var r = eval(js); return Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) ? r : null; } catch (er) { return null; } }
+  var out = [], re = /skLineSegment\(sketch, "((?:[^"\\]|\\.)*)", \{/g, m;
+  while ((m = re.exec(block))) {
+    var end = block.indexOf('\n', m.index), seg = block.slice(m.index, end < 0 ? undefined : end);
+    var ka = seg.indexOf('"start" : '), kb = seg.indexOf('"end" : ');
+    if (ka < 0 || kb < 0 || /"isConstruction" : true/.test(seg)) continue;
+    var a = num(clean(grabExpr(seg, ka + 10))), b = num(clean(grabExpr(seg, kb + 8)));
+    if (a && b) out.push({ id: m[1], a: a, b: b });
+  }
+  return out;
+}
+// round 54k_l: every point of the sketch calls in a block wrapped (used for the mirror); the reference point is left as it is
+function wrapSketchPoints(block, wrap) {
+  return block.split('\n').map(function (l) {
+    if (!/\bsk(LineSegment|Arc|Circle|Point|Rectangle|Ellipse)\(sketch, /.test(l) || l.indexOf('presetRefPoint') >= 0) return l;
+    var out = '', at = 0, re = /"(start|end|mid|center|position|firstCorner|secondCorner)" : /g, m;
+    while ((m = re.exec(l))) { var from = m.index + m[0].length, e = grabExpr(l, from); out += l.slice(at, from) + wrap(e); at = from + e.length; re.lastIndex = at; }
+    return out + l.slice(at);
+  }).join('\n');
+}
+function inchTxt(v) { return String(Math.round(v / 0.0254 * 100) / 100); }
+// plain names for the lines of the saved plan (front = low y, as the corner names)
+function planLineLabels(lines) {
+  if (!lines.length) return [];
+  var xs = [], ys = [], eps = 1e-6, seen = {};
+  lines.forEach(function (l) { xs.push(l.a[0], l.b[0]); ys.push(l.a[1], l.b[1]); });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  return lines.map(function (l) {
+    var dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], n;
+    if (Math.abs(dy) < eps) n = Math.abs(l.a[1] - y1) < eps ? 'Back' : Math.abs(l.a[1] - y0) < eps ? 'Front' : 'Inside line (across)';
+    else if (Math.abs(dx) < eps) n = Math.abs(l.a[0] - x0) < eps ? 'Left end' : Math.abs(l.a[0] - x1) < eps ? 'Right end' : 'Inside line (front to back)';
+    else n = 'Angled line';
+    seen[n] = (seen[n] || 0) + 1; if (seen[n] > 1) n += ' ' + seen[n];
+    return 'Plan line: ' + n + ' (' + inchTxt(Math.sqrt(dx * dx + dy * dy)) + ' in)';
+  });
+}
+// plain names for the lines of the saved side profile (heights from its bottom; the front is the end its step faces are at)
+function profLineLabels(lines, faceIds) {
+  if (!lines.length) return [];
+  var xs = [], ys = [], eps = 1e-6, fx = [];
+  lines.forEach(function (l) { xs.push(l.a[0], l.b[0]); ys.push(l.a[1], l.b[1]); if (faceIds[l.id]) fx.push((l.a[0] + l.b[0]) / 2); });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys);
+  var frontMin = !fx.length || fx.reduce(function (a, b) { return a + b; }, 0) / fx.length <= (x0 + x1) / 2;
+  var ff = function (v) { return frontMin ? v - x0 : x1 - v; };
+  return lines.map(function (l) {
+    var dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1];
+    if (Math.abs(dx) < eps) return 'Profile line: upright, ' + inchTxt(Math.min(l.a[1], l.b[1]) - y0) + ' to ' + inchTxt(Math.max(l.a[1], l.b[1]) - y0) + ' in high, ' + inchTxt(ff(l.a[0])) + ' in from the front';
+    if (Math.abs(dy) < eps) return 'Profile line: flat at ' + inchTxt(l.a[1] - y0) + ' in high, ' + inchTxt(Math.min(ff(l.a[0]), ff(l.b[0]))) + ' to ' + inchTxt(Math.max(ff(l.a[0]), ff(l.b[0]))) + ' in from the front';
+    return 'Profile line: sloped, ' + inchTxt(Math.sqrt(dx * dx + dy * dy)) + ' in long';
+  });
+}
+function lenText(m) { var i = m / 0.0254, r = Math.round(i * 1e6) / 1e6; return Math.abs(i - r) < 1e-9 ? trim6(i) + ' * inch' : String(m) + ' * meter'; } // exact: inches when clean, else metres
+function sizeExpr(ax, v) { // a position -> FeatureScript length text
+  var dd = Math.abs(v - ax.anchor), k = -1;
+  ax.d.forEach(function (x, i) { if (k < 0 && Math.abs(x - dd) < 1e-6) k = i; });
+  var a = lenText(ax.anchor);
+  if (k <= 0) return a;
+  return '(' + a + (ax.sign > 0 ? ' + ' : ' - ') + 'presetSizes[' + jsq(ax.names[k]) + '])';
+}
+// the sketch body with every position worked out from the sizes; dimensions / equal / parallel constraints left out
+function sizedSketchBody(sk, plan, userVar) { // userVar (round 54k_b): name of the map of positions read from your own side profile
+  var body = sk.body, calls = sizeCallsOf(body), byId = {}, out = '', at = 0, dropped = 0;
+  plan.ents.forEach(function (en) { byId[en.id] = en; });
+  function ptOf(ref) { // "abc.start" -> [u, v]
+    var m = /^"((?:[^"\\]|\\.)*)\.(start|end)"$/.exec(ref || '');
+    if (m && byId[m[1]] && byId[m[1]].pts[m[2]]) return byId[m[1]].pts[m[2]];
+    var p = /^"((?:[^"\\]|\\.)*)"$/.exec(ref || '');
+    if (p && byId[p[1]] && byId[p[1]].pts.position) return byId[p[1]].pts.position;
+    return null;
+  }
+  function vec(p) { return 'vector(' + sizeExpr(plan.ax, p[0]) + ', ' + sizeExpr(plan.ay, p[1]) + ')'; }
+  calls.forEach(function (c) {
+    var rep = null;
+    if (c.fn === 'skSetInitialGuess') rep = '';
+    else if (c.fn === 'skLineSegment' || c.fn === 'skRectangle' || c.fn === 'skPoint') {
+      var idm = /^"((?:[^"\\]|\\.)*)"$/.exec(c.args[1] || ''), en = idm && byId[idm[1]];
+      if (en) {
+        var mapTxt = c.args[2] || '{}', ents = parseMapEntries(mapTxt.trim().slice(1, -1)).filter(function (e) { return e.key && !(e.key in en.pts); });
+        var items = ents.map(function (e) { return jsq(e.key) + ' : ' + e.value; }).concat(Object.keys(en.pts).map(function (k) {
+          if (userVar && c.fn === 'skLineSegment' && !en.construction) return jsq(k) + ' : (' + userVar + ' == undefined ? ' + vec(en.pts[k]) + ' : ' + userVar + '[' + jsq(en.id) + '][' + (k === 'start' ? 0 : 1) + '])';
+          return jsq(k) + ' : ' + vec(en.pts[k]);
+        }));
+        rep = c.fn + '(' + c.args[0] + ', ' + c.args[1] + ', { ' + items.join(', ') + ' });';
+      }
+    } else if (c.fn === 'skConstraint') {
+      var mp = c.args[2] || '', ty = /ConstraintType\.([A-Z_]+)/.exec(mp), keep = !!(ty && SIZE_KEEP_CONSTRAINTS[ty[1]]);
+      if (keep && /"external(First|Second)"/.test(mp)) {
+        // tied to something outside the sketch: kept only when the sketch's own point is at the anchor (it never moves)
+        var lp = ptOf(entryOf(mp, 'localFirst') || entryOf(mp, 'localSecond'));
+        keep = !!(lp && Math.abs(lp[0] - plan.ax.anchor) < 1e-6 && Math.abs(lp[1] - plan.ay.anchor) < 1e-6);
+      }
+      if (!keep) { rep = ''; dropped++; }
+      else if (userVar && ty && ty[1] !== 'COINCIDENT') rep = 'if (' + userVar + ' == undefined) { ' + body.slice(c.s, c.e).trim() + ' }'; // your own lines may not be exactly level / plumb
+    }
+    if (rep === null) return;
+    out += body.slice(at, c.s) + rep; at = c.e;
+  });
+  out += body.slice(at);
+  return { body: out, dropped: dropped };
+}
+
+// round 54k_b: the preset's side profile lines in walking order (counter-clockwise in the sketch), for matching your own side profile.
+// -> [{ id, a, b, flip }] (a / b = walking-order ends in metres; flip = the line runs b -> a) or null when the lines are not one plain loop
+function profileLoopSpec(ents) {
+  var ls = ents.filter(function (e) { return e.fn === 'skLineSegment' && !e.construction; });
+  if (ls.length < 3 || ls.length !== ents.length) return null;
+  var key = function (q) { return Math.round(q[0] / 1e-7) + ',' + Math.round(q[1] / 1e-7); }, cnt = {};
+  ls.forEach(function (l) { [l.pts.start, l.pts.end].forEach(function (q) { cnt[key(q)] = (cnt[key(q)] || 0) + 1; }); });
+  if (Object.keys(cnt).some(function (k) { return cnt[k] !== 2; })) return null;
+  var walk = [{ l: ls[0], a: ls[0].pts.start, b: ls[0].pts.end, flip: false }], used = {}; used[ls[0].id] = true;
+  while (walk.length < ls.length) {
+    var cur = walk[walk.length - 1], nx = null;
+    ls.forEach(function (l) {
+      if (nx || used[l.id]) return;
+      if (key(l.pts.start) === key(cur.b)) nx = { l: l, a: l.pts.start, b: l.pts.end, flip: false };
+      else if (key(l.pts.end) === key(cur.b)) nx = { l: l, a: l.pts.end, b: l.pts.start, flip: true };
+    });
+    if (!nx) return null;
+    used[nx.l.id] = true; walk.push(nx);
+  }
+  if (key(walk[walk.length - 1].b) !== key(walk[0].a)) return null;
+  var area = 0; walk.forEach(function (w) { area += w.a[0] * w.b[1] - w.b[0] * w.a[1]; });
+  if (area < 0) walk = walk.reverse().map(function (w) { return { l: w.l, a: w.b, b: w.a, flip: !w.flip }; });
+  return walk.map(function (w) { return { id: w.l.id, a: w.a, b: w.b, flip: w.flip }; });
+}
+// round 54k_b: a sketch drawn on the plan's plane that is not a size sketch (the Steps obstacle, Sketch 1) keeps its size and moves with the
+// lines around it: along each direction its middle keeps its place between the two plan / step lines it sits between (in proportion), or its
+// distance from the nearest one when it sits outside them. levels: [{ v: position at drawn size, e: FeatureScript text at the new size }]
+function followShift(levels, c) {
+  var L = levels.slice().sort(function (a, b) { return a.v - b.v; });
+  if (!L.length) return null;
+  var i;
+  if (c <= L[0].v) return { e: '(' + L[0].e + ' - ' + lenText(L[0].v - c) + ')', how: 'stays ' + trim6((L[0].v - c) / 0.0254) + ' in from the line at ' + trim6(L[0].v / 0.0254) };
+  if (c >= L[L.length - 1].v) { var z = L[L.length - 1]; return { e: '(' + z.e + ' + ' + lenText(c - z.v) + ')', how: 'stays ' + trim6((c - z.v) / 0.0254) + ' in from the line at ' + trim6(z.v / 0.0254) }; }
+  for (i = 0; i + 1 < L.length; i++) if (c >= L[i].v && c <= L[i + 1].v) break;
+  var f = (c - L[i].v) / (L[i + 1].v - L[i].v);
+  return { e: '(' + L[i].e + ' + ' + String(f) + ' * (' + L[i + 1].e + ' - ' + L[i].e + '))', how: 'stays ' + Math.round(f * 100) + '% of the way from the line at ' + trim6(L[i].v / 0.0254) + ' to the line at ' + trim6(L[i + 1].v / 0.0254) };
+}
+function followPlan(sk, plan, mc) {
+  var se = sizeEntities(sk);
+  if (!se.ok) return { ok: false, why: se.why };
+  var xs = [], ys = [];
+  se.ents.forEach(function (en) { Object.keys(en.pts).forEach(function (k) { xs.push(en.pts[k][0]); ys.push(en.pts[k][1]); }); });
+  var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, cy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+  var LX = axisLevels(plan.ax), LY = axisLevels(plan.ay);
+  if (mc && mc.planFid === plan.x.f.fid) { // the side profile's run lines, seen from the top
+    var ln = plan.ents.filter(function (e) { return e.id === mc.line; })[0];
+    if (ln) {
+      var O = mc.vertex && /\.start$/.test(mc.vertex) ? ln.pts.start : ln.pts.end;
+      var zx = ln.pts.end[0] - ln.pts.start[0], zy = ln.pts.end[1] - ln.pts.start[1], zl = Math.sqrt(zx * zx + zy * zy) || 1, xa = [-zy / zl, zx / zl];
+      var pu = axisLevels(mc.sk.ax);
+      [[0, LX, plan.ax], [1, LY, plan.ay]].forEach(function (t) {
+        var c = xa[t[0]];
+        if (Math.abs(c) < 0.999) return;
+        var oE = sizeExpr(t[2], O[t[0]]);
+        pu.forEach(function (u) { addLevel(t[1], O[t[0]] + u.v * c, '(' + oE + (c > 0 ? ' + ' : ' - ') + u.e + ')'); });
+      });
+    }
+  }
+  var fx = followShift(LX, cx), fy = followShift(LY, cy);
+  if (!fx || !fy) return { ok: false, why: 'no plan lines to follow' };
+  return { ok: true, cx: cx, cy: cy, ex: fx.e, ey: fy.e, howX: fx.how, howY: fy.how };
+}
+function axisLevels(ax) { return ax.d.map(function (d) { var v = ax.anchor + ax.sign * d; return { v: v, e: sizeExpr(ax, v) }; }); }
+function addLevel(list, v, e) { if (!list.some(function (x) { return Math.abs(x.v - v) < 1e-6; })) list.push({ v: v, e: e }); }
+
+function itemDefaultText(d) {
+  if (d.t === 'query') return 'qNothing()';
+  if (d.t === 'bool') return d.v ? 'true' : 'false';
+  if (d.t === 'str') return jsq(d.v);
+  if (d.t === 'len') return d.v + ' * inch';
+  if (d.t === 'ang') return d.v + ' * degree';
+  if (d.t === 'enum') return d.e ? d.e + '.' + d.v : null;
+  return String(d.v); // int / num
+}
+function completeItems(text, tool, key, tables, notes, label) {
+  var spec = tables && tables.itemDefaults && tables.itemDefaults[tool] && tables.itemDefaults[tool][key];
+  if (!spec || typeof text !== 'string' || !/^\s*\[\s*\{/.test(text)) return text;
+  var out = '', i = 0, n = text.length, depth = 0, itemN = 0, filled = [];
+  function skipStr(j) { var q = text[j]; j++; while (j < n && text[j] !== q) { if (text[j] === '\\') j++; j++; } return j; }
+  // walk the text; items are the maps at depth 1 inside the first [ ]
+  while (i < n) {
+    var ch = text[i];
+    if (ch === '"' || ch === "'") { var e = skipStr(i); out += text.slice(i, e + 1); i = e + 1; continue; }
+    if (ch === '[' || ch === '(') { depth++; out += ch; i++; continue; }
+    if (ch === ']' || ch === ')') { depth--; out += ch; i++; continue; }
+    if (ch === '{' && depth === 1) {
+      // an item: find its end, collect its top-level keys
+      var j = i + 1, d2 = 1, keys = {};
+      while (j < n && d2 > 0) {
+        var c2 = text[j];
+        if (c2 === '"' || c2 === "'") {
+          var e2 = skipStr(j), strv = text.slice(j + 1, e2);
+          if (d2 === 1 && /^\s*:(?!:)/.test(text.slice(e2 + 1, e2 + 4)) && c2 === '"') keys[strv] = true;
+          j = e2 + 1; continue;
+        }
+        if (c2 === '{' || c2 === '[' || c2 === '(') d2++;
+        else if (c2 === '}' || c2 === ']' || c2 === ')') d2--;
+        j++;
+      }
+      var item = text.slice(i, j - 1), add = [], names = [];
+      itemN++;
+      Object.keys(spec).forEach(function (f) { if (!keys[f]) { var tx = itemDefaultText(spec[f]); if (tx !== null) { add.push(jsq(f) + ' : ' + tx); names.push(f); } } });
+      if (add.length) { out += item.replace(/\s*$/, '') + ', ' + add.join(', ') + ' }'; filled.push('item ' + itemN + ': ' + names.length); }
+      else out += item + '}';
+      i = j; continue;
+    }
+    out += ch; i++;
+  }
+  if (filled.length) notes.push(label + ': the pasted code is from an older version of this tool, so its list items lacked ' + filled.map(function (x) { return x.replace(/^item \d+: /, ''); }).join(' / ') + ' field(s) the current tool needs. They were filled with the tool\'s own defaults (' + filled.length + ' item' + (filled.length > 1 ? 's' : '') + '). Without them the tool stops with a bare "Error regenerating".');
+  return out;
+}
+// round 54g: FeatureScript helpers written into a preset (FN_ becomes the preset's own name prefix)
+var FS_MOVE = [
+ "function FN_xy(origin is Vector, ax is Vector, ay is Vector, p is Vector) returns array",
+ "{",
+ "    const d = p - origin;",
+ "    return [dot(d, ax) / meter, dot(d, ay) / meter];",
+ "}",
+ "",
+ "function FN_dist(a is array, b is array) returns number",
+ "{",
+ "    return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));",
+ "}",
+ "",
+ "// the sides of a region in walking order, counter-clockwise on the plan. Each side: the edge, its two ends (numbers in meters) and its middle.",
+ "function FN_loop(context is Context, region is Query, origin is Vector, ax is Vector, ay is Vector) returns array",
+ "{",
+ "    var raw = [];",
+ "    for (var e in evaluateQuery(context, qAdjacent(region, AdjacencyType.EDGE, EntityType.EDGE)))",
+ "    {",
+ "        const a = FN_xy(origin, ax, ay, evEdgeTangentLine(context, { \"edge\" : e, \"parameter\" : 0 }).origin);",
+ "        const b = FN_xy(origin, ax, ay, evEdgeTangentLine(context, { \"edge\" : e, \"parameter\" : 1 }).origin);",
+ "        const m3 = evEdgeTangentLine(context, { \"edge\" : e, \"parameter\" : 0.5 }).origin;",
+ "        raw = append(raw, { \"q\" : e, \"a\" : a, \"b\" : b, \"m3\" : m3 });",
+ "    }",
+ "    if (size(raw) == 0)",
+ "        return [];",
+ "    var done = makeArray(size(raw), false);",
+ "    var walk = [raw[0]];",
+ "    done[0] = true;",
+ "    var cur = raw[0];",
+ "    for (var step = 1; step < size(raw); step += 1)",
+ "    {",
+ "        var found = -1;",
+ "        var flip = false;",
+ "        for (var i = 0; i < size(raw); i += 1)",
+ "        {",
+ "            if (done[i])",
+ "                continue;",
+ "            if (FN_dist(raw[i].a, cur.b) < 1e-4)",
+ "            {",
+ "                found = i;",
+ "                break;",
+ "            }",
+ "            if (FN_dist(raw[i].b, cur.b) < 1e-4)",
+ "            {",
+ "                found = i;",
+ "                flip = true;",
+ "                break;",
+ "            }",
+ "        }",
+ "        if (found < 0)",
+ "            break;",
+ "        var nxt = raw[found];",
+ "        if (flip)",
+ "            nxt = { \"q\" : nxt.q, \"a\" : nxt.b, \"b\" : nxt.a, \"m3\" : nxt.m3 };",
+ "        done[found] = true;",
+ "        walk = append(walk, nxt);",
+ "        cur = nxt;",
+ "    }",
+ "    for (var i = 0; i < size(raw); i += 1)",
+ "    {",
+ "        if (!done[i])",
+ "            walk = append(walk, raw[i]);",
+ "    }",
+ "    var signedArea = 0;",
+ "    for (var s in walk)",
+ "        signedArea += s.a[0] * s.b[1] - s.b[0] * s.a[1];",
+ "    if (signedArea < 0)",
+ "    {",
+ "        var back = [];",
+ "        for (var i = size(walk) - 1; i >= 0; i -= 1)",
+ "            back = append(back, { \"q\" : walk[i].q, \"a\" : walk[i].b, \"b\" : walk[i].a, \"m3\" : walk[i].m3 });",
+ "        walk = back;",
+ "    }",
+ "    return walk;",
+ "}",
+ "",
+ "// the side's outward direction (the right-hand side of a counter-clockwise walk), length 1",
+ "function FN_normal(s is map) returns array",
+ "{",
+ "    const dx = s.b[0] - s.a[0];",
+ "    const dy = s.b[1] - s.a[1];",
+ "    const ln = max(sqrt(dx * dx + dy * dy), 1e-12);",
+ "    return [dy / ln, -dx / ln];",
+ "}",
+ "",
+ "// For each side of the preset's own outline, the side of the picked outline that takes its place (or -1).",
+ "//  - the front: the side you picked as the Front line; with none picked, the side whose outward direction best matches the preset's front",
+ "//    (the front faces left / -X in the preset's sketch). A front is always given when the preset has one.",
+ "//  - with a Front line picked and the same number of sides: the other sides follow around the outline in the same order as in the preset.",
+ "//  - otherwise: the outline is turned so the two fronts face the same way, and each remaining side takes the unused side facing nearest the same way.",
+ "function FN_assign(own is array, user is array, ownFront is number, userFront is number, picked is boolean) returns array",
+ "{",
+ "    const nO = size(own);",
+ "    const nU = size(user);",
+ "    var res = makeArray(nO, -1);",
+ "    if (nO == 0 || nU == 0)",
+ "        return res;",
+ "    var usedU = makeArray(nU, false);",
+ "    var doneO = makeArray(nO, false);",
+ "    var cs = 1;",
+ "    var sn = 0;",
+ "    if (ownFront >= 0)",
+ "    {",
+ "        const nf = FN_normal(own[ownFront]);",
+ "        var uf = userFront;",
+ "        if (uf < 0)",
+ "        {",
+ "            var bestD = -1e9;",
+ "            for (var j = 0; j < nU; j += 1)",
+ "            {",
+ "                const nj = FN_normal(user[j]);",
+ "                const d = nj[0] * nf[0] + nj[1] * nf[1];",
+ "                if (d > bestD + 1e-9)",
+ "                {",
+ "                    bestD = d;",
+ "                    uf = j;",
+ "                }",
+ "            }",
+ "        }",
+ "        const nu = FN_normal(user[uf]);",
+ "        cs = nf[0] * nu[0] + nf[1] * nu[1];",
+ "        sn = nf[0] * nu[1] - nf[1] * nu[0];",
+ "        res[ownFront] = uf;",
+ "        usedU[uf] = true;",
+ "        doneO[ownFront] = true;",
+ "        if (picked && nO == nU)",
+ "        {",
+ "            for (var k = 1; k < nO; k += 1)",
+ "                res[(ownFront + k) % nO] = (uf + k) % nU;",
+ "            return res;",
+ "        }",
+ "    }",
+ "    for (var pass = 0; pass < nO; pass += 1)",
+ "    {",
+ "        var bi = -1;",
+ "        var bj = -1;",
+ "        var bc = 1e9;",
+ "        for (var i = 0; i < nO; i += 1)",
+ "        {",
+ "            if (doneO[i])",
+ "                continue;",
+ "            const ni = FN_normal(own[i]);",
+ "            const rx = cs * ni[0] - sn * ni[1];",
+ "            const ry = sn * ni[0] + cs * ni[1];",
+ "            for (var j = 0; j < nU; j += 1)",
+ "            {",
+ "                if (usedU[j])",
+ "                    continue;",
+ "                const nj = FN_normal(user[j]);",
+ "                const cost = 1 - (rx * nj[0] + ry * nj[1]);",
+ "                if (cost < bc - 1e-9)",
+ "                {",
+ "                    bc = cost;",
+ "                    bi = i;",
+ "                    bj = j;",
+ "                }",
+ "            }",
+ "        }",
+ "        if (bi < 0)",
+ "            break;",
+ "        res[bi] = bj;",
+ "        doneO[bi] = true;",
+ "        usedU[bj] = true;",
+ "    }",
+ "    return res;",
+ "}",
+ "",
+ "// Match the preset's own outline (own) to the outline picked in the box (user). Throws a plain sentence when it cannot.",
+ "function FN_match(context is Context, own is Query, user is Query, frontPick is Query, ownFaces is Query) returns map",
+ "{",
+ "    const plO = evPlane(context, { \"face\" : qNthElement(own, 0) });",
+ "    const plU = evPlane(context, { \"face\" : qNthElement(user, 0) });",
+ "    if (abs(dot(plO.normal, plU.normal)) < 0.999)",
+ "        throw \"the outline you picked is not flat the same way as the sketch the preset draws\";",
+ "    const ax = plO.x;",
+ "    const ay = cross(plO.normal, plO.x);",
+ "    const lo = FN_loop(context, own, plO.origin, ax, ay);",
+ "    const lu = FN_loop(context, user, plO.origin, ax, ay);",
+ "    if (size(lo) == 0 || size(lu) == 0)",
+ "        throw \"the plan outline has no sides\";",
+ "    var ownFront = -1;",
+ "    if (!isQueryEmpty(context, ownFaces))",
+ "    {",
+ "        for (var i = 0; i < size(lo); i += 1)",
+ "        {",
+ "            if (evDistance(context, { \"side0\" : lo[i].m3, \"side1\" : ownFaces }).distance < 1e-4 * meter)",
+ "            {",
+ "                ownFront = i;",
+ "                break;",
+ "            }",
+ "        }",
+ "    }",
+ "    var userFront = -1;",
+ "    var picked = false;",
+ "    if (!isQueryEmpty(context, frontPick))",
+ "    {",
+ "        const pm = evEdgeTangentLine(context, { \"edge\" : qNthElement(frontPick, 0), \"parameter\" : 0.5 }).origin;",
+ "        var bd = 1e9;",
+ "        for (var j = 0; j < size(lu); j += 1)",
+ "        {",
+ "            const dj = evDistance(context, { \"side0\" : pm, \"side1\" : lu[j].q }).distance / meter;",
+ "            if (dj < bd)",
+ "            {",
+ "                bd = dj;",
+ "                userFront = j;",
+ "            }",
+ "        }",
+ "        picked = userFront >= 0 && bd < 0.001;",
+ "        if (!picked)",
+ "            userFront = -1;",
+ "    }",
+ "    const res = FN_assign(lo, lu, ownFront, userFront, picked);",
+ "    return { \"lo\" : lo, \"lu\" : lu, \"res\" : res, \"ownFront\" : ownFront, \"picked\" : picked, \"origin\" : plO.origin, \"ax\" : ax, \"ay\" : ay };",
+ "}",
+ "",
+ "// A plan outline was picked in the box: the line picks (front / ends / backs ...) belong to the sketch the preset draws, not to that outline.",
+ "// Each picked line moves to the side of the picked outline that takes its place (see FN_assign). One side takes one role.",
+ "function FN_moveRoles(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, roles is map) returns map",
+ "{",
+ "    if (!userPlan)",
+ "        return roles;",
+ "    var out = {};",
+ "    for (var k in keys(roles))",
+ "        out[k] = qNothing();",
+ "    try",
+ "    {",
+ "        const m = FN_match(context, own, user, frontPick, ownFaces);",
+ "        for (var key in keys(roles))",
+ "        {",
+ "            const rq = roles[key];",
+ "            if (!(rq is Query) || isQueryEmpty(context, rq))",
+ "                continue;",
+ "            var got = [];",
+ "            for (var i = 0; i < size(m.lo); i += 1)",
+ "            {",
+ "                if (m.res[i] < 0)",
+ "                    continue;",
+ "                if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : rq }).distance > 1e-4 * meter)",
+ "                    continue;",
+ "                got = append(got, m.lu[m.res[i]].q);",
+ "            }",
+ "            if (size(got) == 0)",
+ "            {",
+ "                // round 54k: a pick that already lies on a side of your outline (Sketch 5 worked out on your plan) takes that side",
+ "                for (var j = 0; j < size(m.lu); j += 1)",
+ "                {",
+ "                    if (evDistance(context, { \"side0\" : m.lu[j].m3, \"side1\" : rq }).distance < 1e-4 * meter)",
+ "                        got = append(got, m.lu[j].q);",
+ "                }",
+ "            }",
+ "            out[key] = size(got) == 0 ? qNothing() : qUnion(got);",
+ "        }",
+ "        if (m.ownFront >= 0 && (!(out[\"faces\"] is Query) || isQueryEmpty(context, out[\"faces\"])))",
+ "            throw \"no side of the plan outline could take the front line\";",
+ "        if (m.picked)",
+ "            FN_note(context, \"Front line picked: that side of your outline is the front; the ends and backs follow around the outline (\" ~ size(m.lo) ~ \" sides in the preset, \" ~ size(m.lu) ~ \" in your outline).\");",
+ "        else if (m.ownFront >= 0)",
+ "            FN_note(context, \"No Front line picked: the side of your outline that faces the same way as the preset's front (the left, as the preset's sketch sits) is the front. Pick the Front line to choose another side.\");",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(\"The front / end / back lines could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
+ "    }",
+ "    return out;",
+ "}",
+ "",
+ "// The mitered corner overrides name corner points of the sketch the preset draws. With a plan outline picked, each one moves to the corner",
+ "// shared by the two sides that took the place of the corner's two sides. A corner with no such corner is dropped with a warning.",
+ "function FN_moveCorners(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, items is array) returns array",
+ "{",
+ "    if (!userPlan || size(items) == 0)",
+ "        return items;",
+ "    var out = [];",
+ "    try",
+ "    {",
+ "        const m = FN_match(context, own, user, frontPick, ownFaces);",
+ "        const uv = evaluateQuery(context, qAdjacent(user, AdjacencyType.VERTEX, EntityType.VERTEX));",
+ "        var upts = [];",
+ "        for (var v in uv)",
+ "            upts = append(upts, FN_xy(m.origin, m.ax, m.ay, evVertexPoint(context, { \"vertex\" : v })));",
+ "        var dropped = 0;",
+ "        for (var cj in items)",
+ "        {",
+ "            var moved = cj;",
+ "            if (cj.cjCorner is Query && !isQueryEmpty(context, cj.cjCorner))",
+ "            {",
+ "                const p = FN_xy(m.origin, m.ax, m.ay, evVertexPoint(context, { \"vertex\" : qNthElement(cj.cjCorner, 0) }));",
+ "                var ci = -1;",
+ "                for (var i = 0; i < size(m.lo); i += 1)",
+ "                {",
+ "                    if (FN_dist(m.lo[i].b, p) < 1e-4)",
+ "                    {",
+ "                        ci = i;",
+ "                        break;",
+ "                    }",
+ "                }",
+ "                var found = -1;",
+ "                if (ci >= 0)",
+ "                {",
+ "                    const si = m.res[ci];",
+ "                    const sj = m.res[(ci + 1) % size(m.lo)];",
+ "                    if (si >= 0 && sj >= 0)",
+ "                    {",
+ "                        const ua = m.lu[si];",
+ "                        const ub = m.lu[sj];",
+ "                        for (var k = 0; k < size(uv); k += 1)",
+ "                        {",
+ "                            const onA = FN_dist(upts[k], ua.a) < 1e-4 || FN_dist(upts[k], ua.b) < 1e-4;",
+ "                            const onB = FN_dist(upts[k], ub.a) < 1e-4 || FN_dist(upts[k], ub.b) < 1e-4;",
+ "                            if (onA && onB)",
+ "                            {",
+ "                                found = k;",
+ "                                break;",
+ "                            }",
+ "                        }",
+ "                    }",
+ "                }",
+ "                if (found < 0)",
+ "                {",
+ "                    dropped += 1;",
+ "                    continue;",
+ "                }",
+ "                moved.cjCorner = qUnion([uv[found]]);",
+ "            }",
+ "            out = append(out, moved);",
+ "        }",
+ "        if (dropped > 0)",
+ "            FN_note(context, dropped ~ \" mitered corner override(s) found no matching corner on the plan outline you picked and were left out.\");",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(\"The mitered corner overrides could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
+ "    }",
+ "    return out;",
+ "}"
+];
+var FS_OPENEDGE = [
+  "function FN_openEdge(context is Context, sketchId is Id, name is string, saved is Query, who is string) returns Query",
+  "{",
+  "    var q = FN_skEnt(context, sketchId, EntityType.EDGE, name);",
+  "    if (isQueryEmpty(context, q))",
+  "        q = saved;",
+  "    if (isQueryEmpty(context, q))",
+  "        throw regenError(who ~ \": the opening edge \\\"\" ~ name ~ \"\\\" was not found where the Face Frame puts it (\" ~ toString(sketchId) ~ \"). That tool made \" ~ size(evaluateQuery(context, qCreatedBy(sketchId, EntityType.EDGE))) ~ \" edge(s) there. Most likely the cabinet under it was built differently from the Part Studio: check the sketch planes and the plan outline.\", []);",
+  "    return q;",
+  "}"
+];
+var FS_NEEDFACES = [
+  "function FN_needFaces(context is Context, faces is Query, wanted is number, who is string) returns Query",
+  "{",
+  "    const found = size(evaluateQuery(context, faces));",
+  "    if (found < wanted)",
+  "        throw regenError(who ~ \": the Part Studio put it on \" ~ wanted ~ \" faces of the cabinet but only \" ~ found ~ \" were found in the cabinet the preset built. Those faces come from the lines of the side profile sketch and the plan sketch the preset draws (for the Steps: Sketch 5 and Sketch 4). If you picked your own side profile or plan outline, check it has the same steps as the preset's (same number of lines, steps rising toward the same end, toe kick at the same end), is drawn facing the same way (the side profile on the front, the plan on the top), and is as wide as the plan. Otherwise check the sketch plane boxes (leave them empty to use the Part Studio's planes).\", []);",
+  "    return faces;",
+  "}"
+];
+var FS_JOB = [
+ "// Job Settings may already be in this Part Studio (another cabinet preset above, or your own Job Settings). A second one would stop with",
+ "// \"already set up\". Returns whether one exists and the room names it holds.",
+ "function FN_jobNow(context is Context) returns map",
+ "{",
+ "    var exists = false;",
+ "    var names = \"\";",
+ "    try silent",
+ "    {",
+ "        const jn = getVariable(context, \"jobName\");",
+ "        exists = true;",
+ "    }",
+ "    try silent",
+ "    {",
+ "        const rv = getVariable(context, \"cabRooms\");",
+ "        if (rv is map)",
+ "        {",
+ "            for (var k in keys(rv))",
+ "                names = names == \"\" ? k : names ~ \", \" ~ k;",
+ "            if (names != \"\")",
+ "                exists = true;",
+ "        }",
+ "    }",
+ "    return { \"exists\" : exists, \"rooms\" : names };",
+ "}"
+];
+var FS_NOTE = [
+ "// Notes for the user. Warnings turn the feature red in Onshape (even though it still builds), so nothing here is a warning: every note",
+ "// from the preset and from the tools it runs is collected and shown as ONE blue info message at the end. Only a real stop is red.",
+ "function FN_note(context is Context, message is string)",
+ "{",
+ "    var noteList = [];",
+ "    try silent",
+ "    {",
+ "        const got = getVariable(context, \"presetNotes\");",
+ "        if (got is array)",
+ "            noteList = got;",
+ "    }",
+ "    noteList = append(noteList, message);",
+ "    setVariable(context, \"presetNotes\", noteList);",
+ "}",
+ "",
+ "function FN_solidCount(context is Context) returns number",
+ "{",
+ "    var n = 0;",
+ "    try silent",
+ "    {",
+ "        n = size(evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.SOLID)));",
+ "    }",
+ "    return n;",
+ "}",
+ "",
+ "function FN_noteReset(context is Context)",
+ "{",
+ "    setVariable(context, \"presetNotes\", []);",
+ "    setVariable(context, \"presetParts\", []);",
+ "    setVariable(context, \"presetPartsNow\", FN_solidCount(context));",
+ "}",
+ "",
+ "// after each tool: what the tool itself said (its own status), and how many solid parts it added",
+ "function FN_collect(context is Context, toolId is Id, toolName is string)",
+ "{",
+ "    try silent",
+ "    {",
+ "        const st = getFeatureStatus(context, toolId);",
+ "        // the status kind (OK / INFO / WARNING / ERROR) is an internal Onshape name, so it is compared as text",
+ "        if (st != undefined && toString(st.statusType) != \"OK\")",
+ "        {",
+ "            var said = \"\";",
+ "            if (st.statusMsg is string && st.statusMsg != \"\")",
+ "                said = st.statusMsg;",
+ "            else if (st.statusEnum != undefined)",
+ "                said = toString(st.statusEnum);",
+ "            if (said != \"\")",
+ "                FN_note(context, toolName ~ \" said: \" ~ said);",
+ "        }",
+ "    }",
+ "    try silent",
+ "    {",
+ "        const nowCount = FN_solidCount(context);",
+ "        var before = nowCount;",
+ "        var partsList = [];",
+ "        try silent",
+ "        {",
+ "            before = getVariable(context, \"presetPartsNow\");",
+ "            partsList = getVariable(context, \"presetParts\");",
+ "        }",
+ "        partsList = append(partsList, toolName ~ \" +\" ~ (nowCount - before));",
+ "        setVariable(context, \"presetParts\", partsList);",
+ "        setVariable(context, \"presetPartsNow\", nowCount);",
+ "    }",
+ "}",
+ "",
+ "// one blue info message with everything; nothing is shown when there is nothing to say",
+ "function FN_noteFlush(context is Context, id is Id)",
+ "{",
+ "    var noteList = [];",
+ "    var partsList = [];",
+ "    try silent",
+ "    {",
+ "        noteList = getVariable(context, \"presetNotes\");",
+ "        partsList = getVariable(context, \"presetParts\");",
+ "    }",
+ "    if (size(noteList) == 0)",
+ "        return;",
+ "    var joined = \"\";",
+ "    for (var i = 0; i < size(noteList); i += 1)",
+ "        joined = i == 0 ? noteList[i] : joined ~ \"  |  \" ~ noteList[i];",
+ "    var made = \"\";",
+ "    for (var i = 0; i < size(partsList); i += 1)",
+ "        made = i == 0 ? partsList[i] : made ~ \", \" ~ partsList[i];",
+ "    reportFeatureInfo(context, id, joined ~ (made == \"\" ? \"\" : \"  |  Parts added by step: \" ~ made));",
+ "}"
+];
+var FS_WHY = [
+ "// the reason text of whatever a tool threw. Onshape's own errors keep their text in \"customMessage\" (the \"message\" is only the word",
+ "// CUSTOM_ERROR). A tool called from inside the preset that fails only throws the bare word \"Execution error\"; its real reason is on that tool's",
+ "// own status line, so the failing tool's id (stageId: one id, or a list of ids) is asked for it. Whatever text the error itself carried is",
+ "// always added at the end, so nothing is hidden.",
+ "function FN_why(context is Context, e, stageId) returns string",
+ "{",
+ "    if (e is map && e.customMessage is string && e.customMessage != \"\")",
+ "        return e.customMessage;",
+ "    var raw = \"\";",
+ "    if (e is string)",
+ "        raw = e;",
+ "    else if (e is map)",
+ "    {",
+ "        if (e.message is string && e.message != \"CUSTOM_ERROR\")",
+ "            raw = e.message;",
+ "        else if (e.message != undefined && toString(e.message) != \"CUSTOM_ERROR\")",
+ "            raw = toString(e.message);",
+ "    }",
+ "    else if (e != undefined)",
+ "    {",
+ "        try silent",
+ "        {",
+ "            raw = toString(e);",
+ "        }",
+ "    }",
+ "    var ids = [];",
+ "    if (stageId is Id)",
+ "        ids = [stageId];",
+ "    else if (stageId is array)",
+ "        ids = stageId;",
+ "    var got = \"\";",
+ "    for (var sid in ids)",
+ "    {",
+ "        if (!(sid is Id))",
+ "            continue;",
+ "        try silent",
+ "        {",
+ "            const g = getFeatureError(context, sid);",
+ "            if (g is string && g != \"\" && g != \"CUSTOM_ERROR\")",
+ "                got = g;",
+ "            else if (g != undefined && !(g is string) && toString(g) != \"CUSTOM_ERROR\")",
+ "                got = toString(g);",
+ "        }",
+ "        if (got == \"\")",
+ "        {",
+ "            try silent",
+ "            {",
+ "                const st = getFeatureStatus(context, sid);",
+ "                if (st != undefined && st.statusMsg is string && st.statusMsg != \"\")",
+ "                    got = st.statusMsg;",
+ "            }",
+ "        }",
+ "        if (got != \"\")",
+ "            break;",
+ "    }",
+ "    // the whole caught error, printed as text (some internal operations give no status at all, only \"Execution error\")",
+ "    var detail = \"\";",
+ "    try silent",
+ "    {",
+ "        detail = toString(e);",
+ "        if (size(detail) > 500)",
+ "            detail = substring(detail, 0, 500) ~ \"...\";",
+ "    }",
+ "    if (got != \"\")",
+ "        return got ~ ((raw != \"\" && raw != got) ? \" (Onshape also said: \" ~ raw ~ \")\" : \"\") ~ ((detail != \"\" && detail != raw && detail != got) ? \" [caught error: \" ~ detail ~ \"]\" : \"\");",
+ "    if (raw != \"\")",
+ "        return raw ~ \" (that is all Onshape reported for this step)\" ~ ((detail != \"\" && detail != raw) ? \" [caught error: \" ~ detail ~ \"]\" : \"\");",
+ "    if (detail != \"\")",
+ "        return \"the tool stopped with an error that has no text [caught error: \" ~ detail ~ \"]\";",
+ "    return \"Onshape gave no reason (a value a tool needs is missing or of the wrong kind)\";",
+ "}"
+];
+// round 54j_d: a named line / point of a sketch. Onshape keeps a sketch's lines and points on the sketch's "wireOp" step (that is how every saved pick
+// spells them, and how the standard library asks for them); the plain sketch id is the second try. Empty answer = nothing found (the caller decides).
+var FS_MCPLANE = [
+ "// round 54j_e: the plane the Part Studio's mate connector stood on, worked out directly (no mate connector tool is run; it stopped with a bare",
+ "// \"Execution error\"). The mate connector sat ON a line of a sketch, at one end point of it. Its axes (checked against Onshape's own answer for the",
+ "// Steps: origin (-30, 0, 0) in, X = +X, Z = -Y, on a line running along -Y in a sketch on the Top plane):",
+ "//   origin = the end point;  Z = the line's own direction;  Y = the normal of the plane the line's sketch is drawn on;  X = Y x Z.",
+ "// A move (X / Y / Z) is applied along those axes. The plane has origin, normal = Z and x = X, which is how the sketch is drawn on it.",
+ "function FN_mcPlane(context is Context, edge is Query, vertex is Query, moveX is ValueWithUnits, moveY is ValueWithUnits, moveZ is ValueWithUnits, who is string, faulty is array) returns Plane",
+ "{",
+ "    var owner;",
+ "    var point;",
+ "    var lineStart;",
+ "    var lineEnd;",
+ "    var readError = \"\";",
+ "    try",
+ "    {",
+ "        owner = evOwnerSketchPlane(context, { \"entity\" : edge });",
+ "        point = evVertexPoint(context, { \"vertex\" : vertex });",
+ "        lineStart = evEdgeTangentLine(context, { \"edge\" : edge, \"parameter\" : 0 });",
+ "        lineEnd = evEdgeTangentLine(context, { \"edge\" : edge, \"parameter\" : 1 });",
+ "    }",
+ "    catch (readErr)",
+ "    {",
+ "        readError = \" [\" ~ toString(readErr) ~ \"]\";",
+ "    }",
+ "    if (owner == undefined || point == undefined || lineStart == undefined || lineEnd == undefined)",
+ "        throw regenError(who ~ \": the plane it is drawn on could not be worked out - the sketch plane, the end point or the direction of its line could not be read\" ~ readError ~ \". Pick a plane or mate connector for it.\", faulty);",
+ "    const dStart = norm(point - lineStart.origin);",
+ "    const dEnd = norm(point - lineEnd.origin);",
+ "    if ((dStart < dEnd ? dStart : dEnd) > 0.001 * inch)",
+ "        throw regenError(who ~ \": the plane it is drawn on could not be worked out - the picked point is not at an end of the picked line. Pick a plane or mate connector for it.\", faulty);",
+ "    const z = normalize(lineStart.direction);",
+ "    var xRaw = cross(owner.normal, z);",
+ "    if (norm(xRaw) < 1e-6)",
+ "        throw regenError(who ~ \": the plane it is drawn on could not be worked out - the picked line runs along the normal of its sketch plane. Pick a plane or mate connector for it.\", faulty);",
+ "    const x = normalize(xRaw);",
+ "    const y = cross(z, x);",
+ "    return plane(point + moveX * x + moveY * y + moveZ * z, z, x);",
+ "}",
+ "",
+ "// round 54k_g: a plane picked for a sketch that was drawn on a mate connector. The sketch lands ON the picked plane (its location), not on the",
+ "// worked-out plane at the saved end of the cabinet. When the pick is parallel (e.g. the Right plane for the side profile), the saved axes are",
+ "// kept (so it is not mirrored). A plane that is not parallel is used exactly as picked. An empty plane box still uses the worked-out plane.",
+ "function FN_mcPlaneLike(context is Context, q is Query, ref)",
+ "{",
+ "    if (!(ref is Plane))",
+ "        return undefined;",
+ "    var pl = undefined;",
+ "    try silent",
+ "    {",
+ "        pl = evPlane(context, { \"face\" : q });",
+ "    }",
+ "    if (!(pl is Plane))",
+ "    {",
+ "        try silent",
+ "        {",
+ "            pl = plane(evMateConnector(context, { \"mateConnector\" : q }));",
+ "        }",
+ "    }",
+ "    if (!(pl is Plane))",
+ "        return undefined;",
+ "    return abs(dot(pl.normal, ref.normal)) > 0.999 ? plane(pl.origin, ref.normal, ref.x) : undefined;",
+ "}"
+];
+// ---- round 54k helpers (sources: app/r54k_work/fs_*.fs) ----
+var FS_SIZES = [
+ "// round 54k: size variables. Each size is read from a variable named <prefix><name> (a Variable feature above this preset, or a Variable",
+ "// Studio); one that is not there keeps the size drawn in the Part Studio, and a size in between that is not there moves in proportion with its",
+ "// overall size. Every size used is set again as a variable with the same name, so features after the preset can use #<prefix><name> too.",
+ "function FN_sizeVar(context is Context, name is string)",
+ "{",
+ "    var v = undefined;",
+ "    try silent",
+ "    {",
+ "        v = getVariable(context, name);",
+ "    }",
+ "    return v;",
+ "}",
+ "",
+ "function FN_inch(v is ValueWithUnits) returns string",
+ "{",
+ "    return roundToPrecision(v / inch, 4) ~ \" in\";",
+ "}",
+ "",
+ "function FN_sizeRead(context is Context, name is string)",
+ "{",
+ "    const v = FN_sizeVar(context, name);",
+ "    if (v == undefined)",
+ "        return undefined;",
+ "    if (!isLength(v))",
+ "        throw regenError(\"Size variable \" ~ name ~ \" has to be a length (for example 36 in); it is \" ~ toString(v) ~ \".\", [\"sizePrefix\"]);",
+ "    if (v <= 0 * meter)",
+ "        throw regenError(\"Size variable \" ~ name ~ \" has to be more than 0 (it is \" ~ FN_inch(v) ~ \").\", [\"sizePrefix\"]);",
+ "    return v;",
+ "}",
+ "",
+ "function FN_sizes(context is Context, prefix is string, groups is array, over is map) returns map",
+ "{",
+ "    if (prefix != \"\" && !match(prefix, \"^[A-Za-z][A-Za-z0-9_]*$\").hasMatch)",
+ "        throw regenError(\"Size variables: the start of the names (\\\"\" ~ prefix ~ \"\\\") may only use letters, numbers and _, and must start with a letter.\", [\"sizePrefix\"]);",
+ "    var out = {};",
+ "    var said = [];",
+ "    // overall sizes first (the plan's width can be shared by the side profile)",
+ "    for (var g in groups)",
+ "    {",
+ "        const last = size(g.names) - 1;",
+ "        const n = g.names[last];",
+ "        if (out[n] != undefined)",
+ "            continue;",
+ "        const v = over[n] != undefined ? over[n] : FN_sizeRead(context, prefix ~ n);",
+ "        out[n] = v == undefined ? g.base[last] : v;",
+ "        said = append(said, prefix ~ n ~ \" = \" ~ FN_inch(out[n]) ~ (v == undefined ? \" (drawn size)\" : \" (variable)\"));",
+ "    }",
+ "    for (var g in groups)",
+ "    {",
+ "        const last = size(g.names) - 1;",
+ "        const whole = g.names[last];",
+ "        const ratio = out[whole] / g.base[last];",
+ "        var prev = 0 * meter;",
+ "        var prevName = \"0\";",
+ "        for (var i = 0; i < last; i += 1)",
+ "        {",
+ "            const n = g.names[i];",
+ "            const v = over[n] != undefined ? over[n] : FN_sizeRead(context, prefix ~ n);",
+ "            const val = v == undefined ? g.base[i] * ratio : v;",
+ "            if (val <= prev + 1e-5 * meter || val >= out[whole] - 1e-5 * meter)",
+ "                throw regenError(\"Size variables: \" ~ prefix ~ n ~ \" (\" ~ FN_inch(val) ~ \") has to be more than \" ~ prevName ~ \" and less than \" ~ prefix ~ whole ~ \" (\" ~ FN_inch(out[whole]) ~ \"). Change it, or the overall size.\", [\"sizePrefix\"]);",
+ "            out[n] = val;",
+ "            prev = val;",
+ "            prevName = prefix ~ n ~ \" (\" ~ FN_inch(val) ~ \")\";",
+ "            said = append(said, prefix ~ n ~ \" = \" ~ FN_inch(val) ~ (v == undefined ? (abs(ratio - 1) < 1e-9 ? \" (drawn size)\" : \" (in proportion)\") : \" (variable)\"));",
+ "        }",
+ "    }",
+ "    for (var n in keys(out))",
+ "        setVariable(context, prefix ~ n, out[n]);",
+ "    var joined = \"\";",
+ "    for (var i = 0; i < size(said); i += 1)",
+ "        joined = i == 0 ? said[i] : joined ~ \", \" ~ said[i];",
+ "    FN_note(context, \"Sizes: \" ~ joined);",
+ "    return out;",
+ "}"
+];
+var FS_PROFILE = [
+ "// round 54k: your own side profile picked in the box. Its sides are walked in order (counter-clockwise, as the preset's profile sits); the",
+ "// preset's profile and yours must have the same number of sides, each facing the same way; when more than one start fits, the one where the",
+ "// sides sit nearest the same spots (each profile scaled to its own size) is used. Then the profile region and its line picks move onto yours.",
+ "function FN_box(lp is array) returns array",
+ "{",
+ "    var b = [1e9, 1e9, -1e9, -1e9];",
+ "    for (var s in lp)",
+ "    {",
+ "        for (var p in [s.a, s.b])",
+ "        {",
+ "            b[0] = min(b[0], p[0]);",
+ "            b[1] = min(b[1], p[1]);",
+ "            b[2] = max(b[2], p[0]);",
+ "            b[3] = max(b[3], p[1]);",
+ "        }",
+ "    }",
+ "    return b;",
+ "}",
+ "",
+ "function FN_rel(b is array, s is map) returns array",
+ "{",
+ "    const w = max(b[2] - b[0], 1e-9);",
+ "    const h = max(b[3] - b[1], 1e-9);",
+ "    return [((s.a[0] + s.b[0]) / 2 - b[0]) / w, ((s.a[1] + s.b[1]) / 2 - b[1]) / h];",
+ "}",
+ "",
+ "// the start on your profile where every line faces the same way as its match; when more than one fits, the one where the lines sit nearest",
+ "// the same spots (each profile scaled to its own size). -1 = none fits.",
+ "function FN_bestShift(lo is array, lu is array) returns number",
+ "{",
+ "    const nO = size(lo);",
+ "    const nU = size(lu);",
+ "    const bo = FN_box(lo);",
+ "    const bu = FN_box(lu);",
+ "    var best = -1;",
+ "    var bestCost = 1e9;",
+ "    for (var k = 0; k < nU; k += 1)",
+ "    {",
+ "        var fits = true;",
+ "        var cost = 0;",
+ "        for (var i = 0; i < nO; i += 1)",
+ "        {",
+ "            const a = FN_normal(lo[i]);",
+ "            const b = FN_normal(lu[(i + k) % nU]);",
+ "            if (a[0] * b[0] + a[1] * b[1] < 0.9)",
+ "            {",
+ "                fits = false;",
+ "                break;",
+ "            }",
+ "            cost += FN_dist(FN_rel(bo, lo[i]), FN_rel(bu, lu[(i + k) % nU]));",
+ "        }",
+ "        if (fits && cost < bestCost - 1e-9)",
+ "        {",
+ "            bestCost = cost;",
+ "            best = k;",
+ "        }",
+ "    }",
+ "    return best;",
+ "}",
+ "",
+ "function FN_matchProfile(context is Context, own is Query, user is Query) returns map",
+ "{",
+ "    const plO = evPlane(context, { \"face\" : qNthElement(own, 0) });",
+ "    const plU = evPlane(context, { \"face\" : qNthElement(user, 0) });",
+ "    if (abs(dot(plO.normal, plU.normal)) < 0.999)",
+ "        throw \"the side profile you picked is not drawn on a plane facing the same way as the one the preset draws\";",
+ "    const ax = plO.x;",
+ "    const ay = cross(plO.normal, plO.x);",
+ "    const lo = FN_loop(context, own, plO.origin, ax, ay);",
+ "    const lu = FN_loop(context, user, plO.origin, ax, ay);",
+ "    const nO = size(lo);",
+ "    const nU = size(lu);",
+ "    if (nO == 0 || nU == 0)",
+ "        throw \"the side profile has no sides\";",
+ "    if (nO != nU)",
+ "        throw \"the side profile you picked has \" ~ nU ~ \" lines around it and the preset's has \" ~ nO ~ \"; draw it with the same steps (same number of lines, turning the same way)\";",
+ "    const best = FN_bestShift(lo, lu);",
+ "    if (best < 0)",
+ "        throw \"the lines of the side profile you picked do not turn the same way as the preset's (going around, each line has to face the same way as its match)\";",
+ "    var res = [];",
+ "    for (var i = 0; i < nO; i += 1)",
+ "        res = append(res, (i + best) % nU);",
+ "    return { \"lo\" : lo, \"lu\" : lu, \"res\" : res };",
+ "}",
+ "",
+ "function FN_moveProfiles(context is Context, userPicked is boolean, user is Query, items is array, faulty is array) returns array",
+ "{",
+ "    if (!userPicked || size(items) == 0)",
+ "        return items;",
+ "    var out = [];",
+ "    try",
+ "    {",
+ "        for (var it in items)",
+ "        {",
+ "            var moved = it;",
+ "            const own = it[\"pRegion\"];",
+ "            if (own is Query && !isQueryEmpty(context, own))",
+ "            {",
+ "                const m = FN_matchProfile(context, own, user);",
+ "                for (var key in keys(it))",
+ "                {",
+ "                    const q = it[key];",
+ "                    if (!(q is Query) || isQueryEmpty(context, q))",
+ "                        continue;",
+ "                    var got = [];",
+ "                    if (!isQueryEmpty(context, qEntityFilter(q, EntityType.FACE)))",
+ "                        got = append(got, user);",
+ "                    const edges = qEntityFilter(q, EntityType.EDGE);",
+ "                    if (!isQueryEmpty(context, edges))",
+ "                    {",
+ "                        for (var i = 0; i < size(m.lo); i += 1)",
+ "                        {",
+ "                            if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : edges }).distance < 1e-4 * meter)",
+ "                                got = append(got, m.lu[m.res[i]].q);",
+ "                        }",
+ "                    }",
+ "                    moved[key] = size(got) == 0 ? qNothing() : qUnion(got);",
+ "                }",
+ "                FN_note(context, \"Your side profile is used (\" ~ size(m.lo) ~ \" lines, matched to the preset's in the same order).\");",
+ "            }",
+ "            out = append(out, moved);",
+ "        }",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(\"Your side profile could not be used: \" ~ FN_why(context, err, undefined) ~ \". Leave its box empty to use the one the preset draws.\", faulty);",
+ "    }",
+ "    return out;",
+ "}",
+ "",
+ "// round 54k_b: your own side profile picked in the box. The preset's own side profile sketch is drawn again ON YOUR LINES (same line names,",
+ "// your positions, on your sketch's plane), so every pick that names a line of it (Cabinet Shape's profile, the Face Frame faces, the",
+ "// Pocket Hole face, Remove / Split, Obstacle) still finds its line. spec = the preset's lines in walking order (counter-clockwise in its sketch),",
+ "// each { id, a, b, flip }. ownPlane = the plane the preset would draw it on (for the directions), or undefined.",
+ "function FN_userProfile(context is Context, user is Query, ownPlane, spec is array, who is string, faulty is array) returns map",
+ "{",
+ "    var plU;",
+ "    try silent",
+ "    {",
+ "        plU = evPlane(context, { \"face\" : qNthElement(user, 0) });",
+ "    }",
+ "    if (!(plU is Plane))",
+ "        throw regenError(who ~ \": pick the closed region (the flat face) of your side profile sketch in the \\\"your own side profile\\\" box.\", faulty);",
+ "    var P = plU;",
+ "    if (ownPlane is Plane)",
+ "    {",
+ "        if (abs(dot(ownPlane.normal, plU.normal)) < 0.999)",
+ "            throw regenError(who ~ \": your side profile is not drawn on a plane facing the same way as the preset's (it has to be parallel to the cabinet side the profile is on - for the Steps that is the front, the Front plane). Draw it there, or leave the box empty.\", faulty);",
+ "        P = plane(ownPlane.origin - dot(ownPlane.origin - plU.origin, plU.normal) * plU.normal, ownPlane.normal, ownPlane.x);",
+ "    }",
+ "    const ay = cross(P.normal, P.x);",
+ "    const lu = FN_loop(context, user, P.origin, P.x, ay);",
+ "    const nO = size(spec);",
+ "    const nU = size(lu);",
+ "    if (nU != nO)",
+ "        throw regenError(who ~ \": your side profile has \" ~ nU ~ \" lines around it and the preset's has \" ~ nO ~ \". Draw it with the same steps (same number of lines, turning the same way, any size), or leave the box empty.\", faulty);",
+ "    const best = FN_bestShift(spec, lu);",
+ "    if (best < 0)",
+ "        throw regenError(who ~ \": the lines of your side profile do not turn the same way as the preset's (going around, each line has to face the same way as its match: steps rising toward the same end, toe kick at the same end). Redraw it, or leave the box empty.\", faulty);",
+ "    var pos = {};",
+ "    for (var i = 0; i < nO; i += 1)",
+ "    {",
+ "        const u = lu[(i + best) % nU];",
+ "        const pa = vector(u.a[0], u.a[1]) * meter;",
+ "        const pb = vector(u.b[0], u.b[1]) * meter;",
+ "        pos[spec[i].id] = spec[i].flip ? [pb, pa] : [pa, pb];",
+ "    }",
+ "    FN_note(context, who ~ \" is drawn on your side profile (\" ~ nO ~ \" lines, matched in order around it).\");",
+ "    return { \"pos\" : pos, \"plane\" : P };",
+ "}",
+ "// round 54k_i: does your side profile have the preset's steps (same number of lines, turning the same way)? If not, Cabinet Shape uses it as you drew it",
+ "function FN_profileFits(context is Context, user is Query, ownPlane, spec is array) returns boolean",
+ "{",
+ "    var plU;",
+ "    try silent",
+ "    {",
+ "        plU = evPlane(context, { \"face\" : qNthElement(user, 0) });",
+ "    }",
+ "    if (!(plU is Plane))",
+ "        return true;",
+ "    var P = plU;",
+ "    if (ownPlane is Plane)",
+ "    {",
+ "        if (abs(dot(ownPlane.normal, plU.normal)) < 0.999)",
+ "            return false;",
+ "        P = plane(ownPlane.origin - dot(ownPlane.origin - plU.origin, plU.normal) * plU.normal, ownPlane.normal, ownPlane.x);",
+ "    }",
+ "    const ay = cross(P.normal, P.x);",
+ "    const lu = FN_loop(context, user, P.origin, P.x, ay);",
+ "    if (size(lu) != size(spec))",
+ "        return false;",
+ "    return FN_bestShift(spec, lu) >= 0;",
+ "}",
+ "",
+ "// round 54k_i: your side profile used as you drew it (any number of steps): its region, and its step lines that face the front (front-most first)",
+ "// as the Face Frame faces. The front is the way from the middle of your plan out through the front line you picked; with no front line, the end",
+ "// of the profile that is lower. The front direction is kept for the Face Frames (presetFrontDir).",
+ "function FN_freeProfiles(context is Context, user is Query, front is Query, plan is Query, rows is array, who is string, faulty is array) returns array",
+ "{",
+ "    const face = qNthElement(user, 0);",
+ "    var pl;",
+ "    try silent",
+ "    {",
+ "        pl = evPlane(context, { \"face\" : face });",
+ "    }",
+ "    if (!(pl is Plane))",
+ "        throw regenError(who ~ \": pick the closed region (the flat face) of your side profile sketch.\", faulty);",
+ "    var lines = [];",
+ "    var skId;",
+ "    try silent",
+ "    {",
+ "        skId = lastModifyingOperationId(context, face);",
+ "    }",
+ "    var cand = skId is Id ? qSubtraction(qCreatedBy(skId, EntityType.EDGE), qOwnedByBody(qOwnerBody(face), EntityType.EDGE)) : qNothing();",
+ "    // round 54k_k: always add the region's own edges; with more than one region in the sketch the other regions' edges are also in cand (dropped below as not on this face)",
+ "    cand = qUnion([cand, qAdjacent(face, AdjacencyType.EDGE, EntityType.EDGE)]);",
+ "    const tol = 1e-5 * meter;",
+ "    for (var e in evaluateQuery(context, qGeometry(cand, GeometryType.LINE)))",
+ "    {",
+ "        const ln = evLine(context, { \"edge\" : e });",
+ "        const m = evEdgeTangentLine(context, { \"edge\" : e, \"parameter\" : 0.5 }).origin;",
+ "        if (evDistance(context, { \"side0\" : face, \"side1\" : m }).distance > tol)",
+ "            continue;",
+ "        lines = append(lines, { \"e\" : e, \"m\" : m, \"d\" : ln.direction });",
+ "    }",
+ "    var F;",
+ "    if (!isQueryEmpty(context, front) && !isQueryEmpty(context, plan))",
+ "    {",
+ "        var d = evApproximateCentroid(context, { \"entities\" : front }) - evApproximateCentroid(context, { \"entities\" : plan });",
+ "        d = d - dot(d, pl.normal) * pl.normal;",
+ "        if (norm(d) > tol)",
+ "            F = d / norm(d);",
+ "    }",
+ "    if (F == undefined)",
+ "    {",
+ "        // no front line: the end of the profile whose outermost upright line is lower is the front",
+ "        var h = cross(vector(0, 0, 1), pl.normal);",
+ "        if (norm(h) < 1e-6)",
+ "            h = pl.x;",
+ "        h = normalize(h);",
+ "        var lo;",
+ "        var hi;",
+ "        for (var l in lines)",
+ "        {",
+ "            if (abs(dot(l.d, h)) > 0.01)",
+ "                continue;",
+ "            const s = dot(l.m - pl.origin, h);",
+ "            if (lo == undefined || s < lo.s)",
+ "                lo = { \"s\" : s, \"z\" : l.m[2] };",
+ "            if (hi == undefined || s > hi.s)",
+ "                hi = { \"s\" : s, \"z\" : l.m[2] };",
+ "        }",
+ "        F = (lo != undefined && hi != undefined && hi.z < lo.z) ? h : -h;",
+ "    }",
+ "    var faces = [];",
+ "    for (var l in lines)",
+ "    {",
+ "        if (abs(dot(l.d, F)) > 0.01)",
+ "            continue;",
+ "        const outD = evDistance(context, { \"side0\" : face, \"side1\" : l.m + F * (0.001 * meter) }).distance;",
+ "        const inD = evDistance(context, { \"side0\" : face, \"side1\" : l.m - F * (0.001 * meter) }).distance;",
+ "        if (outD > 0.0005 * meter && inD < tol)",
+ "            faces = append(faces, { \"e\" : l.e, \"k\" : dot(l.m, F) / meter });",
+ "    }",
+ "    if (size(faces) == 0)",
+ "        throw regenError(who ~ \": no line of your side profile faces the front of the cabinet (the step faces). Check the profile and the front line.\", faulty);",
+ "    faces = sort(faces, function(a, b) { return b.k - a.k; });",
+ "    // round 54k_k: a front-facing line that sits behind a step and lower than its top is a recess (a toe kick or a notch), not a step face: skip it",
+ "    var up = cross(F, pl.normal);",
+ "    if (up[2] < 0)",
+ "        up = -up;",
+ "    var fq = [];",
+ "    var topSoFar;",
+ "    for (var f in faces)",
+ "    {",
+ "        const a = dot(evEdgeTangentLine(context, { \"edge\" : f.e, \"parameter\" : 0 }).origin, up);",
+ "        const b = dot(evEdgeTangentLine(context, { \"edge\" : f.e, \"parameter\" : 1 }).origin, up);",
+ "        if (topSoFar != undefined && min(a, b) < topSoFar - tol)",
+ "            continue;",
+ "        fq = append(fq, f.e);",
+ "        topSoFar = topSoFar == undefined ? max(a, b) : max(topSoFar, max(a, b));",
+ "    }",
+ "    setVariable(context, \"presetFrontDir\", F);",
+ "    var row = size(rows) > 0 ? rows[0] : {};",
+ "    row.pRegion = user;",
+ "    row.pFace = qUnion(fq);",
+ "    for (var k in [\"pEnd\", \"pFinEnd\", \"pTop\", \"pBottom\", \"pBack\", \"pFinBack\", \"pApplied\", \"pNone\"])",
+ "        row[k] = qUnion([]);",
+ "    FN_note(context, who ~ \": your side profile is used as you drew it (\" ~ size(lines) ~ \" lines, \" ~ size(fq) ~ \" step face(s) facing the front\" ~ (size(fq) < size(faces) ? \", \" ~ (size(faces) - size(fq)) ~ \" recess line(s) such as a toe kick left as they are\" : \"\") ~ \").\");",
+ "    return [row];",
+ "}"
+];
+var FS_MCMOVED = [
+ "// round 54k: a plan outline picked in the box and the side profile's plane box empty: the plane is worked out the same way as FN_mcPlane, but on",
+ "// the side of YOUR outline that took the place of the preset's line (same end, same direction), so the profile the preset draws sits on your plan.",
+ "function FN_mcPlaneMoved(context is Context, userPlan is boolean, own is Query, user is Query, frontPick is Query, edge is Query, vertex is Query, moveX is ValueWithUnits, moveY is ValueWithUnits, moveZ is ValueWithUnits, who is string, faulty is array) returns Plane",
+ "{",
+ "    if (!userPlan)",
+ "        return FN_mcPlane(context, edge, vertex, moveX, moveY, moveZ, who, faulty);",
+ "    var m;",
+ "    try",
+ "    {",
+ "        m = FN_match(context, own, user, frontPick, qNothing());",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(who ~ \": the plane it is drawn on could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined) ~ \". Pick a plane or mate connector for it.\", faulty);",
+ "    }",
+ "    const owner = evOwnerSketchPlane(context, { \"entity\" : edge });",
+ "    const point = evVertexPoint(context, { \"vertex\" : vertex });",
+ "    const dirOwn = evEdgeTangentLine(context, { \"edge\" : edge, \"parameter\" : 0 }).direction;",
+ "    var si = -1;",
+ "    for (var i = 0; i < size(m.lo); i += 1)",
+ "    {",
+ "        if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : edge }).distance < 1e-4 * meter)",
+ "        {",
+ "            si = i;",
+ "            break;",
+ "        }",
+ "    }",
+ "    if (si < 0 || m.res[si] < 0)",
+ "        throw regenError(who ~ \": the line its plane stands on (a side of the preset's plan) has no matching side on the plan outline you picked. Pick a plane or mate connector for it.\", faulty);",
+ "    const so = m.lo[si];",
+ "    const su = m.lu[m.res[si]];",
+ "    const oa = m.origin + so.a[0] * meter * m.ax + so.a[1] * meter * m.ay;",
+ "    const ob = m.origin + so.b[0] * meter * m.ax + so.b[1] * meter * m.ay;",
+ "    const ua = m.origin + su.a[0] * meter * m.ax + su.a[1] * meter * m.ay;",
+ "    const ub = m.origin + su.b[0] * meter * m.ax + su.b[1] * meter * m.ay;",
+ "    const atB = norm(point - ob) < norm(point - oa);",
+ "    const sameWay = dot(dirOwn, ob - oa) > 0 * meter;",
+ "    const z = normalize(sameWay ? ub - ua : ua - ub);",
+ "    var xRaw = cross(owner.normal, z);",
+ "    if (norm(xRaw) < 1e-6)",
+ "        throw regenError(who ~ \": the plane it is drawn on could not be worked out - the matching side of your outline runs along the normal of its sketch plane. Pick a plane or mate connector for it.\", faulty);",
+ "    const x = normalize(xRaw);",
+ "    const y = cross(z, x);",
+ "    return plane((atB ? ub : ua) + moveX * x + moveY * y + moveZ * z, z, x);",
+ "}"
+];
+var FS_USERSIZES = [
+ "// round 54k_j: sizes measured from the sketches you drew. Plan only: width along the front line (or X), depth across it (or Y). Side profile:",
+ "// depth and height from it (width from the plan when it is yours too). A size box you made adjustable still wins.",
+ "function FN_userSizes(context is Context, over is map, planBox is Query, profBox is Query, front is Query) returns map",
+ "{",
+ "    var out = {};",
+ "    var pl = undefined;",
+ "    if (!isQueryEmpty(context, profBox))",
+ "    {",
+ "        try silent",
+ "        {",
+ "            pl = evPlane(context, { \"face\" : qNthElement(profBox, 0) });",
+ "        }",
+ "    }",
+ "    if (pl is Plane)",
+ "    {",
+ "        var h = cross(vector(0, 0, 1), pl.normal);",
+ "        if (norm(h) > 1e-6)",
+ "        {",
+ "            h = normalize(h);",
+ "            try silent",
+ "            {",
+ "                const cs = coordSystem(pl.origin, h, vector(0, 0, 1));",
+ "                const fb = evBox3d(context, { \"topology\" : profBox, \"cSys\" : cs });",
+ "                out[\"depth\"] = fb.maxCorner[0] - fb.minCorner[0];",
+ "                out[\"height\"] = fb.maxCorner[2] - fb.minCorner[2];",
+ "                if (!isQueryEmpty(context, planBox))",
+ "                {",
+ "                    const pb = evBox3d(context, { \"topology\" : planBox, \"cSys\" : cs });",
+ "                    out[\"width\"] = pb.maxCorner[1] - pb.minCorner[1];",
+ "                }",
+ "            }",
+ "        }",
+ "    }",
+ "    else if (!isQueryEmpty(context, planBox))",
+ "    {",
+ "        var ax = vector(1, 0, 0);",
+ "        try silent",
+ "        {",
+ "            const ln = evLine(context, { \"edge\" : qNthElement(front, 0) });",
+ "            var d = ln.direction - dot(ln.direction, vector(0, 0, 1)) * vector(0, 0, 1);",
+ "            if (norm(d) > 1e-6)",
+ "                ax = normalize(d);",
+ "        }",
+ "        try silent",
+ "        {",
+ "            const cs = coordSystem(vector(0, 0, 0) * meter, ax, vector(0, 0, 1));",
+ "            const pb = evBox3d(context, { \"topology\" : planBox, \"cSys\" : cs });",
+ "            out[\"width\"] = pb.maxCorner[0] - pb.minCorner[0];",
+ "            out[\"depth\"] = pb.maxCorner[1] - pb.minCorner[1];",
+ "        }",
+ "    }",
+ "    for (var k in keys(over))",
+ "        out[k] = over[k];",
+ "    return out;",
+ "}"
+];
+var FS_PLACE = [
+ "// round 54k_j: a saved sketch placed by a point. ref = the point of the saved sketch you chose (in the sketch's own x / y), target = the point you",
+ "// picked in the Part Studio (a sketch point, a corner or a mate connector). The sketch keeps the plane's directions; with a plane picked the",
+ "// target is first moved straight onto that plane, with no plane picked the sketch goes through the target, facing the same way as before.",
+ "function FN_placePlane(context is Context, base is Plane, target is Query, ref is Vector, onPlane is boolean, who is string, faulty is array) returns Plane",
+ "{",
+ "    var t;",
+ "    try silent",
+ "    {",
+ "        t = evVertexPoint(context, { \"vertex\" : qNthElement(qEntityFilter(target, EntityType.VERTEX), 0) });",
+ "    }",
+ "    if (t == undefined)",
+ "    {",
+ "        try silent",
+ "        {",
+ "            t = evMateConnector(context, { \"mateConnector\" : qNthElement(target, 0) }).origin;",
+ "        }",
+ "    }",
+ "    if (t == undefined)",
+ "        throw regenError(who ~ \": pick a point to put it on (a sketch point, a corner, or a mate connector).\", faulty);",
+ "    if (onPlane)",
+ "        t = t - dot(t - base.origin, base.normal) * base.normal;",
+ "    const y = cross(base.normal, base.x);",
+ "    return plane(t - ref[0] * base.x - ref[1] * y, base.normal, base.x);",
+ "}",
+ "",
+ "// the plane of a picked face or mate connector (or the default plane query)",
+ "function FN_basePlane(context is Context, q is Query) returns Plane",
+ "{",
+ "    var pl;",
+ "    try silent",
+ "    {",
+ "        pl = evPlane(context, { \"face\" : q });",
+ "    }",
+ "    if (pl is Plane)",
+ "        return pl;",
+ "    return plane(evMateConnector(context, { \"mateConnector\" : q }));",
+ "}"
+];
+var FS_TURN = [
+ "// round 54k_l: the saved plan turned about its placed point (about the plane's normal), and mirrored left / right about that point",
+ "function FN_turnPlane(base is Plane, ref is Vector, ang is ValueWithUnits) returns Plane",
+ "{",
+ "    const y = cross(base.normal, base.x);",
+ "    const r = base.origin + ref[0] * base.x + ref[1] * y;",
+ "    const x2 = cos(ang) * base.x + sin(ang) * y;",
+ "    const y2 = cross(base.normal, x2);",
+ "    return plane(r - ref[0] * x2 - ref[1] * y2, base.normal, x2);",
+ "}",
+ "",
+ "function FN_mir(v is Vector, on is boolean, mu is ValueWithUnits) returns Vector",
+ "{",
+ "    if (!on)",
+ "        return v;",
+ "    return vector(2 * mu - v[0], v[1]);",
+ "}"
+];
+var FS_EDGES = [
+ "// round 54k_l: Change edges. Saved sketch: each line gets the role chosen in its box (each box starts as saved). Your own sketch: a line picked",
+ "// in a role box gets that role (and leaves any other role); every line not picked keeps the role worked out for it.",
+ "function FN_lineRoles(keys is array, lines is array) returns map",
+ "{",
+ "    var out = {};",
+ "    for (var k in keys)",
+ "        out[k] = qNothing();",
+ "    for (var l in lines)",
+ "    {",
+ "        if (l[1] != \"\")",
+ "            out[l[1]] = qUnion([out[l[1]], l[0]]);",
+ "    }",
+ "    return out;",
+ "}",
+ "",
+ "function FN_pickRoles(context is Context, roles is map, picks is map) returns map",
+ "{",
+ "    var all = [];",
+ "    for (var k, q in picks)",
+ "        all = append(all, q);",
+ "    const allQ = qUnion(all);",
+ "    if (isQueryEmpty(context, allQ))",
+ "        return roles;",
+ "    var out = {};",
+ "    for (var k, q in roles)",
+ "    {",
+ "        var keep = [];",
+ "        for (var e in evaluateQuery(context, q))",
+ "        {",
+ "            var hit = false;",
+ "            try silent",
+ "            {",
+ "                const m = evEdgeTangentLine(context, { \"edge\" : e, \"parameter\" : 0.5 }).origin;",
+ "                hit = evDistance(context, { \"side0\" : allQ, \"side1\" : m }).distance < 1e-5 * meter;",
+ "            }",
+ "            if (!hit)",
+ "                keep = append(keep, e);",
+ "        }",
+ "        out[k] = qUnion(keep);",
+ "    }",
+ "    for (var k, q in picks)",
+ "        out[k] = qUnion([out[k] == undefined ? qNothing() : out[k], q]);",
+ "    return out;",
+ "}"
+];
+var FS_FOLLOW = [
+ "// round 54k_b: the plane a sketch box points at (a flat face or a mate connector), for moving a sketch that follows the size variables",
+ "function FN_planeOf(context is Context, q is Query) returns Plane",
+ "{",
+ "    var pl;",
+ "    try silent",
+ "    {",
+ "        pl = evPlane(context, { \"face\" : q });",
+ "    }",
+ "    if (pl is Plane)",
+ "        return pl;",
+ "    return plane(evMateConnector(context, { \"mateConnector\" : q }));",
+ "}"
+];
+var FS_SKENT = [
+ "function FN_skEnt(context is Context, sketchId is Id, entityType is EntityType, name is string) returns Query",
+ "{",
+ "    const viaWire = sketchEntityQuery(sketchId + \"wireOp\", entityType, name);",
+ "    if (!isQueryEmpty(context, viaWire))",
+ "        return viaWire;",
+ "    const plain = sketchEntityQuery(sketchId, entityType, name);",
+ "    if (!isQueryEmpty(context, plain))",
+ "        return plain;",
+ "    return qNothing();",
+ "}"
+];
+var SHAPE_EDGE_KEYS = ['faces', 'ends', 'finishedEnds', 'backs', 'finishedBacks', 'appliedPanels', 'noneEdges', 'cornerOrder'];
+
+// round 54k_c: drop helper functions the feature never calls, so Onshape does not warn "Unused declaration"
+// (e.g. moveCorners when the cabinet has no mitered corners, moveProfiles when the side profile is redrawn on your lines).
+// A helper that another kept helper calls is kept. helperLines = the text above the feature; usedText = the feature itself.
+function dropUnusedFunctions(helperLines, usedText) {
+  var blocks = [], cur = { name: null, lines: [] };
+  function flush() { if (cur.lines.length) blocks.push(cur); cur = { name: null, lines: [] }; }
+  helperLines.forEach(function (l) {
+    var m = /^function (\w+)\s*\(/.exec(l);
+    if (m) {
+      if (cur.name) {
+        var prev = cur.lines, end = -1, k;
+        for (k = prev.length - 1; k >= 0; k--) { if (prev[k] === '}') { end = k; break; } }
+        if (end >= 0 && end < prev.length - 1) {
+          var steal = prev.splice(end + 1);
+          blocks.push(cur);
+          cur = { name: m[1], lines: steal.concat([l]) };
+          return;
         }
       }
-      let grew = true;
-      while (grew) {
-        grew = false;
-        for (const variable of varFeatures) {
-          const varName = variableName(variable);
-          if (!needed.has(varName)) continue;
-          for (const other of varFeatures) {
-            const otherName = variableName(other);
-            if (needed.has(otherName)) continue;
-            if (readsVariable(variable, otherName) || String(variableValue(variable)).includes(`#${otherName}`)) {
-              needed.add(otherName);
-              grew = true;
-            }
+      flush();
+      cur = { name: m[1], lines: [l] };
+    } else cur.lines.push(l);
+  });
+  flush();
+  var bodies = {};
+  blocks.forEach(function (b) { if (b.name) bodies[b.name] = b.lines.join('\n'); });
+  var want = {}, names = Object.keys(bodies);
+  function scan(t) {
+    names.forEach(function (n) { if (new RegExp('\\b' + n + '\\s*\\(').test(t)) want[n] = true; });
+  }
+  scan(usedText);
+  var grew = true;
+  while (grew) {
+    grew = false;
+    names.forEach(function (n) {
+      if (want[n]) {
+        var before = Object.keys(want).length;
+        scan(bodies[n]);
+        if (Object.keys(want).length > before) grew = true;
+      }
+    });
+  }
+  var out = [];
+  blocks.forEach(function (b) {
+    if (!b.name || want[b.name]) b.lines.forEach(function (l) { out.push(l); });
+  });
+  while (out.length && out[out.length - 1].trim() === '') out.pop();
+  return out;
+}
+
+// round 54k_e: a rectangle is drawn as four named lines. The standard skRectangle names its lines by POSITION (bottom = the lower one), but a rectangle
+// drawn in the Part Studio names them from the first corner (live check, Part Studio 2: first corner (0, 0), second (20, -24): the Part Studio's
+// "bottom" is the line at y = 0, skRectangle's "bottom" is the line at y = -24). A pick like "Rectangle.bottom.end" saved in the Show code would
+// land 24 in away. So each rectangle is written as four skLineSegment lines named the Part Studio's way: bottom = through the first corner's y
+// (first corner -> second corner's x), top = through the second corner's y, left = first corner's x, right = second corner's x.
+function rectanglesAsLines(body, notes, fname) {
+  var re = /skRectangle\(sketch, ("(?:[^"\\]|\\.)*"), \{ "firstCorner" : /g, m, out = '', last = 0, n = 0;
+  var comps = function (txt) { // 'vector(a, b) * meter' -> { x, y, suf }
+    var s = txt.trim(), vi = s.indexOf('vector(');
+    if (vi !== 0) return null;
+    var cl = matchClose(s, s.indexOf('('));
+    if (cl < 0) return null;
+    var parts = splitTop(s.slice(7, cl));
+    if (parts.length !== 2) return null;
+    return { x: parts[0].trim(), y: parts[1].trim(), suf: s.slice(cl + 1) };
+  };
+  while ((m = re.exec(body)) !== null) {
+    var start = m.index, mapOpen = body.indexOf('{', start + 'skRectangle(sketch, '.length + m[1].length), mapClose = matchClose(body, mapOpen);
+    if (mapClose < 0) continue;
+    var ents = parseMapEntries(body.slice(mapOpen + 1, mapClose)), fc = null, sc = null;
+    ents.forEach(function (e) { if (e.key === 'firstCorner') fc = comps(e.value); if (e.key === 'secondCorner') sc = comps(e.value); });
+    var endStmt = body.indexOf(';', mapClose);
+    if (!fc || !sc || fc.suf !== sc.suf || endStmt < 0) continue;
+    var id = JSON.parse(m[1]), v = function (x, y) { return 'vector(' + x + ', ' + y + ')' + fc.suf; };
+    var seg = function (nm, ax, ay, bx, by) { return 'skLineSegment(sketch, ' + jsq(id + '.' + nm) + ', { "start" : ' + v(ax, ay) + ', "end" : ' + v(bx, by) + ' });'; };
+    var lines = [seg('bottom', fc.x, fc.y, sc.x, fc.y), seg('right', sc.x, fc.y, sc.x, sc.y), seg('top', fc.x, sc.y, sc.x, sc.y), seg('left', fc.x, fc.y, fc.x, sc.y)];
+    out += body.slice(last, start) + lines.join('\n');
+    last = endStmt + 1; re.lastIndex = last; n++;
+  }
+  if (!n) return body;
+  if (notes) notes.push(fname + ': ' + n + ' rectangle(s) are drawn as four named lines (bottom = the line at the first corner, as the Part Studio names them), so the saved picks of their lines land on the right side.');
+  return out + body.slice(last);
+}
+// round 54k_e: the room name a Cabinet Shape asks for: the one typed on it, else the first room of the pasted Job Settings
+function roomUseOf(fx) {
+  var typed = '';
+  (fx.rows || []).forEach(function (r) { if (r.key === 'roomTyped' && r.cls && r.cls.kind === 'string' && r.cls.val) typed = r.cls.val; });
+  return typed || roomOfPick(fx) || (generate._rooms && generate._rooms[0]) || '';
+}
+// round 55plain: the cabinet's Room pick is one of the orange room plates a Job Settings made ("<job id>markerPart<k>..." = the k-th room of that
+// Job Settings). The preset cannot keep the plate itself, but it can keep its room: the name of that room in the pasted Job Settings. Before this the
+// first room of the Job Settings was typed for every cabinet (a cabinet drawn in "Main" got the heights and finish of "Gooseneck").
+function roomOfPick(fx) {
+  var by = generate._roomsByFid;
+  if (!by) return '';
+  var name = '';
+  (fx.rows || []).forEach(function (r) {
+    if (name || r.key !== 'roomRef' || !r.cls || r.cls.kind !== 'query') return;
+    var t = pickText(r.cls.inl || r.text || '');
+    Object.keys(by).forEach(function (fid) {
+      if (name) return;
+      var m = new RegExp(fid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 'marker(?:Part|Box|Text)?(\\d+)').exec(t);
+      if (m && by[fid][+m[1]]) name = by[fid][+m[1]];
+    });
+  });
+  return name;
+}
+var FS_ROOM = [
+ "// a room of this name (or number, or \"Name (number)\") is in the Job Settings rooms of this Part Studio (the same match the tools use)",
+ "function FN_roomFound(context is Context, typed is string) returns boolean",
+ "{",
+ "    var rv;",
+ "    try silent",
+ "    {",
+ "        rv = getVariable(context, \"cabRooms\");",
+ "    }",
+ "    if (!(rv is map))",
+ "        return false;",
+ "    for (var k, v in rv)",
+ "    {",
+ "        if (!(v is map))",
+ "            continue;",
+ "        const nm = v.name is string ? v.name : k;",
+ "        const nu = v.num is string ? v.num : \"\";",
+ "        if (typed == nm || typed == k)",
+ "            return true;",
+ "        // round 55plain fix: \"typed == nm ~ ...\" compared first and joined text after it (== binds tighter than ~), so the || got a text, not a",
+ "        // true / false: \"Operand for logical operator was not a boolean\" whenever a room with a number was looked at before the match (any job with",
+ "        // more than one room). The full name is made first, as the tools' own typedRoomKey does.",
+ "        const both = nm ~ \" (\" ~ nu ~ \")\";",
+ "        if (nu != \"\" && (typed == nu || typed == both))",
+ "            return true;",
+ "    }",
+ "    return false;",
+ "}"
+];
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// round 55plain (Dec 8 2026, Eli: "teach the Preset Maker to copy them"): plain Onshape features (Extrude, Transform, Move face, Composite
+// part, Mate connector, Fillet ...) on a cabinet are copied into the preset AS THEY ARE: the same call, the same values, the same picks, in the
+// same place in the order. The preset makes every step under its own id with the Part Studio's feature ids (id + "F..."), and Onshape's saved
+// picks (qCompressed(..., id)) are read relative to that id, so a pick of a part / face / sketch region made by an earlier step of the preset finds
+// the same thing again. Three kinds of picks are changed:
+//  - Top / Front / Right / Origin: written as the Part Studio's own plane / point (an id-relative pick would look for them inside the preset);
+//  - a pick of something that is NOT in the preset (a feature left unticked, another cabinet): a selection box in the dialog, with a plain note;
+//  - nothing else is touched.
+// A plain feature that cannot be rebuilt when the preset runs (another size, your own sketch made it miss its pick) does not stop the cabinet:
+// it is skipped and the blue message says so by name. A feature that can never be copied (it brings in another Part Studio) is left out and the
+// page says so when you make the preset.
+var PLAIN_NEVER = { importDerived: 'it brings in parts from another Part Studio', derived: 'it brings in parts from another Part Studio', importForeign: 'it imports a CAD file', insertDerived: 'it brings in parts from another Part Studio', partStudioReference: 'it brings in parts from another Part Studio' };
+var PLAIN_TESTED = { extrude: 1, transform: 1, moveFace: 1, compositePart: 1, mateConnector: 1 };
+function plainCopyable(f) { // -> { ok, why } for a plain Onshape feature
+  if (!f || !f.isStd || f.fn === 'assignVariable') return { ok: false, why: 'not a plain Onshape feature' };
+  if (PLAIN_NEVER[f.fn]) return { ok: false, why: PLAIN_NEVER[f.fn] };
+  if (isPartStudioBound(f.raw || '') || /\bas\s+PartStudioData\b/.test(f.raw || '')) return { ok: false, why: 'it reads another Part Studio' };
+  if ((f.entries || []).some(function (e) { return e.raw; })) return { ok: false, why: 'its settings could not be read from the code' };
+  return { ok: true, why: '' };
+}
+function hasId(text, fid) { return new RegExp('(?:^|[^A-Za-z0-9_])' + escRe(fid) + '(?![0-9])').test(text); }
+// one element of a saved pick in a plain feature -> { kind: 'std' | 'inner' | 'none' | 'outside', text, refs: [fids] }
+//  ok: fids made before this step inside the preset; all: every feature id of the paste; subOf: sub-feature id -> its parent's id
+function plainPick(el, ok, all, subOf) {
+  var t = pickText(el), refs = [];
+  var o = /\$DUMMY/.test(t) ? readSavedString(t, 'operationId') : null, m = o && /^(Top|Front|Right)\.planeOp$/.exec(o);
+  if (m) return { kind: 'std', text: 'qCreatedBy(makeId("' + m[1] + '"), EntityType.FACE)', refs: [] };
+  if (o && /^Origin\./.test(o)) return { kind: 'std', text: 'qCreatedBy(makeId("Origin"), EntityType.VERTEX)', refs: [] };
+  all.forEach(function (fid) { if (hasId(t, fid)) refs.push(fid); });
+  Object.keys(subOf || {}).forEach(function (sid) { if (hasId(t, sid) && refs.indexOf(subOf[sid]) < 0) refs.push(subOf[sid]); });
+  if (!refs.length) return { kind: 'none', text: el, refs: [] };
+  return { kind: refs.every(function (r) { return ok.indexOf(r) >= 0; }) ? 'inner' : 'outside', text: el, refs: refs };
+}
+function generate(opts) {
+  // opts: { name, version, imports:[{ns,path,version,raw}], features:[{f, rows, include}], tables }
+  var notes = [];
+  var tables = opts.tables || { enums: {}, filters: {} };
+  var presetName = opts.name || 'Preset';
+  var fnName = camel(presetName);
+  var Pn = pascal(presetName);
+  // a ticked sketch is drawn again from the code on a plane picked in the new model (round 53). A sketch the code gives no drawing
+  // for is skipped with a note (the tools that used it get selection boxes for a similar sketch instead).
+  // round 54k_e: Job Settings is NEVER copied into a preset: the cabinet always uses the Job Settings (and rooms) of the Part Studio it is put in
+  var legacy = !!opts.legacy; // round 54k_e: opts.legacy keeps the older behaviour (Job Settings copied, empty plane box stops) for the older offline tests only
+  // round 54k_h (Eli t1044u): Cabinet Shape was made from a plan sketch + side-profile sketch, but those sketches were unticked. The preset then had
+  // raw tool boxes (plan face, ends, finished ends, a profiles list, Face Frame faces) and stopped with "pick it first". Instead the two sketches stay
+  // inside the preset (so your own sketch can be matched to them) and the first box "Use saved sketches" starts as No: you pick your own plan
+  // outline and side profile, and the ends / finished ends / profile lines / Face Frame faces are worked out from them.
+  var forcedSk = [];
+  if (!legacy) {
+    var shp0 = opts.features.filter(function (x) { return x.include && x.f.fn === 'cabinetShape'; })[0];
+    if (shp0 && shapeFromOf(shp0.rows) === 'TOP') {
+      var shpAt = opts.features.indexOf(shp0);
+      var rt0 = function (k) { var r = shp0.rows.filter(function (r2) { return r2.key === k; })[0]; return r ? (r.text ? inlineQueries(r.text, shp0.f.qdefs) : '') + ' ' + (r.els || []).map(pickText).join(' ') : ''; };
+      var txt0 = rt0('plan') + ' ' + rt0('profiles');
+      opts.features.forEach(function (y, iy) {
+        if (y.include || iy >= shpAt || !y.f.sketchLike || !canRedraw(y.f)) return;
+        if (txt0.indexOf(y.f.fid) >= 0) forcedSk.push(y);
+      });
+    }
+  }
+  var inc = opts.features.filter(function (x) { return (x.include || forcedSk.indexOf(x) >= 0) && (legacy || x.f.fn !== 'cabinetJobSettings') && (!x.f.sketchLike || canRedraw(x.f)); });
+  if (forcedSk.length) notes.push('You did not tick ' + forcedSk.map(function (x) { return x.f.name; }).join(' and ') + ', but Cabinet Shape was built from ' + (forcedSk.length > 1 ? 'them' : 'it') + '. ' + (forcedSk.length > 1 ? 'They are' : 'It is') + ' kept inside the preset so YOUR sketches can be matched to ' + (forcedSk.length > 1 ? 'them' : 'it') + ': the first box "Use saved sketches" starts as No. Then you only pick your own plan outline and your own side profile (and the room marker only if no room has the same name); the ends, finished ends, profile lines and Face Frame faces are worked out from your two sketches.');
+  var guards = [], needFront = false, needAuto = false, needMove = false, needJob = false, needOpenEdge = false, needFaces = false, needMcPlane = false, planeVarByText = {};
+  var shapeFx = null;
+  opts.features.forEach(function (x) {
+    if (x.include && x.f.sketchLike && !canRedraw(x.f)) notes.push('"' + x.f.name + '" is a sketch the code gives no drawing for, so it is not redrawn. The tools that used it ask you to pick the lines / region of a similar sketch in the new model.');
+  });
+  var includedFids = inc.map(function (x) { return x.f.fid; });
+  // round 55plain: a ticked tool's own sub-features are made again with it, so a pick of one is a pick made inside the preset
+  if (!legacy) inc.forEach(function (x) { if (x.f.isCustom) (x.f.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) includedFids.push(sg.fid); }); });
+  var allFids = opts.features.map(function (x) { return x.f.fid; });
+  inc.forEach(function (x) { if (!shapeFx && x.f.fn === 'cabinetShape') shapeFx = x; });
+  // round 54: Job Settings in the preset (ticked by default) brings the room; Cabinet Shape builds only with a room, and a room plate picked in
+  // the old model does not carry over, so a Shape with no room typed gets the room name from the pasted Job Settings (when it lists one)
+  var roomNames = [], hasJob = false, roomsByFid = {};
+  opts.features.forEach(function (x) {
+    if (x.f.fn !== 'cabinetJobSettings') return;
+    hasJob = true;
+    roomsByFid[x.f.fid] = [];
+    x.rows.forEach(function (r) { if (r.key !== 'rooms') return; var m, re = /"roomName"\s*:\s*"((?:[^"\\]|\\.)*)"/g; while ((m = re.exec(r.text)) !== null) { roomNames.push(m[1]); roomsByFid[x.f.fid].push(m[1]); } });
+  });
+  generate._roomsByFid = roomsByFid;
+  var roomBoxName = null, needRoom = false;
+  generate._rooms = roomNames;
+  if (legacy && shapeFx && !hasJob) notes.push('Job Settings is not in this preset. Cabinet Shape builds only when the Part Studio you insert it into already has Job Settings (with a room) above it. Tick Job Settings to put it in the preset.');
+  if (hasJob && !legacy) notes.push('Job Settings is not copied into the preset (never is). The cabinet uses the Job Settings of the Part Studio the preset is put in; add Job Settings there first.');
+  var params = [], paramsSaved = [], paramsCustom = [], hiddenSaved = [], hiddenCustom = [], enumDecls = {}, convFns = {}, body = [], pcount = 0, usedNs = {}, neededCalls = [];
+  var plainUsed = false, plainCopied = [], plainLeftOut = []; // round 55plain
+  // round 54k_e: "Use saved sketches" toggle. Planes are in the yes branch; plan outline / front line / own side profile / obstacle in the no branch.
+  // round 54k: the plan sketch and the side profile sketch Cabinet Shape builds from (a plan from the top only)
+  var needPlace = false, profFreeVar = null, needUserSizes = false, sizesIdx = -1, sizeOver = {}, szPlanX = null, szProfX = null, sizePlan = null, profBoxOf = {}, planBoxName = null, needProfile = false, needMcMoved = false;
+  var profMcInfo = null, profRedrawn = {}, needFollow = false; // round 54k_b
+  if (shapeFx && shapeFromOf(shapeFx.rows) === 'TOP') {
+    var szIdx = inc.indexOf(shapeFx), rowText = function (k) { var r = shapeFx.rows.filter(function (r2) { return r2.key === k; })[0]; return r ? (r.text ? inlineQueries(r.text, shapeFx.f.qdefs) : '') + ' ' + (r.els || []).map(pickText).join(' ') : ''; };
+    inc.forEach(function (y, iy) {
+      if (iy >= szIdx || !y.f.sketchLike) return;
+      if (!szPlanX && rowText('plan').indexOf(y.f.fid) >= 0) szPlanX = y;
+    });
+    inc.forEach(function (y, iy) {
+      if (iy >= szIdx || !y.f.sketchLike || y === szPlanX) return;
+      if (!szProfX && rowText('profiles').indexOf(y.f.fid) >= 0) szProfX = y;
+    });
+    if (szPlanX) planBoxName = 'p' + (szIdx + 1) + '_planBox';
+    if (szProfX) profBoxOf[szProfX.f.fid] = 'p' + (inc.indexOf(szProfX) + 1) + '_profileBox';
+    if (opts.sizeVars !== false && szPlanX) {
+      sizePlan = planSizeVars(szPlanX, szProfX);
+      sizePlan.notes.forEach(function (n) { notes.push(n); });
+      if (!sizePlan.groups.length) sizePlan = null;
+    }
+  }
+  if (sizePlan) {
+    var cabNm = '';
+    shapeFx.rows.forEach(function (r) { if (r.key === 'cabinetName' && r.text) { var mm = /^"((?:[^"\\]|\\.)*)"$/.exec(r.text.trim()); if (mm) cabNm = mm[1]; } });
+    var fromCab = camel(cabNm) || '';
+    var fromPreset = camel(presetName.replace(/^\s*preset\s*-?\s*/i, '')) || '';
+    var pfx = fromCab || fromPreset || 'cab';
+    // a copied cabinet may still be named Steps even when this preset is a new cabinet
+    if (fromCab && fromPreset && /^steps$/i.test(fromCab) && !/steps/i.test(fromPreset)) pfx = fromPreset;
+    if (!/^[A-Za-z]/.test(pfx)) pfx = 'cab' + pfx;
+    pfx = pfx.replace(/[^A-Za-z0-9_]/g, '') + '_';
+    params.push('annotation { "Name" : ' + jsq('Size variables - names start with (' + pfx + ' reads #' + pfx + 'width, #' + pfx + 'height ...; give each cabinet its own)') + ', "Default" : ' + jsq(pfx) + ' }', 'definition.sizePrefix is string;');
+    pcount++;
+    var grp = sizePlan.groups.map(function (g) { return '{ "names" : [' + g.names.map(jsq).join(', ') + '], "base" : [' + g.base.map(lenText).join(', ') + '] }'; });
+    body.push(['        // size variables (round 54k): each size is read from the variable <prefix><name>; one that is not there keeps the drawn size',
+      '        presetStage = "size variables";',
+      '        const presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + ');'].join('\n'));
+    sizesIdx = body.length - 1;
+    var list = [];
+    sizePlan.groups.forEach(function (g) { g.names.forEach(function (n, i) { if (list.indexOf(n) < 0) list.push(n + ' (' + trim6(g.base[i] / 0.0254) + ' in)'); }); });
+    notes.push('Size variables: the preset reads these variables (names start with "' + pfx + '", changeable in the dialog): ' + list.filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (x) { return pfx + x; }).join(', ') + '. Make a Variable (or Variable Studio entry) with that name above the preset to change a size; any you leave out keep the drawn size (sizes in between move in proportion). ' + Object.keys(sizePlan.sketches).map(function (k) { return sizePlan.sketches[k].x.f.name; }).join(' and ') + (Object.keys(sizePlan.sketches).length > 1 ? ' are' : ' is') + ' drawn from these sizes (the Part Studio\'s own dimensions on ' + (Object.keys(sizePlan.sketches).length > 1 ? 'them' : 'it') + ' are left out). Width = left-right in the sketch, depth = up-down in the plan sketch; the side nearest the sketch origin stays put.');
+  }
+
+  function localEnum(en, ns) {
+    var tab = tables.enums[en], local = Pn + '_' + en;
+    if (!enumDecls[local]) {
+      var shown = tab.filter(function (m) { return !m.hidden; });
+      var lines = ['export enum ' + local, '{'];
+      shown.forEach(function (m, i) {
+        lines.push('    annotation { "Name" : ' + jsq(m.label || m.id) + ' }');
+        lines.push('    ' + m.id + (i < shown.length - 1 ? ',' : ''));
+      });
+      lines.push('}');
+      enumDecls[local] = lines.join('\n');
+      var cl = ['function ' + fnName + '_to' + en + '(v is ' + local + ')', '{', '    const m = {'];
+      shown.forEach(function (m, i) { cl.push('        ' + jsq(m.id) + ' : ' + ns + en + '.' + m.id + (i < shown.length - 1 ? ',' : '')); });
+      cl.push('    };', '    return m[toString(v)];', '}');
+      convFns[local] = cl.join('\n');
+    }
+    return { local: local, conv: fnName + '_to' + en, shown: tab.filter(function (m) { return !m.hidden; }) };
+  }
+  function scalarDecl(target, row, c, lab) { // returns dialog lines or null; target = "definition.name" / "item.name"
+    if (c.kind === 'length') return ['annotation { "Name" : ' + lab + ' }', 'isLength(' + target + ', { (inch) : [-1000, ' + trim6(c.q.num) + ', 1000] } as LengthBoundSpec);'];
+    if (c.kind === 'angle') return ['annotation { "Name" : ' + lab + ' }', 'isAngle(' + target + ', { (degree) : [-360, ' + trim6(c.q.num) + ', 360] } as AngleBoundSpec);'];
+    if (c.kind === 'int') return ['annotation { "Name" : ' + lab + ' }', 'isInteger(' + target + ', { (unitless) : [-100000, ' + trim6(c.q.num) + ', 100000] } as IntegerBoundSpec);'];
+    if (c.kind === 'number') return ['annotation { "Name" : ' + lab + ' }', 'isReal(' + target + ', { (unitless) : [-100000, ' + trim6(c.q.num) + ', 100000] } as RealBoundSpec);'];
+    if (c.kind === 'bool') return ['annotation { "Name" : ' + lab + ', "Default" : ' + (c.val ? 'true' : 'false') + ' }', target + ' is boolean;'];
+    if (c.kind === 'string') return ['annotation { "Name" : ' + lab + ', "Default" : "' + c.val + '" }', target + ' is string;'];
+    return null;
+  }
+  function filterFor(key) { return (tables.filters && tables.filters[key]) || DEFAULT_FILTER; }
+  function noteNs(txt) { var re = /((?:[A-Za-z_]\w*::)+)/g, m; while ((m = re.exec(txt)) !== null) usedNs[m[1]] = true; }
+
+  // round 55plain: a plain Onshape feature, copied as it was (see plainPick above)
+  var subOf = {};
+  opts.features.forEach(function (x) { (x.f.subs || []).forEach(function walk(sg) { subOf[sg.fid] = x.f.fid; (sg.subs || []).forEach(walk); }); });
+  function innerPlaneOf(planeInl, fi) { // round 55plain: a sketch plane picked on a part made by an earlier step of the preset -> { expr, from }
+    var okF = inc.slice(0, fi).map(function (y) { return y.f.fid; }), els = queryElements(planeInl), from = [];
+    if (!els.length) return null;
+    for (var k = 0; k < els.length; k++) {
+      var r = plainPick(els[k], okF, allFids, subOf);
+      if (r.kind !== 'inner') return null;
+      r.refs.forEach(function (rf) { var nm = inc.filter(function (y) { return y.f.fid === rf; })[0].f.name; if (from.indexOf(nm) < 0) from.push(nm); });
+    }
+    return { expr: planeInl, from: 'made by ' + from.join(', ') };
+  }
+  // round 55plain: the call lines of a plain Onshape feature (its own sub-features first: a Transform's mate connectors ...), with its values
+  // and picks as they were; Top / Front / Right / Origin made the Part Studio's own; a pick of something not made before this step goes to
+  // onOutside(g, entry, outsideElements, keptElements), which returns the text to use in its place (or null to keep it as it was)
+  function plainCallLines(f, okFids, P, onOutside, badNames) {
+    var lines = [], knownEnums = Object.keys(tables && tables.enums || {});
+    function one(g) {
+      (g.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) one(sg); });
+      var parts = [];
+      g.entries.forEach(function (e) {
+        var v = inlineQueries(e.value, g.qdefs), c = classify(v, {});
+        if (c.kind === 'query') {
+          var els = queryElements(c.inl), keep = [], out = [], changed = false;
+          els.forEach(function (el) {
+            var r = plainPick(el, okFids, allFids, subOf);
+            if (r.kind === 'outside') out.push(r); else { if (r.text !== el) changed = true; keep.push(r.text); }
+          });
+          if (out.length) {
+            var rep = onOutside(g, e, out, keep);
+            if (rep) { keep.push(rep); changed = true; } else out.forEach(function (r) { keep.push(r.text); });
+          }
+          if (changed) v = 'qUnion([' + keep.join(', ') + '])';
+        }
+        v = rewritePartStudioExpr(v);
+        unsafeCallValue(v, knownEnums, []).forEach(function (u) { if (badNames.indexOf(u.name) < 0 && u.name !== 'definition') badNames.push(u.name); });
+        parts.push(jsq(e.key) + ' : ' + v);
+      });
+      lines.push(g.callee + '(context, id + ' + jsq(g.idText || g.fid) + ', { ' + parts.join(', ') + ' });');
+    }
+    one(f);
+    return lines;
+  }
+  function mcVerbatim(sub, fi, P) { // round 55plain: a sketch's mate connector whose picks are all made earlier in the preset -> { lines }
+    var okF = inc.slice(0, fi).map(function (y) { return y.f.fid; }), outside = false, bad = [];
+    var lines = plainCallLines(sub, okF, P, function () { outside = true; return null; }, bad);
+    return outside || bad.length ? null : { lines: lines };
+  }
+  function plainStep(fx, fi, P) {
+    var f = fx.f, pc = plainCopyable(f);
+    if (!pc.ok) {
+      plainLeftOut.push(f.name);
+      notes.unshift('NOT COPIED: ' + f.name + ' (Onshape ' + f.fn + ') cannot be copied into a preset: ' + pc.why + '. The preset is made without it, so the cabinet it builds will be missing that step.');
+      return;
+    }
+    var okFids = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]), lines = [], outside = [];
+    var knownEnums = Object.keys(tables && tables.enums || {}), badNames = [];
+    lines = plainCallLines(f, okFids, P, function (g, e, out, keep) {
+      var bn = (P + (g === f ? '' : 'sub' + g.fid.replace(/[^A-Za-z0-9]/g, '') + '_') + e.key).replace(/[^A-Za-z0-9_]/g, '_');
+      var gone = [];
+      out.forEach(function (r) { r.refs.forEach(function (rf) { var nm = (opts.features.filter(function (y) { return y.f.fid === rf; })[0] || { f: { name: rf } }).f.name; if (okFids.indexOf(rf) < 0 && gone.indexOf(nm) < 0) gone.push(nm); }); });
+      params.push('annotation { "Name" : ' + jsq(f.name + ' - ' + e.key + ' (pick it: the Part Studio picked something of ' + gone.join(', ') + ', which is not in this preset)') + ' }', 'definition.' + bn + ' is Query;');
+      if (!keep.length) guards.push('if (isQueryEmpty(context, definition.' + bn + '))', '    throw regenError(' + jsq(f.name + ': pick its "' + e.key + '" first (in the Part Studio it picked something of ' + gone.join(', ') + ', which is not in this preset).') + ', ["' + bn + '"]);');
+      pcount++;
+      outside.push(e.key + ' (from ' + gone.join(', ') + ')');
+      return 'definition.' + bn;
+    }, badNames);
+    if (badNames.length) {
+      plainLeftOut.push(f.name);
+      notes.unshift('NOT COPIED: ' + f.name + ' (Onshape ' + f.fn + ') uses ' + badNames.join(', ') + ', which a preset cannot see (only a Part Studio has it). The preset is made without it, so the cabinet it builds will be missing that step.');
+      return;
+    }
+    plainUsed = true;
+    plainCopied.push(f.name);
+    if (outside.length) notes.push(f.name + ' (Onshape ' + f.fn + '): ' + outside.join('; ') + ' pointed at something that is not in this preset, so the preset asks you to pick it. Tick that feature too if it belongs to this cabinet.');
+    if (!PLAIN_TESTED[f.fn]) notes.push(f.name + ' (Onshape ' + f.fn + ') is copied as it was. This kind of Onshape feature has not been tried in a preset yet: check it after you insert the preset.');
+    var ev = P + 'plainErr';
+    body.push(['        // ' + f.name + ' (Onshape ' + f.fn + ', copied from the Part Studio as it was)',
+      '        presetStage = ' + jsq(f.name + ' (step ' + (fi + 1) + ' of ' + inc.length + ')') + ';',
+      '        presetStageId = id + ' + jsq(f.idText || f.fid) + ';',
+      '        try',
+      '        {'].concat(lines.map(function (l) { return '            ' + l; })).concat([
+      '        }',
+      '        catch (' + ev + ')',
+      '        {',
+      '            ' + fnName + '_note(context, ' + jsq('NOT REBUILT: ' + f.name + ' (an Onshape ' + f.fn + ' copied from your Part Studio) could not be made here: ') + ' ~ ' + fnName + '_why(context, ' + ev + ', id + ' + jsq(f.idText || f.fid) + ') ~ ' + jsq('. The rest of the cabinet is built without it.') + ');',
+      '        }',
+      '        ' + fnName + '_collect(context, id + ' + jsq(f.idText || f.fid) + ', ' + jsq(f.name) + ');']).join('\n'));
+  }
+  inc.forEach(function (fx, fi) {
+    var f = fx.f, entryTexts = [], pre = [], vals = {}, droppedStudio = false;
+    var panelSkip = null;
+    var shapeMove = null; // round 54g: set when Cabinet Shape gets a plan-outline box (see the outline branch)
+    var P = 'p' + (fi + 1) + '_';
+    if (f.sketchLike) {
+      var skp = P + 'plane', sk = f.sketch;
+      // round 54j: how this sketch's plane is chosen.
+      //  - drawn on a mate connector made inside its own feature (Steps Sketch 5): the box is optional; empty = the same mate connector is rebuilt
+      //    from its saved settings on the redrawn sketch it stood on
+      //  - the same plane as an earlier sketch of the preset (Steps Sketch 1 = Sketch 4's Top): optional; empty = that sketch's plane
+      //  - otherwise (the first sketch on a standard plane): required, and the label says which plane the Part Studio used
+      var mcCopy = null, stdPlane = null, alwaysPlaneOk = true, planeInl = sk.planeText ? inlineQueries(sk.planeText, f.qdefs) : '', planeKey = planeInl.replace(/\s+/g, ''), planeExpr = 'definition.' + skp, planeAnn, planeOptional = false, mcLines = null, mcFid = null, mcFrom = '';
+      (f.subs || []).forEach(function (sub) {
+        if (mcLines || sub.fn !== 'mateConnector' || planeInl.indexOf('"' + sub.fid + '"') < 0 || !/MATE_CONNECTOR/.test(planeInl)) return;
+        var mc = mateConnectorCall(sub, inc, fi, tables, { who: f.name, param: skp, planeVar: P + 'planeV' });
+        if (mc.ok) {
+          mcLines = mc.lines; mcFid = sub.fid; planeAnn = mc.from; mcFrom = mc.from;
+          // round 54k: with a plan outline picked in the box, the plane follows the matching side of that outline
+          if (planBoxName && szPlanX && mcLines.join('\n').indexOf('id + ' + jsq(szPlanX.f.fid)) >= 0) {
+            var pbF = planBoxName.replace(/Box$/, 'Front');
+            mcLines = mcLines.map(function (l) { return l.replace(/= FN_mcPlane\(context, /, '= FN_mcPlaneMoved(context, !isQueryEmpty(context, definition.' + planBoxName + '), qUnion([qSketchRegion(id + ' + jsq(szPlanX.f.fid) + ', false)]), definition.' + planBoxName + ', definition.' + pbF + ', '); });
+            needMcMoved = true; needMove = true;
+          }
+        }
+        else if (!legacy && (mcCopy = mcVerbatim(sub, fi, P))) { mcCopy.why = mc.why; }
+        else notes.push(f.name + ': it was drawn on a mate connector the preset could not rebuild (' + mc.why + '), so its plane has to be picked.');
+      });
+      var planeName = planeNameOf(planeInl), innerPlane = null;
+      if (!mcLines && mcCopy) {
+        // round 55plain: the mate connector only picks things the preset makes before this sketch (a corner of FLOOR PLAN ...): it is made
+        // again as it was (same settings, same picks) and the sketch is drawn on it when the plane box is left empty
+        innerPlane = { expr: planeInl, from: 'on the Part Studio\'s own mate connector, made again as it was', pre: mcCopy.lines };
+        notes.push(f.name + ': the Part Studio drew it on a mate connector, so the preset makes that mate connector again with the same settings and picks and draws on it when the plane box is empty.');
+      }
+      if (mcLines) {
+        planeOptional = true; planeExpr = P + 'planeQ';
+        planeAnn = f.name + ' - plane to draw it on (leave empty: the plane the Part Studio\'s mate connector stood on is worked out, at the end of a line of ' + planeAnn + ')';
+        notes.push(f.name + ': the Part Studio drew it on a mate connector. With the plane box empty the preset works out the same plane directly (no mate connector tool is run): it starts at the picked end point of the picked line of ' + mcFrom + ', its normal is along that line, and its up direction is the normal of the plane ' + mcFrom + ' is drawn on. Pick a plane or mate connector only to draw it somewhere else.');
+      } else if (planeKey && planeVarByText[planeKey]) {
+        planeOptional = true; planeExpr = P + 'planeQ';
+        planeAnn = f.name + ' - plane to draw it on (leave empty: the same plane as ' + planeVarByText[planeKey].name + ')';
+        notes.push(f.name + ': the Part Studio drew it on the same plane as ' + planeVarByText[planeKey].name + '. With the plane box empty the preset does the same.');
+      } else if (planeName && !legacy) {
+        // round 54k_e: the Part Studio drew it on Top / Front / Right: leave the box empty and that plane is used
+        planeOptional = true; planeExpr = P + 'planeQ'; stdPlane = planeName;
+        planeAnn = f.name + ' - plane to draw it on (leave empty: the ' + planeName + ' plane, as in the Part Studio)';
+      } else if (!legacy && planeInl && (innerPlane || (innerPlane = innerPlaneOf(planeInl, fi)))) {
+        // round 55plain: the Part Studio drew it on a face of a part an earlier step of this preset makes (the top of a panel ...): leave the box
+        // empty and the same face is used (the saved pick finds it again, the preset makes that part with the same id)
+        planeOptional = true; planeExpr = P + 'planeQ';
+        planeAnn = f.name + ' - plane to draw it on (leave empty: the same face as in the Part Studio, ' + innerPlane.from + ')';
+      } else {
+        planeAnn = f.name + ' - plane to draw it on';
+      }
+      (planeOptional || legacy ? paramsSaved : params).push('annotation { "Name" : ' + jsq(planeAnn) + ', "Filter" : (EntityType.FACE && GeometryType.PLANE) || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }', 'definition.' + skp + ' is Query;');
+      if (planeOptional) hiddenSaved.push(skp);
+      if (profBoxOf[f.fid]) {
+        // round 54k: your own side profile (a closed region of a sketch you drew) in place of the one the preset draws
+        paramsCustom.push('annotation { "Name" : ' + jsq(legacy ? f.name + ' - your own side profile (optional: pick the closed region of a side profile you drew; empty = the preset draws ' + f.name + ')' : 'Your side profile - pick the closed face of your side-profile sketch (leave empty to use the saved side profile)') + ', "Filter" : EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO, "MaxNumberOfPicks" : 1 }', 'definition.' + profBoxOf[f.fid] + ' is Query;');
+        hiddenCustom.push(profBoxOf[f.fid]);
+        pcount++;
+        notes.push(f.name + ': it is the side profile Cabinet Shape cuts the cabinet with. To use your own, draw it touching the plan at an end and pick its closed region in the "your own side profile" box. With the same steps as the saved one the profile picks move onto your lines in the same order; with a different number of lines it is used as you drew it (its upright lines that face the front are the step faces, front-most first; a toe kick or notch is left as it is).' + (planBoxName ? ' Draw your own plan outline too (or set the size variables) so the plan and the profile are the same width.' : ''));
+      }
+      if (!planeOptional) guards.push('if (isQueryEmpty(context, definition.' + skp + '))', '    throw regenError(' + jsq(f.name + ': pick the plane to draw it on first.') + ', ["' + skp + '"]);');
+      pcount++;
+      if (planeKey && !mcLines && !planeVarByText[planeKey]) planeVarByText[planeKey] = { expr: planeExpr, name: f.name };
+      var opt = ['"sketchPlane" : ' + planeExpr].concat(sk.opts.map(function (e) { return jsq(e.key) + ' : ' + inlineQueries(e.value, f.qdefs); }));
+      var bl = ['        // ' + f.name + ' (drawn again on the plane you pick)', '        presetStage = ' + jsq(f.name + ' (step ' + (fi + 1) + ' of ' + inc.length + ')') + ';', '        presetStageId = id + ' + jsq(f.fid) + ';'];
+      if (planeOptional) {
+        var fallbackExpr = null;
+        if (mcLines) {
+          bl.push('        var ' + planeExpr + ' = definition.' + skp + ';', '        var ' + P + 'planeV = undefined;', '        if (isQueryEmpty(context, ' + planeExpr + '))', '        {');
+          mcLines.forEach(function (l) { bl.push('            ' + l); });
+          bl.push('        }');
+          if (!legacy) {
+            // round 54k_g: a plane picked for it (Right plane ...): land ON that plane (its location) with the saved axes when the pick is parallel
+            bl.push('        else', '        {', '            try silent', '            {');
+            mcLines.forEach(function (l) { bl.push('                ' + l); });
+            bl.push('                ' + P + 'planeV = ' + fnName + '_mcPlaneLike(context, ' + planeExpr + ', ' + P + 'planeV);', '            }', '        }');
+          }
+          needMcPlane = true;
+        } else {
+          if (innerPlane && innerPlane.pre) { plainUsed = true; innerPlane.pre.forEach(function (l) { bl.push('        ' + l); }); }
+          bl.push('        var ' + planeExpr + ' = definition.' + skp + ';', '        if (isQueryEmpty(context, ' + planeExpr + '))', '            ' + planeExpr + ' = ' + (stdPlane ? 'qCreatedBy(makeId("' + stdPlane + '"), EntityType.FACE)' : innerPlane ? innerPlane.expr : planeVarByText[planeKey].expr) + ';');
+        }
+      }
+      bl.push('        {');
+      // round 54c: the solver's starting guess (entity positions) found in the pasted text is declared here, inside the sketch's own block
+      var szSk = sizePlan && sizePlan.sketches[f.fid], skBody = sk.body, userVar = null, userPlaneVar = null, followVar = null;
+      // round 54k_b: your own side profile -> the preset's side profile is drawn again on your lines (same line names), so every pick
+      // that names one of its lines (Cabinet Shape, the Face Frame faces, Pocket Hole, Remove / Split, Obstacle ...) still finds it
+      if (szSk && szSk.role === 'profile' && profBoxOf[f.fid]) {
+        var spec = profileLoopSpec(szSk.ents);
+        if (!spec) notes.push(f.name + ': its lines are not one plain closed loop, so a side profile you pick is used as it is (the picks move onto it, round 54k way).');
+        else {
+          userVar = P + 'userPos'; userPlaneVar = P + 'userPlane'; profRedrawn[f.fid] = true; needProfile = true; needMove = true;
+          var specTxt = '[' + spec.map(function (w) { return '{ "id" : ' + jsq(w.id) + ', "a" : [' + w.a.join(', ') + '], "b" : [' + w.b.join(', ') + '], "flip" : ' + (w.flip ? 'true' : 'false') + ' }'; }).join(', ') + ']';
+          var ownPl = mcLines ? '(' + P + 'planeV is Plane ? ' + P + 'planeV : ' + fnName + '_planeOf(context, ' + planeExpr + '))' : fnName + '_planeOf(context, ' + planeExpr + ')';
+          needFollow = true;
+          if (legacy) bl.push('        var ' + userVar + ' = undefined;', '        var ' + userPlaneVar + ' = undefined;', '        if (!isQueryEmpty(context, definition.' + profBoxOf[f.fid] + '))', '        {',
+            '            const ' + P + 'up = ' + fnName + '_userProfile(context, definition.' + profBoxOf[f.fid] + ', ' + ownPl + ', ' + specTxt + ', ' + jsq(f.name) + ', ["' + profBoxOf[f.fid] + '"]);',
+            '            ' + userVar + ' = ' + P + 'up.pos;', '            ' + userPlaneVar + ' = ' + P + 'up.plane;', '        }');
+          else {
+            // round 54k_i: a side profile with other steps than the saved one is used as drawn (Cabinet Shape gets its region and its front-facing lines)
+            profFreeVar = P + 'profFree';
+            bl.push('        var ' + userVar + ' = undefined;', '        var ' + userPlaneVar + ' = undefined;', '        ' + profFreeVar + ' = false;', '        if (!isQueryEmpty(context, definition.' + profBoxOf[f.fid] + '))', '        {',
+              '            if (!' + fnName + '_profileFits(context, definition.' + profBoxOf[f.fid] + ', ' + ownPl + ', ' + specTxt + '))',
+              '                ' + profFreeVar + ' = true;', '            else', '            {',
+              '                const ' + P + 'up = ' + fnName + '_userProfile(context, definition.' + profBoxOf[f.fid] + ', ' + ownPl + ', ' + specTxt + ', ' + jsq(f.name) + ', ["' + profBoxOf[f.fid] + '"]);',
+              '                ' + userVar + ' = ' + P + 'up.pos;', '                ' + userPlaneVar + ' = ' + P + 'up.plane;', '            }', '        }');
           }
         }
       }
-      const above = varFeatures.filter((variable) => features.indexOf(variable) < firstIndex);
-      const unread = above.filter((variable) => !needed.has(variableName(variable))).map(variableName).filter(Boolean);
-      if (unread.length) notes.push(`Variables set above this cabinet and not used by it: ${unread.join(", ")}.`);
-      for (const variable of above) {
-        if (needed.has(variableName(variable))) chosenVars.push(variable);
+      if (szSk && szSk.role === 'profile' && mcLines) {
+        var mE = /FN_skEnt\(context, id \+ "([^"]+)", EntityType\.EDGE, "([^"]+)"\)/.exec(mcLines.join('\n')), mV = /FN_skEnt\(context, id \+ "([^"]+)", EntityType\.VERTEX, "([^"]+)"\)/.exec(mcLines.join('\n'));
+        if (mE && /0 \* inch, 0 \* inch, 0 \* inch/.test(mcLines.join('\n'))) profMcInfo = { planFid: mE[1], line: mE[2], vertex: mV ? mV[2] : null, sk: szSk };
       }
+      // round 54k_b: a sketch drawn on the plan sketch's plane that the sizes do not change (the Steps obstacle) keeps its size and moves with the steps
+      if (!szSk && sizePlan && szPlanX && planeOptional && !mcLines && planeKey && planeVarByText[planeKey] && planeVarByText[planeKey].name === szPlanX.f.name) {
+        var fo = followPlan(sk, sizePlan.sketches[szPlanX.f.fid], profMcInfo);
+        if (!fo.ok) notes.push(f.name + ': it stays where the Part Studio drew it when the sizes change (' + fo.why + ').');
+        else {
+          followVar = P + 'shift'; needFollow = true;
+          bl.push('        var ' + followVar + ' = undefined;', '        if (isQueryEmpty(context, definition.' + skp + '))', '            ' + followVar + ' = vector(' + fo.ex + ' - (' + lenText(fo.cx) + '), ' + fo.ey + ' - (' + lenText(fo.cy) + '));');
+          notes.push(f.name + ': it keeps its size and moves with the size variables (left / right it ' + fo.howX + '; front / back it ' + fo.howY + '), so it sits in the same spot of the steps at any size. Picking a plane for it draws it exactly as in the Part Studio. With your own plan outline or side profile picked, draw your own and pick it in the box that uses it.');
+        }
+      }
+      if (szSk) {
+        // round 54k: drawn from the size variables (explicit positions; the solver guess and the dimensions are not needed)
+        var sb = sizedSketchBody(sk, szSk, userVar);
+        skBody = sb.body;
+        notes.push(f.name + ': drawn from the size variables (' + szSk.ents.length + ' line(s) / rectangle(s) / point(s) placed from the sizes' + (sb.dropped ? ', ' + sb.dropped + ' dimension / equal / parallel constraint(s) of the Part Studio left out' : '') + ').');
+      } else (sk.guessDecls || []).forEach(function (g) { bl.push('            var ' + g.name + ' = ' + g.text.replace(/\r?\n\s*/g, ' ') + ';'); });
+      if (userPlaneVar) {
+        bl.push('            var ' + sk.varName + ';', '            if (' + userPlaneVar + ' is Plane)', '                ' + sk.varName + ' = newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : ' + userPlaneVar + ' });');
+        if (mcLines) bl.push('            else if (' + P + 'planeV is Plane)', '                ' + sk.varName + ' = newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : ' + P + 'planeV });');
+        bl.push('            else', '                ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
+      } else if (followVar) {
+        bl.push('            var ' + sk.varName + ';', '            if (' + followVar + ' != undefined)', '            {', '                const ' + P + 'pl = ' + fnName + '_planeOf(context, ' + planeExpr + ');',
+          '                ' + sk.varName + ' = newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : plane(' + P + 'pl.origin + ' + followVar + '[0] * ' + P + 'pl.x + ' + followVar + '[1] * cross(' + P + 'pl.normal, ' + P + 'pl.x), ' + P + 'pl.normal, ' + P + 'pl.x) });',
+          '            }', '            else', '                ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
+      } else if (mcLines) {
+        bl.push('            var ' + sk.varName + ';', '            if (' + P + 'planeV is Plane)', '                ' + sk.varName + ' = newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : ' + P + 'planeV });', '            else', '                ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
+      } else bl.push('            var ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
+      if (!legacy) skBody = rectanglesAsLines(skBody, notes, f.name);
+      skBody.split(/\r?\n/).forEach(function (l) { if (l.trim()) bl.push('            ' + l.trim()); });
+      if (!szSk && (sk.guessDecls || []).length) notes.push(f.name + ': the sketch solver\'s starting positions (' + sk.guessDecls.map(function (g) { return g.name; }).join(', ') + ') were found in the pasted code and are copied into the preset, so the sketch is drawn exactly as in your Part Studio.');
+      var gm = sk.geometry || {};
+      if ((sk.guessMissing || []).length) notes.push(f.name + ': the code asks the sketch solver for starting positions (' + sk.guessMissing.join(', ') + ') but they are not in the pasted text, so they could not be copied.');
+      if (gm.noCoords && gm.noCoords.length) {
+        var nc = gm.noCoords.slice(0, 4).join(', ') + (gm.noCoords.length > 4 ? ', ...' : '');
+        if ((sk.guessDecls || []).length) notes.push(f.name + ': ' + gm.noCoords.length + ' sketch line / point / circle(s) (' + nc + ') have no position in the drawing code; they get their positions from the starting positions copied into the preset.');
+        else notes.unshift('PROBLEM: the sketch "' + f.name + '" has ' + gm.noCoords.length + ' line / point / circle(s) with no position in the code (' + nc + '). Their positions were in a solver starting guess that is not in the pasted text, so the preset would draw them collapsed and the sketch would have no closed shape. Paste the complete Show code (all of it, top to bottom) and make the preset again.');
+      }
+      bl.push('        }');
+      body.push(bl.join('\n'));
+      return;
     }
-
-    return {
-      id: root.id,
-      ordinal,
-      number,
-      name,
-      label: `Cab ${number} — ${name}`,
-      featureIds: members.map((feature) => feature.id),
-      features: members,
-      sketchIds,
-      variableIds: chosenVars.map((feature) => feature.id),
-      notes,
-      native: members.filter((feature) => PLAIN_TYPES.has(feature.type)).map((feature) => {
-        const check = plainCopyable(feature);
-        return { id: feature.id, name: feature.name, type: feature.type, copy: Boolean(check.ok), why: check.why || "" };
-      }),
-      sharedSketchCount: shared.length,
-    };
+    if (f.isStd && f.fn !== 'assignVariable') { plainStep(fx, fi, P); return; }
+    if (f.ns) usedNs[f.ns] = true;
+    fx.rows.forEach(function (row) {
+      if (row.hidden && f.fn === 'assignVariable') return; // round 54k_e: a Variable feature is written as just its name and value
+      var val, pname = P + row.key, lab = jsq(row.label);
+      if (!legacy && f.fn === 'cabinetShape' && row.key === 'roomRef' && row.kind === 'query') {
+        // round 54k_e: the room is matched by name in the target Job Settings; this box is only for the case no room has that name
+        roomBoxName = P + 'roomBox';
+        params.push('annotation { "Name" : ' + jsq('Room marker (leave empty: the room is found by name in the Job Settings' + (roomUseOf(fx) ? ', "' + roomUseOf(fx) + '"' : '') + '; pick a room marker only if no room there has that name)') + ', "Filter" : ' + filterFor('roomRef') + ' }', 'definition.' + roomBoxName + ' is Query;');
+        val = 'definition.' + roomBoxName; pcount++;
+      } else if (row.kind === 'query') {
+        var qs = queryStatus(row, includedFids, allFids), exp = isExposed(row, qs);
+        var innerTxt = qs.inn.map(function (x) { return x; });
+        if (exp) {
+          params.push('annotation { "Name" : ' + lab + ', "Filter" : ' + filterFor(row.key) + ' }', 'definition.' + pname + ' is Query;');
+          if (!innerTxt.length && row.key !== 'roomRef') guards.push('if (isQueryEmpty(context, definition.' + pname + '))', '    throw regenError(' + jsq(row.label + ': pick it first (a similar sketch line / face in this model).') + ', ["' + pname + '"]);');
+          val = innerTxt.length ? 'qUnion([' + innerTxt.join(', ') + ', definition.' + pname + '])' : 'definition.' + pname;
+          pcount++;
+        } else if (f.fn === 'cabinetShape' && row.key === OUTLINE_KEY_OF[shapeFromOf(fx.rows)] && qs.status === 'baked' && redrawnSketchesOf(qs.inn, inc, fi).length) {
+          // round 54: the plan outline = the closed region(s) of the sketch this preset just drew again (see OUTLINE_KEY_OF above)
+          var rs = redrawnSketchesOf(qs.inn, inc, fi), rq = 'qUnion([' + rs.map(function (r) { return 'qSketchRegion(id + ' + jsq(r.x.f.fid) + ', true)'; }).join(', ') + '])';
+          var rv = 'p' + (fi + 1) + '_' + row.key + 'Q', bx = pname + 'Box', skNames = rs.map(function (r) { return r.x.f.name; }).join(' / ');
+          var boxLab = legacy ? f.name + ' - ' + OUTLINE_LABEL[row.key] + ' (normally leave empty: the closed shape of the sketch ' + skNames + ' is used)' : 'Your ' + OUTLINE_LABEL[row.key].toLowerCase().replace(/^plan outline$/, 'plan outline') + ' - pick the closed face of your ' + (row.key === 'plan' ? 'plan sketch (the cabinet seen from above)' : OUTLINE_LABEL[row.key].toLowerCase() + ' sketch');
+          paramsCustom.push('annotation { "Name" : ' + jsq(boxLab) + ', "Filter" : ' + filterFor(row.key) + ' }', 'definition.' + bx + ' is Query;');
+          if (!legacy) guards.push('if (!definition.useSavedSketch && isQueryEmpty(context, definition.' + bx + '))', '    throw regenError(' + jsq(boxLab.replace(/ - pick.*$/, '') + ': pick the closed face of your sketch in that box (or set Use saved sketches to Yes).') + ', ["' + bx + '"]);');
+          hiddenCustom.push(bx);
+          // round 54h: optional - the side of the picked outline that is the front
+          var fpn = pname + 'Front';
+          paramsCustom.push('annotation { "Name" : ' + jsq(legacy ? f.name + ' - Front line (optional: the side of your outline that is the front)' : 'Front line (optional) - the line of your plan outline that is the front of the cabinet') + ', "Filter" : EntityType.EDGE, "MaxNumberOfPicks" : 1 }', 'definition.' + fpn + ' is Query;');
+          hiddenCustom.push(fpn);
+          pcount++;
+          var sid = jsq(rs[0].x.f.fid), sq = rs.map(function (r) { return 'qSketchRegion(id + ' + jsq(r.x.f.fid) + ', false)'; }).join(', ');
+          var cnt = function (kind) { return 'size(evaluateQuery(context, qUnion([' + rs.map(function (r) { return 'qCreatedBy(id + ' + jsq(r.x.f.fid) + ', EntityType.' + kind + ')'; }).join(', ') + '])))'; };
+          shapeMove = { planVar: rv, userVar: rv + 'User', ownQ: 'qUnion([' + sq + '])', keyName: row.key, frontPick: 'definition.' + pname + 'Front', ownFaces: 'p' + (fi + 1) + '_ownFacesQ', keys: [], vars: {} };
+          pre.push('const ' + rv + 'User = !isQueryEmpty(context, definition.' + bx + ');');
+          pre.push('var ' + rv + ' = definition.' + bx + ';',
+            'if (isQueryEmpty(context, ' + rv + '))', '    ' + rv + ' = ' + rq + ';',
+            // same sketch id, all regions (the inner-loop filter is not needed: Cabinet Shape takes the biggest region)
+            'if (isQueryEmpty(context, ' + rv + '))', '    ' + rv + ' = qUnion([' + sq + ']);',
+            'if (isQueryEmpty(context, ' + rv + '))',
+            '    throw regenError(' + jsq(f.name + ': the sketch ' + skNames + ' has no closed shape to use as the ' + OUTLINE_LABEL[row.key].toLowerCase() + ' (it made ') + ' ~ ' + cnt('EDGE') + ' ~ " sketch edge(s) and " ~ ' + cnt('FACE') + ' ~ ' + jsq(' region(s)). Close its lines, or pick the ' + OUTLINE_LABEL[row.key].toLowerCase() + ' (a closed sketch region) in the "' + OUTLINE_LABEL[row.key] + '" box.') + ', ["' + bx + '"]);');
+          val = rv;
+          rs.forEach(function (r) {
+            var g2 = r.x.f.sketch.geometry || {};
+            if (!(g2.noCoords && g2.noCoords.length) && g2.loops < 1 && !g2.hasConstraints) notes.unshift('PROBLEM: the sketch "' + r.x.f.name + '" has no closed loop with real coordinates in its drawing code (' + (g2.segs || 0) + ' line(s), ' + (g2.openEnds || 0) + ' open end(s)), so Cabinet Shape would have no ' + OUTLINE_LABEL[row.key].toLowerCase() + '.');
+            if (!sketchHasClosedShape(r.x.f.sketch)) notes.push(f.name + ': the drawing code of "' + r.x.f.name + '" does not show a closed shape (no rectangle / circle / 3+ lines). If the preset says it has no closed shape, pick the ' + OUTLINE_LABEL[row.key].toLowerCase() + ' in the box.');
+          });
+        } else if (f.fn === 'cabinetObstacle' && row.key === 'obstacle' && qs.status === 'baked' && redrawnSketchesOf(qs.inn, inc, fi).length) {
+          // round 54j: the obstacle is the closed region of the sketch this preset just drew again (same as the plan outline)
+          var rsO = redrawnSketchesOf(qs.inn, inc, fi);
+          var rqO = 'qUnion([' + rsO.map(function (r) { return 'qSketchRegion(id + ' + jsq(r.x.f.fid) + ', true)'; }).join(', ') + '])';
+          var rvO = 'p' + (fi + 1) + '_' + row.key + 'Q', bxO = pname + 'Box';
+          var skO = rsO.map(function (r) { return r.x.f.name; }).join(' / ');
+          var boxLabO = f.name + ' - Obstacle sketch (normally leave empty: the closed shape of the sketch ' + skO + ' is used)';
+          paramsCustom.push('annotation { "Name" : ' + jsq(boxLabO) + ', "Filter" : ' + filterFor(row.key) + ' }', 'definition.' + bxO + ' is Query;');
+          hiddenCustom.push(bxO);
+          pcount++;
+          var sqO = rsO.map(function (r) { return 'qSketchRegion(id + ' + jsq(r.x.f.fid) + ', false)'; }).join(', ');
+          var cntO = function (kind) { return 'size(evaluateQuery(context, qUnion([' + rsO.map(function (r) { return 'qCreatedBy(id + ' + jsq(r.x.f.fid) + ', EntityType.' + kind + ')'; }).join(', ') + '])))'; };
+          pre.push('var ' + rvO + ' = definition.' + bxO + ';',
+            'if (isQueryEmpty(context, ' + rvO + '))', '    ' + rvO + ' = ' + rqO + ';',
+            'if (isQueryEmpty(context, ' + rvO + '))', '    ' + rvO + ' = qUnion([' + sqO + ']);',
+            'if (isQueryEmpty(context, ' + rvO + '))',
+            '    throw regenError(' + jsq(f.name + ': the sketch ' + skO + ' has no closed shape to use as the obstacle (it made ') + ' ~ ' + cntO('EDGE') + ' ~ " sketch edge(s) and " ~ ' + cntO('FACE') + ' ~ ' + jsq(' region(s)). Close its lines, or pick the obstacle in the "Obstacle sketch" box.') + ', ["' + bxO + '"]);');
+          val = rvO;
+          notes.push(f.name + ': the obstacle is the closed shape of the sketch ' + skO + ' this preset draws again. Leave the Obstacle sketch box empty to use that, or pick a region.');
+          rsO.forEach(function (r) {
+            if (!sketchHasClosedShape(r.x.f.sketch)) notes.push(f.name + ': the drawing code of "' + r.x.f.name + '" does not show a closed shape (no rectangle / circle / 3+ lines). If the preset says it has no closed shape, pick the obstacle in the box.');
+          });
+        } else if (f.fn === 'cabinetShape' && SHAPE_EDGE_KEYS.indexOf(row.key) >= 0 && qs.status === 'baked' && qs.inn.length &&
+                   qs.inn.every(function (x) { var d = decodeSketchLinePick(pickText(x)); return d && inc.some(function (y, iy) { return iy < fi && y.f.sketchLike && y.f.fid === d.fid; }); })) {
+          // round 54d: each pick is a named line of a sketch this preset redraws: ask for that line of the NEW sketch by name (sketchEntityQuery) and
+          // keep the saved pick as a second way to the same line. An empty answer for the front line stops here with a plain message.
+          var ev = 'p' + (fi + 1) + '_' + row.key + 'Q', parts = [], names = [];
+          qs.inn.forEach(function (x) {
+            var d = decodeSketchLinePick(pickText(x)), sname = '';
+            inc.forEach(function (y) { if (y.f.sketchLike && y.f.fid === d.fid) sname = y.f.name; });
+            parts.push('FN_skEnt(context, id + ' + jsq(d.fid) + ', EntityType.EDGE, ' + jsq(d.entity) + ')', x);
+            names.push(sname + ' / ' + d.entity);
+          });
+          notes.push(f.name + ' / ' + row.key + ': the line pick (' + names.join(', ') + ') is found in the sketch the preset draws again, by the sketch id and the line name (its wireOp step first), and the saved pick is kept as a second way.');
+          pre.push('var ' + ev + ' = qUnion([' + parts.join(', ') + ']);');
+          if (shapeMove) { shapeMove.keys.push(row.key); shapeMove.vars[row.key] = ev; }
+          if (row.key === 'faces') pre.push('if (isQueryEmpty(context, ' + ev + '))', '    throw regenError(' + jsq(f.name + ': the front line (the "faces" pick) was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ', []);');
+          else pre.push('if (isQueryEmpty(context, ' + ev + '))', '    reportFeatureWarning(context, id, ' + jsq(f.name + ': the "' + row.key + '" pick was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ');');
+          val = ev;
+        } else if (f.fn === 'cabinetDoorOrDrawer' && (row.key === 'frontEdge' || row.key === 'eachEdges') && qs.status === 'baked' && qs.inn.length &&
+                   qs.inn.every(function (x) { var d = decodeSketchEntityPick(pickText(x)); return d && d.type === 'EDGE' && d.comps.length >= 2 && inc.some(function (y, iy) { return iy < fi && !y.f.sketchLike && y.f.fid === d.fid; }); })) {
+          // round 54j: the opening edge is a line of an "opening marker" sketch the Face Frame / Interior made (<tool id>.[blankN.]openMark.opN, line "openingRight" ...).
+          // Ask for it by that id and name; the saved pick stays as a second way; a missing one stops with a plain message that names it.
+          var oe = [], onames = [];
+          qs.inn.forEach(function (x) {
+            var d = decodeSketchEntityPick(pickText(x)), tn = '';
+            inc.forEach(function (y) { if (!y.f.sketchLike && y.f.fid === d.fid) tn = y.f.name; });
+            oe.push(fnName + '_openEdge(context, id + ' + d.comps.map(jsq).join(' + ') + ', ' + jsq(d.entity) + ', ' + x + ', ' + jsq(f.name) + ')');
+            onames.push(d.entity + ' (' + tn + (d.comps.length > 3 ? ' ' + d.comps.slice(1, d.comps.length - 2).join(' ') : '') + ')');
+          });
+          needOpenEdge = true;
+          val = 'qUnion([' + oe.join(', ') + '])';
+          notes.push(f.name + ' / ' + row.key + ': the opening edge (' + onames.join(', ') + ') is looked up by the id of the marker sketch and its line name, and the saved pick is kept as a second way. If it is not found the preset stops and names it.');
+        } else if (f.fn === 'cabinetFaceFrame' && row.key === 'face' && qs.status === 'baked' && shapeFx) {
+          // the baked pick names an outline edge NUMBER of the plan sketch ("side0"); in the new Part Studio (even with the sketch drawn
+          // again) it can land on the wrong face (an end instead of the front). So it is only trusted when it really is a planar face of
+          // one of the cabinet's face blanks; otherwise the frame goes on the outer face of "Face <n> Frame Blank" (n = this frame's number
+          // among the frames on this cabinet), found at run time.
+          var ffNo = 0;
+          for (var qi = 0; qi <= fi; qi++) if (inc[qi].f.fn === 'cabinetFaceFrame') ffNo++;
+          var sideNo = -1;
+          qs.inn.forEach(function (x) { var o = readSavedString(pickText(x), 'operationId'), sm = o && /(?:^|\.)side(\d+)(?:\.|$)/.exec(o); if (sm && sideNo < 0) sideNo = parseInt(sm[1], 10); });
+          val = fnName + '_frontFace(context, id + ' + jsq(shapeFx.f.idText || shapeFx.f.fid) + ', ' + (innerTxt.length ? 'qUnion([' + innerTxt.join(', ') + '])' : 'qNothing()') + ', ' + ffNo + ', ' + sideNo + ')';
+          needFront = true;
+          if (qs.inn.length >= 2) { val = fnName + '_needFaces(context, ' + val + ', ' + qs.inn.length + ', ' + jsq(f.name) + ')'; needFaces = true; }
+        } else {
+          val = innerTxt.length ? 'qUnion([' + innerTxt.join(', ') + '])' : 'qNothing()';
+          if (f.fn === 'cabinetShape' && row.key === 'faces') {
+            var anySk = inc.some(function (y, iy) { return iy < fi && y.f.sketchLike; }), hasFF = inc.some(function (y) { return y.f.fn === 'cabinetFaceFrame'; });
+            if (qs.status === 'empty' && hasFF) notes.push(f.name + ' / faces: the Part Studio has NO front line picked (the Faces box is empty), so there is no front line to carry over. Cabinet Shape builds the same way here (every side an end or back), and the Face Frame goes on the face you picked in the Part Studio (found by its side number). To get a real face blank, pick the front line in the Faces box in the Part Studio and make the preset again.');
+            else if (qs.status === 'baked' && anySk) notes.unshift('PROBLEM: ' + f.name + ' has a front line pick (Faces) that is not one plain line of a sketch in this preset, so it could not be matched to the sketch the preset draws again. Pick the front line as a single sketch line in the Part Studio, then read the code again.');
+          }
+          if (qs.ext.length) notes.push(f.name + ' / ' + row.key + ': the original picks were NOT kept (they point into the original model); it is empty.');
+        }
+        noteNs(val);
+      } else if (row.kind === 'pickArray' && f.fn === 'cabinetInterior' && row.key === 'items' && shapeFx) {
+        // nothing is built yet when the preset's dialog opens, so there is nothing to pick: each item's rail / stile / face is
+        // found at run time in the cabinet the preset just built. An item that cannot be found is skipped with a warning.
+        var au = interiorAuto(f, row, pname, includedFids, inc, fi, fnName, notes, noteNs);
+        pre.push.apply(pre, au.pre); val = au.value; needAuto = true;
+      } else if (row.kind === 'pickArray') {
+        var as = arrayStatus(row, includedFids, allFids);
+        var ar = (as.status === 'pick' && isExposed(row, as)) ? arrayParam(f, row, pname, tables, notes) : null;
+        if (ar) { params.push.apply(params, ar.decl); pre.push.apply(pre, ar.pre); val = ar.value; pcount++; }
+        else if (as.status === 'inner') {
+          val = inlineQueries(row.text, f.qdefs);
+          notes.push(f.name + ' / ' + row.key + ': this list points at geometry made by the tools inside the preset, so it is locked as you built it (' + row.itemCount + ' item' + (row.itemCount == 1 ? '' : 's') + ').' + (as.ext ? ' Some picks in it point outside the preset and will not carry over.' : ''));
+        }
+        else { val = '[]'; notes.push(f.name + ' / ' + row.key + ': a list with picks was NOT kept (empty); add those picks after the preset if you need them.'); }
+      } else if (legacy && f.fn === 'cabinetShape' && row.key === 'roomTyped' && row.kind === 'string' && row.cls.val === '' && roomNames.length && row.keep !== false) {
+        val = jsq(roomNames[0]);
+        notes.push(f.name + ': room "' + roomNames[0] + '" (from the Job Settings in the pasted code) is typed in for the cabinet' + (roomNames.length > 1 ? '; the code lists ' + roomNames.length + ' rooms, so the first one is used. Change the room on the Cabinet Shape if it is another.' : '.'));
+      } else if (!legacy && f.fn === 'cabinetShape' && row.key === 'roomTyped' && row.kind === 'string' && roomUseOf(fx)) {
+        // round 54k_e: the cabinet takes the room of the same NAME in the target Job Settings; none by that name = a plain stop asking for a room marker
+        var ru = roomUseOf(fx);
+        val = jsq(ru); needRoom = true; needJob = true;
+        pre.push('const ' + P + 'job = ' + fnName + '_jobNow(context);',
+          'if (!' + P + 'job.exists)', '    throw regenError(' + jsq(f.name + ': this Part Studio has no Job Settings above the preset. Add Job Settings first (the cabinet uses its job and rooms).') + ', []);',
+          'if (' + (roomBoxName ? 'isQueryEmpty(context, definition.' + roomBoxName + ') && ' : '') + '!' + fnName + '_roomFound(context, ' + jsq(ru) + '))',
+          '    throw regenError(' + jsq(f.name + ': the Job Settings here have no room named "' + ru + '". Pick a room marker in the Room marker box, or add a room named "' + ru + '" to the Job Settings.') + (roomBoxName ? ', ["' + roomBoxName + '"]' : ', []') + ');');
+        notes.push(f.name + ': the room "' + ru + '" is found by name in the Job Settings of the Part Studio the preset is put in. If no room there has that name the preset stops and asks you to pick a room marker in the Room marker box.');
+      } else if (row.keep === false && row.kind !== 'query' && row.kind !== 'pickArray') {
+        // "keep" unticked in the page: leave this value out of the call so the tool's own default is used
+        return;
+      } else if (f.fn === 'assignVariable' && row.key === f.varValueKey && !row.expose && sizePlan && (function () {
+        var ne = (f.entries || []).filter(function (en) { return en.key === 'name'; })[0], nm = ne && /^"([^"]*)"$/.exec(ne.value.trim());
+        if (!nm) return false;
+        var low = nm[1].toLowerCase(), hit = sizePlan.groups.some(function (g) { return g.names.indexOf(low) >= 0; });
+        if (hit) { val = 'presetSizes[' + jsq(low) + ']'; notes.push(f.name.replace(/###name = #value/, 'Variable ' + nm[1]) + ': set from the "' + low + '" size (the same one the sketches use, ' + pfx + low + '), so there is no second box for it.'); }
+        return hit;
+      })()) {
+        pcount += 0;
+      } else if (row.expose && row.kind === 'enum' && row.canExpose) {
+        var ue = localEnum(row.cls.enumName, row.cls.ns);
+        var memb = ue.shown.some(function (m) { return m.id === row.cls.member; });
+        // round 55one: always a Default (the API gets no dialog default): the saved value, or the first value shown when the saved one is hidden
+        if (!memb && ue.shown.length) notes.push(f.name + ' / ' + row.key + ': the saved value (' + row.cls.member + ') is not one the dialog shows, so the box starts on ' + ue.shown[0].id + '.');
+        params.push('annotation { "Name" : ' + lab + (ue.shown.length ? ', "Default" : ' + ue.local + '.' + (memb ? row.cls.member : ue.shown[0].id) : '') + ' }', 'definition.' + pname + ' is ' + ue.local + ';');
+        val = ue.conv + '(definition.' + pname + ')';
+        if (row.cls.ns) usedNs[row.cls.ns] = true;
+        pcount++;
+      } else if (row.expose && scalarDecl('definition.' + pname, row, row.cls, lab)) {
+        params.push.apply(params, scalarDecl('definition.' + pname, row, row.cls, lab));
+        val = 'definition.' + pname;
+        pcount++;
+        // round 54k_f: an adjustable Height / Width / Depth ... variable that is one of the sizes the sketches are drawn from: its box drives that size
+        // (before, the box only set the variable and the sketches kept the saved size)
+        if (f.fn === 'assignVariable' && row.key === f.varValueKey && sizePlan) {
+          var sne = (f.entries || []).filter(function (en) { return en.key === 'name'; })[0], snm = sne && /^"([^"]*)"$/.exec(sne.value.trim());
+          if (snm && sizePlan.groups.some(function (g) { return g.names.indexOf(snm[1].toLowerCase()) >= 0; })) {
+            sizeOver[snm[1].toLowerCase()] = val;
+            notes.push(f.name.replace(/###name = #value/, 'Variable ' + snm[1]) + ': its box also sets the "' + snm[1].toLowerCase() + '" size the sketches are drawn from (so the cabinet follows the box; it wins over a ' + pfx + snm[1].toLowerCase() + ' variable).');
+          }
+        }
+      } else {
+        val = rewritePartStudioExpr(bakedValue(row, f));
+        noteNs(val);
+      }
+      if (typeof val === 'string' && /^\s*\[\s*\{/.test(val)) val = completeItems(val, f.fn, row.key, tables, notes, f.name + ' / ' + row.key);
+      if (fx === shapeFx && row.key === 'profiles' && profFreeVar && szProfX && profBoxOf[szProfX.f.fid] && profRedrawn[szProfX.f.fid] && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
+        var pfb = profBoxOf[szProfX.f.fid], pfv = P + 'profilesV';
+        pre.push('const ' + pfv + ' = ' + profFreeVar + ' ? ' + fnName + '_freeProfiles(context, definition.' + pfb + ', ' + (planBoxName ? 'definition.' + planBoxName.replace(/Box$/, 'Front') + ', definition.' + planBoxName : 'qNothing(), qNothing()') + ', ' + val + ', ' + jsq(szProfX.f.name) + ', ["' + pfb + '"]) : ' + val + ';');
+        val = pfv;
+      }
+      if (fx === shapeFx && row.key === 'profiles' && szProfX && profBoxOf[szProfX.f.fid] && !profRedrawn[szProfX.f.fid] && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
+        // round 54k: a side profile picked in the box takes the place of the preset's (region and line picks moved onto its lines)
+        var pbx = profBoxOf[szProfX.f.fid], pvv = P + 'profilesV';
+        pre.push('const ' + pvv + ' = ' + fnName + '_moveProfiles(context, !isQueryEmpty(context, definition.' + pbx + '), definition.' + pbx + ', ' + val + ', ["' + pbx + '"]);');
+        val = pvv; needProfile = true; needMove = true;
+      }
+      if (shapeMove && f.fn === 'cabinetShape' && row.key === 'cornerJoints' && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
+        // round 54g: the corner points are corners of the sketch the preset draws; with a plan outline picked they move to that outline's corners
+        val = fnName + '_moveCorners(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + shapeMove.ownFaces + ', ' + val + ')';
+        needMove = true;
+        notes.push(f.name + ' / cornerJoints: the mitered corner picks are corners of the sketch the preset draws. If you pick your own plan outline, each one moves to the corner shared by the two sides that took the place of its two sides (a corner with none is left out, with a warning).');
+      }
+      if (typeof val === 'string') val = rewritePartStudioExpr(val);
+      // round 54b: drop values a Feature Studio cannot use (PartStudioData / the Part Studio's "build", or any other name this studio does not define)
+      var preNames = [];
+      pre.forEach(function (l) { var pm = /\b(?:var|const)\s+([A-Za-z_]\w*)/.exec(l); if (pm) preNames.push(pm[1]); });
+      var bad = unsafeCallValue(val, Object.keys(tables && tables.enums || {}), preNames.concat(['presetSizes', fnName + '_frontFace', fnName + '_autoRef', fnName + '_isKind', fnName + '_moveCorners', fnName + '_note'].concat(shapeMove ? [shapeMove.ownFaces] : [])));
+      if (bad.length) {
+        var names = bad.map(function (u) { return u.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', ');
+        if (row.key === 'earlierStudio' || isPartStudioBound(val)) {
+          droppedStudio = true;
+          notes.push(f.name + ' / ' + row.key + ': the earlier Part Studio pick cannot be used in a preset (it names the original Part Studio\'s "build"). It is left out so the tool default is used.');
+        } else {
+          notes.push(f.name + ' / ' + row.key + ': this value names "' + names + '", which a Feature Studio does not have. It is left out so the tool default is used.');
+        }
+        return;
+      }
+      vals[row.key] = val;
+      entryTexts.push(jsq(row.key) + ' : ' + val);
+    });
+    if (droppedStudio && f.fn === 'cabinetJobSettings') {
+      var seenUE = false;
+      entryTexts = entryTexts.map(function (e) {
+        if (!/^"useEarlier"\s*:/.test(e)) return e;
+        seenUE = true;
+        return '"useEarlier" : false';
+      });
+      if (!seenUE) entryTexts.push('"useEarlier" : false');
+      vals.useEarlier = 'false';
+      notes.push(f.name + ': "Continue numbers from an earlier Part Studio" is left off (its pick cannot carry over; the tool default is off). Turn it on after you insert the preset if you need it, and pick the earlier studio there.');
+    }
+    if (shapeMove && shapeMove.keys.length) {
+      // round 54g: a plan outline picked in the box -> the line picks (drawn on the preset's own sketch) are moved onto that outline's sides by position
+      var rolesVar = 'p' + (fi + 1) + '_roles';
+      pre.push('const ' + shapeMove.ownFaces + ' = ' + (shapeMove.vars.faces || 'qNothing()') + ';');
+      pre.push('var ' + rolesVar + ' = ' + fnName + '_moveRoles(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + shapeMove.ownFaces + ', { ' + shapeMove.keys.map(function (k) { return jsq(k) + ' : ' + shapeMove.vars[k]; }).join(', ') + ' });');
+      shapeMove.keys.forEach(function (k) { pre.push(shapeMove.vars[k] + ' = ' + rolesVar + '.' + k + ';'); });
+      if (shapeMove.vars.faces) pre.push('if (' + shapeMove.userVar + ' && isQueryEmpty(context, ' + shapeMove.vars.faces + '))', '    throw regenError(' + jsq(f.name + ': no side of the plan outline you picked could take the front line, so there would be no front. Pick the Front line (the side of your outline that is the front).') + ', []);');
+      needMove = true;
+      notes.push(f.name + ': the front / end / back line picks are lines of the sketch the preset draws. When you pick your own plan outline in the "' + OUTLINE_LABEL[shapeMove.keyName] + '" box they move onto the sides of that outline. Pick the side that is the front in the optional "Front line" box: the ends and backs follow around the outline in the same order as in the preset. With no Front line picked, the side that faces the same way as the preset\'s front (as the saved sketch sits) is the front. If the line picks cannot be moved the preset stops with the reason and builds nothing.');
+    }
+    if (f.fn === 'cabinetPanelTool' && vals.panelFaces && /^qUnion\(/.test(vals.panelFaces)) {
+      // round 54g: the saved face picks come from the cabinet as first built; in a cabinet of another size / shape one can be missing. An empty answer is
+      // reported and the tool is skipped (the rest of the cabinet stays) instead of stopping everything.
+      var pfv = P + 'panelFacesQ';
+      pre.push('const ' + pfv + ' = ' + vals.panelFaces + ';');
+      entryTexts = entryTexts.map(function (e) { return e.indexOf('"panelFaces" :') === 0 ? '"panelFaces" : ' + pfv : e; });
+      panelSkip = pfv;
+      notes.push(f.name + ': if none of its saved face picks is found in the cabinet this preset builds (another size or shape), the Panel Tool is skipped with a warning instead of stopping the preset.');
+    }
+    if (f.fn === 'cabinetJobSettings') {
+      needJob = true;
+      pre.push('const ' + P + 'job = ' + fnName + '_jobNow(context);');
+      notes.push(f.name + ': if this Part Studio already has Job Settings (another cabinet preset above this one, or your own), this one is skipped and the cabinet uses the existing one (a message says so). A second Job Settings would stop with "already set up". Put the preset with the Job Settings you want FIRST.');
+    }
+    if (f.fn) neededCalls.push({ f: f, vals: vals, shapeFrom: shapeFromOf(fx.rows) });
+    var call = f.callee + '(context, id + ' + jsq(f.idText || f.fid) + ', {\n            ' + entryTexts.join(',\n            ') + ' });';
+    // round 55plain: a tool's own sub-features (Cabinet Shape's own mate connector for the trim stops ...) are made again right before it,
+    // as they were, so its picks of them find them (they used to become "pick it first" boxes)
+    var ownSubs = (f.subs || []).filter(function (sg) { return sg.callee && !sg.sketchLike; });
+    if (ownSubs.length && f.isCustom && !legacy) {
+      var subBad = [], okS = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]);
+      var subLines = [];
+      ownSubs.forEach(function (sg) { subLines = subLines.concat(plainCallLines(sg, okS, P, function (g, e, out) { notes.push(f.name + ': its own ' + (sg.name || 'sub-feature') + ' picks something not in this preset (' + e.key + '); it is made with the pick as it was and may find nothing.'); return null; }, subBad)); });
+      if (!subBad.length) { pre = pre.concat(subLines); plainUsed = true; notes.push(f.name + ': its own ' + ownSubs.map(function (sg) { return sg.name || sg.fid; }).join(', ') + ' (made inside it in the Part Studio) ' + (ownSubs.length > 1 ? 'are' : 'is') + ' made again right before it, as ' + (ownSubs.length > 1 ? 'they were' : 'it was') + '.'); }
+      else notes.push(f.name + ': its own ' + ownSubs.map(function (sg) { return sg.name || sg.fid; }).join(', ') + ' could not be copied (' + subBad.join(', ') + ' is only in the Part Studio); its picks of ' + (ownSubs.length > 1 ? 'them' : 'it') + ' become boxes.');
+    }
+    // round 54k_e: a Variable feature is written as a plain setVariable (the tools read it with getVariable, like the Part Studio's variable)
+    if (f.fn === 'assignVariable' && f.varValueKey && vals.name !== undefined && vals[f.varValueKey] !== undefined) call = 'setVariable(context, ' + vals.name + ', ' + vals[f.varValueKey] + ');';
+    if (panelSkip) call = 'if (isQueryEmpty(context, ' + panelSkip + '))\n            reportFeatureWarning(context, id, ' + jsq(f.name + ': the face picks saved in the Part Studio were not found in this cabinet, so the Panel Tool was skipped.') + ');\n        else\n            ' + call.replace(/\n/g, '\n    ');
+    if (f.fn === 'cabinetJobSettings') call = 'if (' + P + 'job.exists)\n            reportFeatureWarning(context, id, "Job Settings skipped: this Part Studio already has Job Settings" ~ (' + P + 'job.rooms == "" ? "" : " (rooms: " ~ ' + P + 'job.rooms ~ ")") ~ ", so this cabinet uses them.");\n        else\n            ' + call.replace(/\n/g, '\n    ');
+    var autoList = (f.fn === 'cabinetInterior' && shapeFx) ? 'list_' + P + 'items' : null;
+    var callLines = autoList
+      ? ['        if (size(' + autoList + ') == 0)', '            reportFeatureWarning(context, id, ' + jsq(f.name + ': none of its items could be placed (no rail / stile / face found), so it was not run.') + ');', '        else', '            ' + call]
+      : ['        ' + call];
+    if (f.fn) callLines.push('        ' + fnName + '_collect(context, id + ' + jsq(f.idText || f.fid) + ', ' + jsq(f.name) + ');');
+    // round 55plain (every build since the roomFound fix): when the step first works things out (picks to find, rooms to look up ...), a stop in that part says "the preset's own checks before <tool>", so a stop in the
+    // tool itself is told apart from a stop in the preset's own lines (before, both said "Preset stopped at Cabinet Shape" and the cause stayed unclear)
+    var stageText = f.name + ' (step ' + (fi + 1) + ' of ' + inc.length + ')';
+    var stageLines = ['        // ' + f.name];
+    if (pre.length) stageLines.push('        presetStage = ' + jsq('the preset\'s own checks before ' + f.name + ' (step ' + (fi + 1) + ' of ' + inc.length + ')') + ';', '        presetStageId = undefined;');
+    else stageLines.push('        presetStage = ' + jsq(stageText) + ';', '        presetStageId = id + ' + jsq(f.idText || f.fid) + ';');
+    var runStage = pre.length ? ['        presetStage = ' + jsq(stageText) + ';', '        presetStageId = id + ' + jsq(f.idText || f.fid) + ';'] : [];
+    body.push(stageLines.concat(pre.map(function (l) { return '        ' + l; })).concat(runStage).concat(callLines).join('\n'));
   });
 
-  if (!roots.length) {
-    warnings.push({ featureId: null, name: "", reason: "No Cabinet Shape. Tick the features by hand." });
-  }
-
-  return {
-    cabinets,
-    warnings,
-    jobSettingsId: features.find(isJob)?.id || null,
-    features,
-  };
-}
-
-function defaultInclude(feature) {
-  if (!feature || feature.suppressed) return false;
-  if (isJob(feature) || isRoom(feature) || isSketch(feature)) return false;
-  if (isVariable(feature)) return false;
-  return true;
-}
-
-function includeFor(source, group, cabinetId) {
-  const grouped = group || groupCabinets(source);
-  const cabinet = grouped.cabinets.find((item) => item.id === cabinetId);
-  if (!cabinet) return { features: [], text: "", notes: [`No cabinet ${cabinetId}.`], cabinet: null };
-  const all = grouped.features || asFeatures(source);
-  const byId = new Map(all.map((feature) => [feature.id, feature]));
-  const wanted = new Set([...cabinet.featureIds, ...cabinet.sketchIds, ...cabinet.variableIds]);
-  const features = all.filter((feature) => wanted.has(feature.id) && byId.has(feature.id));
-  return {
-    features,
-    text: features.map((feature) => feature.raw).filter(Boolean).join("\n\n"),
-    notes: [...cabinet.notes],
-    cabinet,
-  };
-}
-
-function quantityLike(value) {
-  return typeof value === "string" && /^-?\d+(\.\d+)?\s*(deg|degree|in|inch|mm|cm|m|ft)$/i.test(value.trim());
-}
-
-function enumLike(value) {
-  return typeof value === "string" && /^[A-Za-z][A-Za-z0-9_ ]*\.[A-Za-z0-9_]+$/.test(value);
-}
-
-function boxFor(id, value) {
-  if (typeof value === "boolean") return { id, type: "boolean", default: value };
-  if (Array.isArray(value)) return { id, type: "array", default: value };
-  if (enumLike(value)) {
-    const [enumName, enumValue] = value.split(".");
-    return { id, type: "enum", enumName, default: enumValue, options: [enumValue] };
-  }
-  if (quantityLike(value)) return { id, type: "quantity", default: value.trim() };
-  if (typeof value === "number") return { id, type: "quantity", default: `${value} in` };
-  return { id, type: "string", default: value == null ? "" : String(value) };
-}
-
-function buildManifest(fnName, typeName, features) {
-  const root = features.find((feature) => feature.type === "cabinetShape") || null;
-  const parameters = [
-    { id: "planTarget", type: "query", default: [] },
-    { id: "planPlane", type: "query", default: [] },
-    { id: "planAngle", type: "quantity", default: "0 deg" },
-    { id: "planMirror", type: "boolean", default: false },
-    { id: "sizePrefix", type: "string", default: "" },
-    { id: "room", type: "string", default: "" },
-  ];
-  const skip = new Set(["plan", "faces", "endSketch", "faceSketch", "sketchPlane"]);
-  if (root) {
-    for (const [id, value] of Object.entries(root.parameters || {})) {
-      if (skip.has(id)) continue;
-      if (typeof value === "string" && /query=qCompressed|qNothing\(/.test(value)) continue;
-      parameters.push(boxFor(id, value));
+  if (sizesIdx >= 0) body[sizesIdx] = body[sizesIdx].replace('__SIZEOVR__', '{' + Object.keys(sizeOver).map(function (k) { return jsq(k) + ' : ' + sizeOver[k]; }).join(', ') + '}');
+  (function () { var all = body.join('\n') + '\n' + params.join('\n'); var re = /((?:[A-Za-z_]\w*::)+)(?=[A-Za-z_])/g, m; while ((m = re.exec(all)) !== null) usedNs[m[1]] = true; })();
+  // imports: the pasted code reaches our tools as "ns::name"; a Feature Studio imports the tool studio plainly, so the ns is
+  // dropped everywhere and one plain import line is written per tool studio (path + version are the same ones the Part Studio used).
+  var impLines = [], chosen = {}, byPath = {};
+  Object.keys(usedNs).forEach(function (ns) {
+    var have = (opts.imports || []).filter(function (i) { return i.ns === ns; })[0], path = null, mv = null;
+    if (have) { var hp = /path\s*:\s*"([^"]+)"/.exec(have.raw), hv = /version\s*:\s*"([^"]+)"/.exec(have.raw); if (hp && hv) { path = hp[1]; mv = hv[1]; } }
+    if (!path) {
+      // same document: e<tab>::m<microversion>::  or a longer path that still ends that way (another document: d..::v..::e..::m..)
+      var g = /(?:^|::)e([0-9a-f]+)::m([0-9a-f]+)::$/.exec(ns);
+      if (g) { path = g[1]; mv = g[2]; notes.push('The import for ' + ns + ' was worked out from the tool names.'); }
     }
-  }
-  const rooms = [];
-  const roomFeature = features.find(isRoom);
-  if (roomFeature?.name && !/^room$/i.test(roomFeature.name)) rooms.push(roomFeature.name);
-  const width = root?.parameters?.width || root?.parameters?.cabinetWidth;
-  const depth = root?.parameters?.depth || root?.parameters?.cabinetDepth;
-  const height = root?.parameters?.height || root?.parameters?.cabinetHeight;
-  const sizeLabel = [width, depth, height].every((item) => item != null && item !== "")
-    ? `${width} × ${depth} × ${height}`
-    : (root ? String(root.parameters?.cabinetName || root.name || "") : "");
-  return {
-    v: 1,
-    featureType: fnName,
-    typeName: typeName || fnName,
-    parameters,
-    rooms,
-    notesVariable: `${fnName}Notes`,
-    stdVersion: TABLES.stdVersion,
-    sizeLabel,
-  };
-}
-
-function generate(opts) {
-  const features = opts.features?.length ? asFeatures(opts.features) : parseShow(opts.show || opts.text || "");
-  const name = opts.name || "Preset";
-  const typeName = opts.typeName || name;
-  const fnName = camel(name);
-  const notes = [...(opts.notes || [])];
-  const plainCopied = [];
-  const plainLeftOut = [];
-  const body = [];
-  let needsGeometry = false;
-  for (const feature of features) {
-    if (isJob(feature) || isRoom(feature)) continue;
-    if (PLAIN_TYPES.has(feature.type)) {
-      const check = plainCopyable(feature);
-      if (!check.ok) {
-        const line = `NOT COPIED: ${feature.name} — ${check.why}`;
-        notes.push(line);
-        plainLeftOut.push({ name: feature.name, why: check.why });
-        continue;
+    // round 54k_e: the preset will be saved in ANOTHER document than Custom Cabinet Tool: import the tool tab from its saved document version
+    // (path = <document>/<version>/<tab>, version = the tab's microversion at that document version) exactly as the Part Studio used it
+    var dv = /^d([0-9a-f]+)::v([0-9a-f]+)::e([0-9a-f]+)::m([0-9a-f]+)::$/.exec(ns);
+    // round 54k_f: 'auto' (the page) = a tool name d<document>::v<version>::e..::m.. means the tools come from a saved version of another document: import that version
+    var useOther = opts.where === 'other' || (opts.where === 'auto' && !!dv);
+    if (opts.where === 'auto' && !dv && !(opts.autoSaid)) { opts.autoSaid = true; notes.push('Saving: the tools in the pasted code are not from a saved document version, so the preset uses the tools of the Custom Cabinet Tool document. Save it in a Feature Studio there.'); }
+    if (useOther) {
+      if (dv) { path = dv[1] + '/' + dv[2] + '/' + dv[3]; mv = dv[4]; notes.push('The tools come from document version ' + dv[2] + ' of Custom Cabinet Tool, so the preset imports that same version (path ' + path + '). It can be saved in any document.'); }
+      else if (!opts.toolImports) notes.unshift('PROBLEM: you said the preset will be saved in another document, but this Part Studio is inside Custom Cabinet Tool, so its code has no document version for the tools. Make the preset from a Part Studio in the other document, or choose "Custom Cabinet Tool".');
+    }
+    if (!(useOther && dv) && tables && tables.toolStudio && tables.studios) {
+      // if the path is a tab from another document, use this project's own studio for the same tool, with a known microversion
+      var re2 = new RegExp(ns.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([A-Za-z_]\\w*)\\(', 'g'), mt, studio = null;
+      while ((mt = re2.exec(body.join('\n'))) !== null) { if (tables.toolStudio[mt[1]]) { studio = tables.toolStudio[mt[1]]; break; } }
+      var localPath = studio && tables.studios[studio];
+      if (localPath && (!path || !tables.studioVersions || !tables.studioVersions[path] || (tables.studios && Object.keys(tables.studios).some(function (k) { return tables.studios[k] === localPath; }) && path !== localPath))) {
+        if (path && path !== localPath) {
+          path = localPath;
+          mv = (tables.studioVersions && tables.studioVersions[path]) || '';
+          notes.push('The tools in the pasted code come from another document (' + ns.replace(/::$/, '') + '). The preset imports this project\'s own tool studio for them instead (' + studio.replace(/^\d+_/, '').replace(/\.fs$/, '').replace(/_/g, ' ') + ').');
+        } else if (!path) {
+          path = localPath;
+          mv = (tables.studioVersions && tables.studioVersions[path]) || '';
+          notes.push('The preset imports this project\'s own tool studio (' + studio.replace(/^\d+_/, '').replace(/\.fs$/, '').replace(/_/g, ' ') + ').');
+        }
       }
-      needsGeometry = true;
-      plainCopied.push(feature.name);
-      body.push(feature.raw);
-      continue;
     }
-    if (DERIVED_TYPES.has(feature.type)) {
-      const why = plainCopyable(feature).why;
-      notes.push(`NOT COPIED: ${feature.name} — ${why}`);
-      plainLeftOut.push({ name: feature.name, why });
-      continue;
-    }
-    for (const value of Object.values(feature.parameters || {})) {
-      if (typeof value === "string" && value.startsWith("PROBLEM ")) notes.push(value);
-    }
-    if (feature.namespace && TABLES.featureTabs[feature.type]) {
-      const parsed = parseNs(feature.namespace);
-      const mapped = parsed && opts.toolImports ? opts.toolImports[parsed.elementId] : null;
-      if (parsed && !mapped) notes.push(`PROBLEM The tool tab ${tabNameForFeature(feature) || parsed.elementId} is not in the tools document.`);
-    }
-    body.push(feature.raw);
-  }
-  const imports = [];
-  if (needsGeometry) imports.push('import(path : "onshape/std/geometry.fs", version : "2678.0");');
-  const seen = new Set();
-  for (const feature of features) {
-    const parsed = parseNs(feature.namespace);
-    if (!parsed?.elementId || !opts.toolImports) continue;
-    const mapped = opts.toolImports[parsed.elementId];
-    if (!mapped) continue;
-    const path = presetNamespace({
-      documentId: mapped.documentId,
-      versionId: mapped.versionId,
-      elementId: mapped.elementId,
-      microversion: mapped.microversion,
+    if (path && (!mv) && tables && tables.studioVersions && tables.studioVersions[path]) mv = tables.studioVersions[path];
+    if (!path) { notes.push('No import line found for ' + ns + ' - add one by hand: in the Feature Studio, use Import and pick the Cabinet Case (and Cabinet Openings if you use those tools) tab of this document.'); return; }
+    if (!mv) { notes.unshift('PROBLEM: the import of tab ' + path + ' has no version. Onshape will reject it ("Module not found"). In the Feature Studio, delete that import line and use Import to pick the same tab from this document — Onshape fills in the version.'); }
+    (byPath[path] = byPath[path] || []).push({ ns: ns, mv: mv });
+  });
+  // round 55one: opts.toolImports = { <tool tab element id>: { documentId, versionId, microversion } } pins every tool import to that saved
+  // version of the tools document, whatever the Part Studio used (a workspace tab of the same document, or an older version). The preset
+  // can then live in any document (the panel's presets document). The element id is the tool tab's id, the same in every version.
+  if (opts.toolImports) {
+    var moved = {};
+    Object.keys(byPath).forEach(function (path) {
+      var el = path.split('/').pop(), t = opts.toolImports[el];
+      if (!t) return;
+      var np = t.documentId + '/' + t.versionId + '/' + (t.elementId || el); // t.elementId: the same tool's tab in ANOTHER tools document (ids differ per document)
+      byPath[path].forEach(function (x) { x.mv = t.microversion; });
+      if (np !== path) notes.push('Tools: the import of tab ' + el + ' is pinned to version ' + t.versionId + ' of document ' + t.documentId + ' (was ' + path + ').');
+      moved[np] = (moved[np] || []).concat(byPath[path]); delete byPath[path];
     });
-    if (seen.has(path)) continue;
-    seen.add(path);
-    imports.push(`import(path : "${path}", version : "${mapped.versionId}");`);
+    Object.keys(moved).forEach(function (k) { byPath[k] = moved[k]; });
   }
-  const manifest = buildManifest(fnName, typeName, features);
-  manifest.notes = notes.filter((note) => !String(note).startsWith("PROBLEM"));
-  const code = [
-    ...imports,
-    "",
-    `annotation { "Feature Type Name" : ${JSON.stringify(typeName)} }`,
-    `export const ${fnName} = defineFeature(function(context is Context, id is Id, definition is map)`,
-    "precondition",
-    "{",
-    manifest.parameters.map((param) => `  ${param.id} is ${param.type};`).join("\n"),
-    "}",
-    "{",
-    `  var ${fnName}Notes = "";`,
-    ...body.map((block) => block.split("\n").map((line) => `  ${line}`).join("\n")),
-    "});",
-    `// PRESET-MANIFEST v1 ${JSON.stringify(manifest)}`,
-    "",
-  ].join("\n");
-  return { code, notes, fnName, manifest, plainCopied, plainLeftOut };
-}
-
-function presetManifest(code) {
-  const matches = [...String(code || "").matchAll(/\/\/ PRESET-MANIFEST v1 (\{.*\})\s*$/gm)];
-  if (!matches.length) return null;
-  return JSON.parse(matches[matches.length - 1][1]);
-}
-
-function readManifests(code) {
-  return [...String(code || "").matchAll(/\/\/ PRESET-MANIFEST v1 (\{.*\})\s*$/gm)].map((match) => JSON.parse(match[1]));
-}
-
-function queryParameter(param, value) {
-  const ids = Array.isArray(value?.deterministicIds) ? value.deterministicIds.filter(Boolean) : [];
-  const queries = ids.length
-    ? [{ btType: "BTMIndividualQuery-138", deterministicIds: ids }]
-    : [];
-  return { btType: "BTMParameterQueryList-148", parameterId: param.id, queries };
-}
-
-function apiParameters(man, { namespace, values } = {}) {
-  const manifest = man || { parameters: [] };
-  const chosen = values || {};
-  const problems = [];
-  const known = new Set((manifest.parameters || []).map((param) => param.id));
-  for (const key of Object.keys(chosen)) {
-    if (!known.has(key)) problems.push(`${key} is not a box on this preset.`);
+  Object.keys(byPath).forEach(function (path) {
+    var list = byPath[path], use = list[0];
+    if (list.length > 1) notes.push('The Part Studio used two different versions of the same tool studio (' + path + '); the preset uses just one. Update all tools in the Part Studio to the newest, then read the code again.');
+    chosen[path] = use.mv;
+    impLines.push('import(path : "' + path + '", version : "' + use.mv + '");');
+  });
+  (opts.imports || []).forEach(function (i) {
+    if (i.ns === '' && !/^onshape\/std\//.test(i.path || '') && i.raw && !/^onshape\/std\//.test(i.raw.replace(/.*path\s*:\s*"/, '')) ) {
+      var l = i.raw.replace(/^export\s+/, ''); if (impLines.indexOf(l) < 0 && /import\(/.test(l)) impLines.push(l);
+    }
+  });
+  var ver = opts.stdVersion || opts.version || '3112';
+  // round 55plain: Onshape's own features (extrude, transform ...) live in geometry.fs (which also brings everything common.fs has)
+  var code = ['FeatureScript ' + ver + ';', 'import(path : "onshape/std/' + (plainUsed ? 'geometry' : 'common') + '.fs", version : "' + ver + '.0");'];
+  if (plainCopied.length) notes.push('Onshape features copied into the preset as they were (same settings, same picks, same place in the order): ' + plainCopied.join(', ') + '. If one of them cannot be made when the preset runs (another size, or your own sketch made it miss what it picked), the cabinet is still built without it and the blue message says "NOT REBUILT" with its name.');
+  impLines.forEach(function (l) { code.push(l); });
+  code.push('');
+  code.push('// Made by the Outback Preset Maker from a Part Studio\'s Show code (' + inc.length + ' tools). To change what the cabinet is,');
+  code.push('// build a new Part Studio and make a new preset.');
+  Object.keys(enumDecls).forEach(function (n) { code.push(''); code.push(enumDecls[n]); code.push(''); code.push(convFns[n]); });
+  if (needFront) {
+    code.push('');
+    code.push('// the outer, big planar face of the cabinet\'s face blank (what the Face Frame tool needs). Found at run time because the Part Studio');
+    code.push('// pick named an outline edge number of the ORIGINAL plan sketch, which can be another edge in a new sketch.');
+    var FSL = ["function FN_frontFace(context is Context, shapeId is Id, baked is Query, k is number, side is number) returns Query", "{", "    var blanks = [];", "    var others = [];", "    var all = [];", "    for (var b in evaluateQuery(context, qBodyType(qCreatedBy(shapeId, EntityType.BODY), BodyType.SOLID)))", "    {", "        all = append(all, b);", "        const pa = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPart\" });", "        if (size(pa) > 0 && pa[0].partType == \"FACE_BLANK\")", "            blanks = append(blanks, b);", "        else", "            others = append(others, b);", "    }", "    if (size(all) == 0)", "        throw regenError(\"The preset found no parts from Cabinet Shape at all. Check the plan outline.\", []);", "    // the Part Studio's pick, when it really is a flat face of one of the blanks (of any Cabinet Shape part when the Part Studio had no face blank)", "    var frontDir;", "    try silent", "    {", "        frontDir = getVariable(context, \"presetFrontDir\");", "    }", "    var bf = [];", "    try silent", "    {", "        bf = evaluateQuery(context, qGeometry(qEntityFilter(baked, EntityType.FACE), GeometryType.PLANE));", "    }", "    const pool = size(blanks) > 0 ? blanks : all;", "    if (size(bf) > 0)", "    {", "        var onBlank = true;", "        for (var f in bf)", "        {", "            if (isQueryEmpty(context, qIntersection([qOwnerBody(f), qUnion(pool)])))", "                onBlank = false;", "            else if (frontDir is Vector && dot(evPlane(context, { \"face\" : f }).normal, frontDir) < 0.9)", "                onBlank = false;", "        }", "        if (onBlank)", "            return qUnion(bf);", "    }", "    if (size(blanks) == 0)", "    {", "        // no front line, so no face blank: use the part on the side the Part Studio's Face Frame sat on", "        var sb = [];", "        if (side >= 0)", "        {", "            for (var b in all)", "            {", "                const pa = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPart\" });", "                if (size(sb) == 0 && size(pa) > 0 && pa[0].edgeIndex == side)", "                    sb = [b];", "            }", "            if (size(sb) == 0)", "                sb = evaluateQuery(context, qBodyType(qCreatedBy(shapeId + (\"side\" ~ side), EntityType.BODY), BodyType.SOLID));", "        }", "        if (size(sb) == 0)", "            throw regenError(\"The preset found no face frame blank (the Cabinet Shape part with the face). Cabinet Shape made \" ~ size(others) ~ \" other part(s) and no face blank: it found no front line (face edge) on the sketch outline, and the part on side \" ~ side ~ \" (where the Part Studio's Face Frame sat) was not found. Check the plan and front line picks.\", []);", "        blanks = [sb[0]];", "        others = [];", "        for (var b in all)", "        {", "            if (isQueryEmpty(context, qIntersection([b, qUnion(blanks)])))", "                others = append(others, b);", "        }", "    }", "    var blank = blanks[0];", "    var named = false;", "    for (var b in blanks)", "    {", "        const na = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPartName\" });", "        if (size(na) > 0 && na[0] == (\"Face \" ~ k ~ \" Frame Blank\"))", "        {", "            blank = b;", "            named = true;", "        }", "    }", "    if (!named && k == 1)", "    {", "        for (var b in blanks)", "        {", "            const na = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPartName\" });", "            if (size(na) > 0 && !match(na[0], \"^Face ([2-9]|[1-4][0-9]) Frame Blank$\").hasMatch)", "                blank = b;", "        }", "    }", "    var cen = vector(0, 0, 0) * meter;", "    for (var o in others)", "        cen += evApproximateCentroid(context, { \"entities\" : o });", "    if (size(others) > 0)", "        cen = cen / size(others);", "    var best;", "    var bestD = -1 * meter;", "    var maxA = 0 * meter ^ 2;", "    for (var f in evaluateQuery(context, qGeometry(qOwnedByBody(blank, EntityType.FACE), GeometryType.PLANE)))", "        maxA = max(maxA, evArea(context, { \"entities\" : f }));", "    for (var f in evaluateQuery(context, qGeometry(qOwnedByBody(blank, EntityType.FACE), GeometryType.PLANE)))", "    {", "        if (evArea(context, { \"entities\" : f }) < 0.5 * maxA)", "            continue;", "        const dist = frontDir is Vector ? dot(evPlane(context, { \"face\" : f }).normal, frontDir) * meter : norm(evApproximateCentroid(context, { \"entities\" : f }) - cen);", "        if (dist > bestD)", "        {", "            bestD = dist;", "            best = f;", "        }", "    }", "    if (best == undefined)", "        throw regenError(\"The preset found no flat face on the part for the Face Frame.\", []);", "    return best;", "}"];
+    FSL.forEach(function (l) { code.push(l.replace('FN_frontFace', fnName + '_frontFace')); });
   }
-  const parameters = [];
-  for (const param of manifest.parameters || []) {
-    const value = keyOr(chosen, param.id, param.default);
-    if (param.type === "query") {
-      parameters.push(queryParameter(param, value));
-      continue;
-    }
-    if (param.type === "boolean") {
-      if (typeof value !== "boolean") problems.push(`${param.id} has to be on or off.`);
-      parameters.push({ btType: "BTMParameterBoolean-144", parameterId: param.id, value: Boolean(value) });
-      continue;
-    }
-    if (param.type === "quantity") {
-      if (typeof value !== "string" || !value.trim()) problems.push(`${param.id} has to be a size, such as 90 deg.`);
-      parameters.push({ btType: "BTMParameterQuantity-147", parameterId: param.id, expression: String(value || ""), isInteger: false });
-      continue;
-    }
-    if (param.type === "enum") {
-      const text = value == null ? "" : String(value);
-      if (param.options && !param.options.includes(text)) problems.push(`${param.id} cannot be ${text}.`);
-      parameters.push({
-        btType: "BTMParameterEnum-145",
-        parameterId: param.id,
-        enumName: param.enumName || param.id,
-        value: text,
-        namespace: namespace || "",
+  if (needAuto) {
+    var AUT = ["function FN_isKind(context is Context, b is Query, want is array) returns boolean", "{",
+      "    const pa = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPart\" });", "    if (size(pa) == 0)", "        return false;",
+      "    for (var w in want)", "    {", "        if (pa[0].partType == w)", "            return true;", "    }", "    return false;", "}", "",
+      "function FN_autoRef(context is Context, id is Id, baked is Query, spec is map) returns Query", "{",
+      "    const edges = qEntityFilter(baked, EntityType.EDGE);",
+      "    if (!isQueryEmpty(context, qSubtraction(baked, edges)))", "        return baked;",
+      "    var want = [];",
+      "    if (spec.role == \"STILE\")", "        want = [\"STILE\", \"MID_STILE\"];", "    else if (spec.role == \"RAIL\")", "        want = [\"RAIL\", \"MID_RAIL\"];",
+      "    if (size(want) == 0)", "        return qNothing();",
+      "    // 1. the same numbered member of the same tool as the original pick (the tools name their members m0, m1, ... or s0m1, ...)",
+      "    for (var m in spec.members)", "    {",
+      "        for (var b in evaluateQuery(context, qBodyType(qCreatedBy(id + m[0] + m[1], EntityType.BODY), BodyType.SOLID)))", "        {",
+      "            if (FN_isKind(context, b, want))", "                return qUnion([b, edges]);", "        }", "    }",
+      "    // 2. the only part of that kind the preset's tools made", "    var found = [];",
+      "    for (var tf in spec.tools)", "    {",
+      "        for (var b in evaluateQuery(context, qBodyType(qCreatedBy(id + tf, EntityType.BODY), BodyType.SOLID)))", "        {",
+      "            if (FN_isKind(context, b, want))", "                found = append(found, b);", "        }", "    }",
+      "    if (size(found) == 1)", "        return qUnion([found[0], edges]);", "    return qNothing();", "}"];
+    code.push('');
+    code.push('// Interior items: the rail / stile / face each item sits on is found in the cabinet this preset just built (nothing exists to pick before it runs).');
+    AUT.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+  }
+  code.push('');
+  code.push('');
+  FS_WHY.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+  // round 54j_d: named lines / points of a redrawn sketch are looked up through FN_skEnt (the sketch's wireOp step first)
+  if (needMcPlane) { code.push(''); FS_MCPLANE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needMcMoved) { code.push(''); FS_MCMOVED.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (sizePlan) { code.push(''); FS_SIZES.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needFollow) { code.push(''); FS_FOLLOW.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needProfile) { code.push(''); FS_PROFILE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needOpenEdge || body.join('\n').indexOf('FN_skEnt(') >= 0) { code.push(''); FS_SKENT.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  code.push('');
+  FS_NOTE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+  if (needMove) { code.push(''); code.push('// plan outline picked in the box: the line picks and corner picks of the sketch the preset draws are moved onto its sides / corners (round 54g / 54h)'); FS_MOVE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needOpenEdge) { code.push(''); code.push('// opening edges of the Face Frame / Interior marker sketches, asked for by id and line name (round 54j)'); FS_OPENEDGE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needFaces) { code.push(''); FS_NEEDFACES.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needUserSizes) { code.push(''); FS_USERSIZES.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needRoom) { code.push(''); FS_ROOM.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (needJob) { code.push(''); FS_JOB.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  // round 54k_j: per sketch "Saved sketch" / "My own sketch", and ONE reference point for the whole preset, on the reference sketch
+  // (the first sketch Cabinet Shape is built from = the plan, Sketch 1; opts.refSketch can name another later). The other sketch builds off it.
+  var PS = null;
+  if (!legacy && planBoxName && szPlanX && szProfX && profBoxOf[szProfX.f.fid] && (paramsSaved.length || paramsCustom.length)) {
+    PS = { useEnum: fnName + 'SketchUse', refEnum: fnName + 'RefPoint', ref: szPlanX, other: szProfX,
+      refPlane: 'p' + (inc.indexOf(szPlanX) + 1) + '_plane', otherPlane: 'p' + (inc.indexOf(szProfX) + 1) + '_plane',
+      planBox: planBoxName, planFront: planBoxName.replace(/Box$/, 'Front'), profBox: profBoxOf[szProfX.f.fid] };
+    var refBlockAt = -1;
+    body.forEach(function (b, i) { if (refBlockAt < 0 && b.indexOf('presetStage = ' + jsq(PS.ref.f.name + ' (step')) >= 0 || (refBlockAt < 0 && b.indexOf('presetStage = "' + PS.ref.f.name + ' (step') >= 0)) refBlockAt = i; });
+    PS.blockAt = refBlockAt;
+    var otherBlockAt = -1;
+    body.forEach(function (b, i) { if (otherBlockAt < 0 && b.indexOf('presetStage = "' + PS.other.f.name + ' (step') >= 0) otherBlockAt = i; });
+    PS.otherAt = otherBlockAt;
+    PS.planLines = refBlockAt >= 0 ? sketchLinesOf(body[refBlockAt], sizePlan ? sizePlan.groups : []) : [];
+    PS.profLines = otherBlockAt >= 0 ? sketchLinesOf(body[otherBlockAt], sizePlan ? sizePlan.groups : []) : [];
+    PS.points = refBlockAt >= 0 ? sketchRefPoints(body[refBlockAt].split('// round 54k_j end')[0], sizePlan ? sizePlan.groups : []) : [];
+    var newSkRe = new RegExp('var sketch = newSketch\\(context, id \\+ ' + jsq(PS.ref.f.fid).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ', \\{ "sketchPlane" : ' + PS.refPlane + 'Q, "disableImprinting" : false \\}\\);');
+    PS.canPlace = PS.points.length > 0 && refBlockAt >= 0 && newSkRe.test(body[refBlockAt]);
+    if (PS.canPlace) {
+      var refExpr = PS.points[PS.points.length - 1].expr;
+      for (var ri = PS.points.length - 2; ri >= 0; ri--) refExpr = '(definition.planRef == ' + PS.refEnum + '.P' + ri + ' ? ' + PS.points[ri].expr + ' : ' + refExpr + ')';
+      PS.refExpr = refExpr;
+      var place = ['var ' + PS.refPlane + 'Place = undefined;',
+        'if (definition.planUse == ' + PS.useEnum + '.SAVED && !isQueryEmpty(context, definition.planTarget))',
+        '    ' + PS.refPlane + 'Place = ' + fnName + '_placePlane(context, ' + fnName + '_basePlane(context, ' + PS.refPlane + 'Q), definition.planTarget, ' + refExpr + ', !isQueryEmpty(context, definition.' + PS.refPlane + '), ' + jsq(PS.ref.f.name) + ', ["planTarget"]);'];
+      // round 54k_l: turn the saved plan about its placed point
+      place.push('if (definition.planUse == ' + PS.useEnum + '.SAVED && abs(definition.planAngle) > 1e-6 * degree)',
+        '    ' + PS.refPlane + 'Place = ' + fnName + '_turnPlane(' + PS.refPlane + 'Place is Plane ? ' + PS.refPlane + 'Place : ' + fnName + '_basePlane(context, ' + PS.refPlane + 'Q), ' + refExpr + ', definition.planAngle);');
+      var bt = body[refBlockAt];
+      bt = bt.replace(newSkRe, function (m0) {
+        return place.join('\n            ') + '\n            var sketch = ' + PS.refPlane + 'Place is Plane ? newSketchOnPlane(context, id + ' + jsq(PS.ref.f.fid) + ', { "sketchPlane" : ' + PS.refPlane + 'Place }) : newSketch(context, id + ' + jsq(PS.ref.f.fid) + ', { "sketchPlane" : ' + PS.refPlane + 'Q, "disableImprinting" : false });';
       });
-      continue;
+      // a constraint to something outside the sketch (the origin ...) would pull a placed sketch back: only kept when it is not placed
+      bt = bt.split('\n').map(function (l) { return /skConstraint\(sketch,[^\n]*"external(First|Second)"/.test(l) ? l.replace(/^(\s*)(.*)$/, '$1if (!(' + PS.refPlane + 'Place is Plane)) { $2 }') : l; }).join('\n');
+      // round 54k_l: mirror (left / right hand) about the placed point: the plan's points are flipped across it; the saved side profile, which
+      // stands on a plane worked out from a plan line (that line now runs the other way), is flipped across its own origin so it still faces the front
+      PS.mirU = 'p' + (inc.indexOf(szPlanX) + 1) + '_mirU'; PS.mirP = 'p' + (inc.indexOf(szPlanX) + 1) + '_mirProf';
+      bt = wrapSketchPoints(bt, function (e) { return fnName + '_mir(' + e + ', ' + PS.mirU + 'On, ' + PS.mirU + ')'; });
+      bt = '        const ' + PS.mirU + 'On = definition.planUse == ' + PS.useEnum + '.SAVED && definition.planMirror;\n' +
+        '        const ' + PS.mirU + ' = ' + PS.mirU + 'On ? (' + refExpr + ')[0] : 0 * inch;\n' +
+        '        const ' + PS.mirP + 'On = ' + PS.mirU + 'On && definition.profUse == ' + PS.useEnum + '.SAVED;\n' + bt;
+      if (PS.otherAt >= 0) body[PS.otherAt] = wrapSketchPoints(body[PS.otherAt], function (e) { return fnName + '_mir(' + e + ', ' + PS.mirP + 'On, 0 * inch)'; });
+      code.push(''); FS_TURN.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+      // the reference point is shown as a sketch point of the saved plan
+      var solveAt = bt.indexOf('skSolve(sketch);');
+      if (solveAt >= 0) bt = bt.slice(0, solveAt) + 'if (definition.planUse == ' + PS.useEnum + '.SAVED) { skPoint(sketch, "presetRefPoint", { "position" : ' + refExpr + ' }); }\n            ' + bt.slice(solveAt);
+      body[refBlockAt] = bt;
+      needPlace = true;
+      code.push(''); FS_PLACE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+    } else notes.push(PS.ref.f.name + ': the preset could not work out its corners, so it cannot be placed by a point (it is drawn where the Part Studio had it).');
+    var lineOf = function (arr, name) { var out = []; for (var k = 0; k + 1 < arr.length; k += 2) if (arr[k + 1].indexOf('definition.' + name + ' is ') === 0) out.push(arr[k], arr[k + 1]); return out; };
+    var notIn = function (arr, names) { var out = []; for (var k = 0; k + 1 < arr.length; k += 2) { var nm = (/^definition\.(\w+) is /.exec(arr[k + 1]) || [])[1]; if (names.indexOf(nm) < 0) out.push(arr[k], arr[k + 1]); } return out; };
+    PS.ownPlan = lineOf(paramsCustom, PS.planBox).concat(lineOf(paramsCustom, PS.planFront)).map(function (l) { return l.replace('"Your plan outline - pick the closed face of your plan sketch (the cabinet seen from above)"', '"Your plan sketch - pick its closed face (the cabinet seen from above); the cabinet is built where it is"'); });
+    PS.ownProf = lineOf(paramsCustom, PS.profBox).map(function (l) { return l.replace('"Your side profile - pick the closed face of your side-profile sketch (leave empty to use the saved side profile)"', '"Your side profile sketch - pick its closed face (draw it touching the plan, at an end of it)"'); });
+    PS.savedPlan = lineOf(paramsSaved, PS.refPlane).map(function (l) { return l.replace(/"Name" : "[^"]*"/, '"Name" : "Plane to draw it on (leave empty: the Top plane, or the plane of the point you pick)"'); });
+    PS.restSaved = notIn(paramsSaved, [PS.refPlane, PS.otherPlane]);
+    PS.restCustom = notIn(paramsCustom, [PS.planBox, PS.planFront, PS.profBox]);
+    var dflt = forcedSk.length ? 'OWN' : 'SAVED';
+    PS.dflt = dflt;
+    PS.enumLines = [];
+    PS.enumLines.push('');
+    PS.enumLines.push('export enum ' + PS.useEnum);
+    PS.enumLines.push('{');
+    PS.enumLines.push('    annotation { "Name" : "Saved sketch" }');
+    PS.enumLines.push('    SAVED,');
+    PS.enumLines.push('    annotation { "Name" : "My own sketch" }');
+    PS.enumLines.push('    OWN');
+    PS.enumLines.push('}');
+    if (PS.canPlace) {
+      PS.enumLines.push('');
+      PS.enumLines.push('export enum ' + PS.refEnum);
+      PS.enumLines.push('{');
+      PS.points.forEach(function (q, k) { PS.enumLines.push('    annotation { "Name" : ' + jsq(q.label) + ' }'); PS.enumLines.push('    P' + k + (k < PS.points.length - 1 ? ',' : '')); });
+      PS.enumLines.push('}');
     }
-    if (param.type === "array") {
-      parameters.push({ btType: "BTMParameterArray-2025", parameterId: param.id, items: Array.isArray(value) ? value : [] });
-      continue;
-    }
-    parameters.push({ btType: "BTMParameterString-149", parameterId: param.id, value: value == null ? "" : String(value) });
+    // round 54k_l: "Change edges" for the plan and the side profile. Off: every edge as saved (the code is not touched). On, saved sketch: one
+    // box per line, starting on its saved role. On, your own sketch: a pick box per role; picked lines get that role, the rest are worked out.
+    (function () {
+      var shapeAt = -1;
+      body.forEach(function (b, i) { if (shapeAt < 0 && /cabinetShape\(context, id \+ /.test(b)) shapeAt = i; });
+      if (shapeAt < 0 || !PS.planLines.length) return;
+      var PKEYS = ['faces', 'ends', 'finishedEnds', 'backs', 'finishedBacks', 'appliedPanels', 'noneEdges'];
+      var PROLE = [['AUTO', '', 'Automatic (Cabinet Shape decides)'], ['FACE', 'faces', 'Face (front)'], ['END', 'ends', 'End'], ['FIN_END', 'finishedEnds', 'Finished end'], ['BACK', 'backs', 'Back'], ['FIN_BACK', 'finishedBacks', 'Finished back'], ['APPLIED', 'appliedPanels', 'Applied panel'], ['NONE', 'noneEdges', 'No part']];
+      var QKEYS = ['pFace', 'pEnd', 'pFinEnd', 'pTop', 'pBottom', 'pBack', 'pFinBack', 'pApplied', 'pNone'];
+      var QROLE = [['AUTO', '', 'Automatic (Cabinet Shape decides)'], ['FACE', 'pFace', 'Face (step front)'], ['END', 'pEnd', 'End'], ['FIN_END', 'pFinEnd', 'Finished end'], ['TOP', 'pTop', 'Top'], ['BOTTOM', 'pBottom', 'Bottom'], ['BACK', 'pBack', 'Back'], ['FIN_BACK', 'pFinBack', 'Finished back'], ['APPLIED', 'pApplied', 'Applied panel'], ['NONE', 'pNone', 'No part']];
+      var PLAIN = { faces: 'Face (front) lines', ends: 'End lines', finishedEnds: 'Finished end lines', backs: 'Back lines', finishedBacks: 'Finished back lines', appliedPanels: 'Applied panel lines', noneEdges: 'No-part lines',
+        pFace: 'Face (step front) lines', pEnd: 'End lines', pFinEnd: 'Finished end lines', pTop: 'Top lines', pBottom: 'Bottom lines', pBack: 'Back lines', pFinBack: 'Finished back lines', pApplied: 'Applied panel lines', pNone: 'No-part lines' };
+      var st = body[shapeAt];
+      // saved roles of the plan lines (the line picks the preset asks for by name) and of the profile lines
+      var savedP = {}, savedQ = {}, mv, mm;
+      var reV = /var p\d+_(faces|ends|finishedEnds|backs|finishedBacks|appliedPanels|noneEdges)Q = qUnion\(\[([^\n]*)\]\);/g;
+      while ((mv = reV.exec(st))) { var r2 = /skEnt\(context, id \+ "([^"]+)", EntityType\.EDGE, "((?:[^"\\]|\\.)*)"\)/g; while ((mm = r2.exec(mv[2]))) if (mm[1] === PS.ref.f.fid) savedP[mm[2]] = mv[1]; }
+      var pvAt = st.lastIndexOf('[{ "pFrom"');
+      if (pvAt >= 0) {
+        var seg = st.slice(pvAt, st.indexOf('\n', pvAt) < 0 ? undefined : st.indexOf('\n', pvAt));
+        QKEYS.forEach(function (k) {
+          var at = seg.indexOf('"' + k + '" : '); if (at < 0) return;
+          var ex = grabExpr(seg, at + k.length + 5);
+          (ex.match(/qCompressed\(1\.0,"[^"]*",id\)/g) || []).forEach(function (x) { var d = decodeSketchLinePick(pickText(x)); if (d && d.fid === PS.other.f.fid) savedQ[d.entity] = k; });
+          var r3 = /skEnt\(context, id \+ "([^"]+)", EntityType\.EDGE, "((?:[^"\\]|\\.)*)"\)/g, m3; while ((m3 = r3.exec(ex))) if (m3[1] === PS.other.f.fid) savedQ[m3[2]] = k;
+        });
+      }
+      // the Cabinet Shape call reads its edge roles and its profile rows from two variables the preset can change
+      var L = st.split('\n'), ci = -1;
+      L.forEach(function (l, i) { if (ci < 0 && /cabinetShape\(context, id \+ /.test(l)) ci = i; });
+      var ind = (/^(\s*)/.exec(L[ci]) || ['', ''])[1], orig = {}, origProf = null, bal = function (t) { var d = 0; for (var i = 0; i < t.length; i++) { var c = t[i]; if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; } return d === 0; };
+      for (var j = ci + 1; j < L.length; j++) {
+        var m4 = /^(\s*)"(faces|ends|finishedEnds|backs|finishedBacks|appliedPanels|noneEdges|profiles)" : (.*?)(,?)$/.exec(L[j]);
+        if (m4 && bal(m4[3])) {
+          if (m4[2] === 'profiles') { origProf = m4[3]; L[j] = m4[1] + '"profiles" : presetProfRows' + m4[4]; }
+          else { orig[m4[2]] = m4[3]; L[j] = m4[1] + '"' + m4[2] + '" : presetPlanEdges[' + jsq(m4[2]) + ']' + m4[4]; }
+        }
+        if (/^\s*\}\);\s*$/.test(L[j])) break;
+      }
+      var PE = fnName + 'EdgeRole', QE = fnName + 'ProfRole', E = PS.useEnum;
+      var roleExpr = function (v, R, en) { var t = '""'; for (var k = R.length - 1; k >= 1; k--) t = '(' + v + ' == ' + en + '.' + R[k][0] + ' ? ' + jsq(R[k][1]) + ' : ' + t + ')'; return t; };
+      var memberOf = function (R, key) { for (var k = 0; k < R.length; k++) if (R[k][1] === key) return R[k][0]; return 'AUTO'; };
+      var ins = [];
+      ins.push('var presetPlanEdges = { ' + PKEYS.map(function (k) { return jsq(k) + ' : ' + (orig[k] || 'qNothing()'); }).join(', ') + ' };');
+      ins.push('if (definition.planEdges)', '{');
+      ins.push('    if (definition.planUse == ' + E + '.SAVED)');
+      ins.push('        presetPlanEdges = FN_lineRoles(' + JSON.stringify(PKEYS).replace(/,/g, ', ') + ', [' + PS.planLines.map(function (l, k) { return '[FN_skEnt(context, id + ' + jsq(PS.ref.f.fid) + ', EntityType.EDGE, ' + jsq(l.id) + '), ' + roleExpr('definition.planEdge' + k, PROLE, PE) + ']'; }).join(', ') + ']);');
+      ins.push('    else');
+      ins.push('        presetPlanEdges = FN_pickRoles(context, presetPlanEdges, { ' + PKEYS.map(function (k) { return jsq(k) + ' : definition.planPick_' + k; }).join(', ') + ' });');
+      ins.push('}');
+      var profOk = origProf !== null && PS.profLines.length > 0;
+      if (profOk) {
+        ins.push('var presetProfRows = ' + origProf + ';');
+        ins.push('if (definition.profEdges && size(presetProfRows) > 0)', '{');
+        ins.push('    var presetProfRow = presetProfRows[0];', '    var presetProfSub = {};');
+        ins.push('    for (var presetK in ' + JSON.stringify(QKEYS).replace(/,/g, ', ') + ')', '        presetProfSub[presetK] = presetProfRow[presetK] == undefined ? qNothing() : presetProfRow[presetK];');
+        ins.push('    if (definition.profUse == ' + E + '.SAVED)');
+        ins.push('        presetProfSub = FN_lineRoles(' + JSON.stringify(QKEYS).replace(/,/g, ', ') + ', [' + PS.profLines.map(function (l, k) { return '[FN_skEnt(context, id + ' + jsq(PS.other.f.fid) + ', EntityType.EDGE, ' + jsq(l.id) + '), ' + roleExpr('definition.profEdge' + k, QROLE, QE) + ']'; }).join(', ') + ']);');
+        ins.push('    else');
+        ins.push('        presetProfSub = FN_pickRoles(context, presetProfSub, { ' + QKEYS.map(function (k) { return jsq(k) + ' : definition.profPick_' + k; }).join(', ') + ' });');
+        ins.push('    for (var presetK in ' + JSON.stringify(QKEYS).replace(/,/g, ', ') + ')', '        presetProfRow[presetK] = presetProfSub[presetK];', '    presetProfRows[0] = presetProfRow;', '}');
+      } else L = L.map(function (l) { return l.replace('"profiles" : presetProfRows', '"profiles" : ' + origProf); });
+      L.splice(ci, 0, ins.map(function (l) { return ind + l; }).join('\n'));
+      body[shapeAt] = L.join('\n');
+      // dialog lines (put in by the precondition code below)
+      var pl = planLineLabels(PS.planLines), ql = profLineLabels(PS.profLines, savedQ);
+      PS.edgePlan = ['annotation { "Name" : "Change edges of the plan (end, finished end, back ...; leave off: as saved)", "Default" : false }', 'definition.planEdges is boolean;', 'if (definition.planEdges)', '{',
+        '    if (definition.planUse == ' + E + '.SAVED)', '    {'];
+      PS.planLines.forEach(function (l, k) { PS.edgePlan.push('        annotation { "Name" : ' + jsq(pl[k]) + ', "Default" : ' + PE + '.' + memberOf(PROLE, savedP[l.id] || '') + ' }', '        definition.planEdge' + k + ' is ' + PE + ';'); });
+      PS.edgePlan.push('    }', '    else', '    {');
+      PKEYS.forEach(function (k) { PS.edgePlan.push('        annotation { "Name" : ' + jsq(PLAIN[k] + ' - pick lines of your plan (lines you do not pick are worked out)') + ', "Filter" : EntityType.EDGE }', '        definition.planPick_' + k + ' is Query;'); });
+      PS.edgePlan.push('    }', '}');
+      PS.edgeProf = [];
+      if (profOk) {
+        PS.edgeProf = ['annotation { "Name" : "Change edges of the side profile (face, end, top, back ...; leave off: as saved)", "Default" : false }', 'definition.profEdges is boolean;', 'if (definition.profEdges)', '{',
+          '    if (definition.profUse == ' + E + '.SAVED)', '    {'];
+        PS.profLines.forEach(function (l, k) { PS.edgeProf.push('        annotation { "Name" : ' + jsq(ql[k]) + ', "Default" : ' + QE + '.' + memberOf(QROLE, savedQ[l.id] || '') + ' }', '        definition.profEdge' + k + ' is ' + QE + ';'); });
+        PS.edgeProf.push('    }', '    else', '    {');
+        QKEYS.forEach(function (k) { PS.edgeProf.push('        annotation { "Name" : ' + jsq(PLAIN[k] + ' - pick lines of your side profile (lines you do not pick are worked out)') + ', "Filter" : EntityType.EDGE }', '        definition.profPick_' + k + ' is Query;'); });
+        PS.edgeProf.push('    }', '}');
+      }
+      [[PE, PROLE], [QE, QROLE]].forEach(function (pr, n) {
+        if (n === 1 && !profOk) return;
+        PS.enumLines.push('', 'export enum ' + pr[0], '{');
+        pr[1].forEach(function (r, k) { PS.enumLines.push('    annotation { "Name" : ' + jsq(r[2]) + ' }', '    ' + r[0] + (k < pr[1].length - 1 ? ',' : '')); });
+        PS.enumLines.push('}');
+      });
+      code.push(''); FS_EDGES.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); });
+      if (code.join('\n').indexOf(fnName + '_skEnt(context is Context') < 0) { code.push(''); FS_SKENT.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+      body[shapeAt] = body[shapeAt].split('FN_lineRoles(').join(fnName + '_lineRoles(').split('FN_pickRoles(').join(fnName + '_pickRoles(');
+      notes.push('Change edges: the plan and the side profile each have a "Change edges" box. Left off, every edge is as saved. Ticked with the saved sketch: one box per line, starting on its saved role (end, finished end, back ...). Ticked with your own sketch: a pick box per role; the lines you pick get that role, the rest are worked out as before.');
+    })();
+    // guards: plain words for the choice boxes
+    guards = guards.map(function (l) { return l.replace('if (!definition.useSavedSketch && isQueryEmpty(context, definition.' + PS.planBox + '))', 'if (definition.planUse == ' + PS.useEnum + '.OWN && isQueryEmpty(context, definition.' + PS.planBox + '))').replace('Your plan outline: pick the closed face of your sketch in that box (or set Use saved sketches to Yes).', 'Plan (' + PS.ref.f.name + ') is set to My own sketch: pick the closed face of your plan sketch (or choose Saved sketch).'); });
+    guards.push('if (definition.profUse == ' + PS.useEnum + '.OWN && isQueryEmpty(context, definition.' + PS.profBox + '))', '    throw regenError(' + jsq('Side profile (' + PS.other.f.name + ') is set to My own sketch: pick the closed face of your side-profile sketch (or choose Saved sketch).') + ', ["' + PS.profBox + '"]);');
+    notes = notes.map(function (n) { return n.replace(/: the first box "Use saved sketches" starts as No\. Then you only pick your own plan outline and your own side profile/, ': Plan (Sketch 1) and Side profile (Sketch 2) start as "My own sketch". Then you only pick your own plan sketch and your own side profile'); });
+    notes.push('Plan (Sketch 1) and Side profile (Sketch 2) each have "Saved sketch" / "My own sketch". Saved plan: pick which point of it (a corner) goes on a point you pick in the Part Studio (and a plane); that point shows as a sketch point. The side profile always builds off the plan (saved or yours); your own side profile has to be drawn touching the plan.');
   }
-  return { parameters, problems };
+  code.push('');
+  code.push('annotation { "Feature Type Name" : ' + jsq(opts.typeName || presetName) + ', "Feature Type Description" : ' + jsq(opts.description || ('Preset cabinet: runs ' + inc.length + ' tools with their values already set.')) + ' }');
+  code.push('export const ' + fnName + ' = defineFeature(function(context is Context, id is Id, definition is map)');
+  code.push('    precondition');
+  code.push('    {');
+  if (PS) {
+    params.forEach(function (l) { code.push('        ' + l); });
+    var E = PS.useEnum, pc = function (l) { code.push('            ' + l); };
+    code.push('        annotation { "Name" : ' + jsq('Plan (' + PS.ref.f.name + ')') + ', "Default" : ' + E + '.' + PS.dflt + ' }');
+    code.push('        definition.planUse is ' + E + ';');
+    code.push('        if (definition.planUse == ' + E + '.OWN)');
+    code.push('        {');
+    PS.ownPlan.forEach(pc);
+    code.push('        }');
+    code.push('        else');
+    code.push('        {');
+    if (PS.canPlace) {
+      pc('annotation { "Name" : "Point of the saved plan that gets placed (it shows as a sketch point)", "Default" : ' + PS.refEnum + '.P0 }');
+      pc('definition.planRef is ' + PS.refEnum + ';');
+      pc('annotation { "Name" : "Put that point on (pick a sketch point, a corner or a mate connector; leave empty: the saved spot)", "Filter" : EntityType.VERTEX || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }');
+      pc('definition.planTarget is Query;');
+    }
+    PS.savedPlan.forEach(pc);
+    if (PS.canPlace) {
+      pc('annotation { "Name" : "Turn it (degrees, around the placed point; 90, 180, 270 or any angle)" }');
+      pc('isAngle(definition.planAngle, { (degree) : [-360, 0, 360] } as AngleBoundSpec);');
+      pc('annotation { "Name" : "Mirror it (the other hand: left and right swap, about the placed point)", "Default" : false }');
+      pc('definition.planMirror is boolean;');
+    }
+    code.push('        }');
+    (PS.edgePlan || []).forEach(function (l) { code.push('        ' + l); });
+    code.push('        annotation { "Name" : ' + jsq('Side profile (' + PS.other.f.name + ') - it always builds off the plan') + ', "Default" : ' + E + '.' + PS.dflt + ' }');
+    code.push('        definition.profUse is ' + E + ';');
+    code.push('        if (definition.profUse == ' + E + '.OWN)');
+    code.push('        {');
+    PS.ownProf.forEach(pc);
+    code.push('        }');
+    (PS.edgeProf || []).forEach(function (l) { code.push('        ' + l); });
+    PS.restSaved.concat(PS.restCustom).forEach(function (l) { code.push('        ' + l); });
+    pcount += 2;
+  } else {
+  if (paramsSaved.length || paramsCustom.length) {
+    notes.unshift('The first box is "Use saved sketches". Yes (the usual way): the preset draws the sketches from the Part Studio, and you only pick a plane for each sketch that is actually in it. No: those plane boxes hide, and the plan outline / front line / your own side profile / obstacle boxes appear so you can use sketches you already drew.');
+    params.unshift('annotation { "Name" : "Use saved sketches (yes = the preset draws the Part Studio\'s plan and side sketches, you only pick a plane for each; no = you draw your own plan and side-profile sketches and pick them below)", "Default" : ' + (forcedSk.length ? 'false' : 'true') + ' }', 'definition.useSavedSketch is boolean;');
+    pcount++;
+  }
+  params.forEach(function (l) { code.push('        ' + l); });
+  if (paramsSaved.length) {
+    code.push('        if (definition.useSavedSketch)');
+    code.push('        {');
+    paramsSaved.forEach(function (l) { code.push('            ' + l); });
+    code.push('        }');
+  }
+  if (paramsCustom.length) {
+    code.push('        if (!definition.useSavedSketch)');
+    code.push('        {');
+    paramsCustom.forEach(function (l) { code.push('            ' + l); });
+    code.push('        }');
+  }
+  }
+  code.push('    }');
+  code.push('    {');
+  guards.forEach(function (l) { code.push('        ' + l); });
+  // round 54f: any failure inside a tool is reported as "Preset stopped at <tool>: <reason>" instead of Onshape's bare "Error regenerating"
+  code.push('        var presetStage = "starting";');
+  code.push('        var presetStageId = undefined;');
+  code.push('        try');
+  code.push('        {');
+  code.push('        ' + fnName + '_noteReset(context);');
+  // round 54k_m: Part Studio variables carry on into later features: an earlier preset's own-profile front direction (presetFrontDir) made a later
+  // preset facing another way take its face blank's back face for the Face Frame (turned 180 / 270: a 2.75 in stile). Clear it at the start.
+  code.push('        setVariable(context, "presetFrontDir", 0);');
+  if (PS) {
+    var E2 = PS.useEnum;
+    code.push('        definition.' + PS.otherPlane + ' = qNothing();');
+    code.push('        if (definition.planUse == ' + E2 + '.SAVED)');
+    code.push('        {');
+    code.push('            definition.' + PS.planBox + ' = qNothing();');
+    code.push('            definition.' + PS.planFront + ' = qNothing();');
+    code.push('        }');
+    code.push('        else');
+    code.push('        {');
+    code.push('            definition.' + PS.refPlane + ' = qNothing();');
+    if (PS.canPlace) code.push('            definition.planTarget = qNothing();', '            definition.planAngle = 0 * degree;', '            definition.planMirror = false;');
+    code.push('        }');
+    code.push('        if (definition.profUse == ' + E2 + '.SAVED)');
+    code.push('            definition.' + PS.profBox + ' = qNothing();');
+  } else if (paramsSaved.length || paramsCustom.length) {
+    code.push('        if (definition.useSavedSketch)');
+    code.push('        {');
+    hiddenCustom.forEach(function (n) {
+      code.push('            definition.' + n + ' = qNothing();');
+    });
+    code.push('        }');
+    code.push('        else');
+    code.push('        {');
+    hiddenSaved.forEach(function (n) { code.push('            definition.' + n + ' = qNothing();'); });
+    code.push('        }');
+  }
+  // round 54k_i: declared at the top of the body (each sketch is its own { } block, and Cabinet Shape reads it after that block)
+  if (profFreeVar) code.push('        var ' + profFreeVar + ' = false;');
+  body.forEach(function (b) { code.push(b); });
+  if (!legacy && (paramsSaved.length || paramsCustom.length) && (planBoxName || profFreeVar)) {
+    // round 54k_i: with your own sketches the preset's copies of the saved sketches were only helpers: they are removed at the end, so only your sketches show
+    var refIds = [];
+    if (planBoxName && szPlanX) refIds.push('qCreatedBy(id + ' + jsq(szPlanX.f.fid) + ', EntityType.BODY)');
+    if (szProfX && profBoxOf[szProfX.f.fid]) refIds.push('qCreatedBy(id + ' + jsq(szProfX.f.fid) + ', EntityType.BODY)');
+    if (PS) {
+      code.push('        try silent');
+      code.push('        {');
+      code.push('            if (definition.planUse == ' + PS.useEnum + '.OWN)');
+      code.push('                opDeleteBodies(context, id + "presetRefPlan", { "entities" : qCreatedBy(id + ' + jsq(szPlanX.f.fid) + ', EntityType.BODY) });');
+      code.push('            if (definition.profUse == ' + PS.useEnum + '.OWN)');
+      code.push('                opDeleteBodies(context, id + "presetRefProfile", { "entities" : qCreatedBy(id + ' + jsq(szProfX.f.fid) + ', EntityType.BODY) });');
+      code.push('        }');
+    } else if (refIds.length) {
+      code.push('        if (!definition.useSavedSketch)');
+      code.push('        {');
+      code.push('            try silent');
+      code.push('            {');
+      code.push('                opDeleteBodies(context, id + "presetRefSketches", { "entities" : qUnion([' + refIds.join(', ') + ']) });');
+      code.push('            }');
+      code.push('        }');
+    }
+  }
+  code.push('        ' + fnName + '_noteFlush(context, id);');
+  code.push('        }');
+  code.push('        catch (presetError)');
+  code.push('        {');
+  // round 55plain: debugging aid (diagnostic builds only). A tool the preset runs that fails with a bare "Execution error" keeps its real reason (and the line numbers) in the
+  // FeatureScript notices panel, which a re-thrown message hides. Add a Part Studio Variable named presetDebug = true above the preset (or make the
+  // preset with the debug option) and the preset throws the caught error as it is, so the panel shows the tool's own error and stack. Off = as before.
+  // OFF in the presets the page makes (a preset proven live stays byte for byte what it was); only a diagnostic build (opts.diagnose) has it:
+  // diagnose: true = the Part Studio variable presetDebug switches it on, diagnose: 'always' (or the old name debugRethrow) = always rethrows.
+  if (opts.diagnose || opts.debugRethrow) {
+    var always = opts.diagnose === 'always' || opts.debugRethrow;
+    code.push(always ? '            const presetDebug = true;' : '            var presetDebug = false;');
+    if (!always) {
+      code.push('            try silent');
+      code.push('            {');
+      code.push('                const presetDebugVar = getVariable(context, "presetDebug");');
+      code.push('                presetDebug = presetDebugVar == true || presetDebugVar == 1;');
+      code.push('            }');
+    }
+    code.push('            if (presetDebug)');
+    code.push('                throw presetError;');
+  }
+  code.push('            // nothing half-built is left behind');
+  code.push('            try silent');
+  code.push('            {');
+  code.push('                opDeleteBodies(context, id + "presetCleanup", { "entities" : qCreatedBy(id, EntityType.BODY) });');
+  code.push('            }');
+  code.push('            throw regenError("Preset stopped at " ~ presetStage ~ ": " ~ ' + fnName + '_why(context, presetError, presetStageId), []);');
+  code.push('        }');
+  code.push('    });');
+  // round 54: every pick a tool must have (plan outline, face, obstacle ...) is filled by the code the preset writes
+  checkNeededPicks(neededCalls).forEach(function (n) { notes.unshift(n); });
+  code = code.map(function (l) { return l.replace(/reportFeatureWarning\(context, id, /g, fnName + '_note(context, '); });
+  // round 54k_c: helpers the feature does not call are left out (Onshape "Unused declaration")
+  var featAt = -1;
+  code.forEach(function (l, i) { if (featAt < 0 && l.indexOf('annotation { "Feature Type Name"') === 0) featAt = i; });
+  var renameFn = function (t) { return t.split('FN_skEnt(').join(fnName + '_skEnt(').split('FN_why(').join(fnName + '_why(').split('FN_mcPlaneMoved(').join(fnName + '_mcPlaneMoved(').split('FN_mcPlaneLike(').join(fnName + '_mcPlaneLike(').split('FN_mcPlane(').join(fnName + '_mcPlane('); };
+  code = code.map(renameFn);
+  if (featAt > 0) code = dropUnusedFunctions(code.slice(0, featAt), code.slice(featAt).join('\n')).concat(PS ? PS.enumLines.concat(['']) : [], [''], code.slice(featAt));
+  var finalText = code.join('\n') + '\n';
+  Object.keys(usedNs).forEach(function (ns) { finalText = finalText.split(ns).join(''); });
+  // last look: any name the code uses that nothing in it defines (it would only fail later, inside Onshape)
+  var undef = undefinedNames(finalText, Object.keys(tables && tables.enums || {}));
+  if (/\blookup\s*\(/.test(finalText)) notes.unshift('PROBLEM: the preset still uses lookup(), which only works in a Part Studio. Replace lookup(\'Name\') with getVariable(context, "Name").');
+  if (/import\s*\([^)]*version\s*:\s*""/.test(finalText)) notes.unshift('PROBLEM: an import line has an empty version. Onshape will say "Module not found". Delete that line and use Import to pick the Cabinet Case tab of this document.');
+  undef.forEach(function (u) { notes.unshift('PROBLEM: the preset code uses "' + u.name + '" (line ' + u.line + ') but nothing defines it. Onshape will reject this preset. Send the Show code to Bubba.'); });
+  // round 55one: the parameter manifest (every box, default, enum) for the one-call insert, also written at the end of the code
+  var manifest = presetManifest(finalText, { madeBy: 'Outback Preset Maker', sizeVars: sizePlan ? sizePlan.groups.map(function (g) { return g.names; }) : [], rooms: roomNames.slice() });
+  manifest.problems.forEach(function (pr) { notes.unshift('PROBLEM (one-call insert): ' + pr); });
+  if ((opts.where === 'other' || opts.toolImports) && !manifest.canLiveInAnotherDocument) notes.unshift('PROBLEM (one-call insert): the preset is meant for another document, but an import still points at a tab of the same document (' + manifest.imports.filter(function (x) { return !x.crossDocument; }).map(function (x) { return x.path; }).join(', ') + '). Give the tools version (toolImports) or make the preset from a Part Studio that uses a saved tools version.');
+  if (opts.manifestInCode !== false) finalText += manifestComment(manifest) + '\n';
+  return { code: finalText, notes: notes, fnName: fnName, params: pcount, features: inc.length, undefinedNames: undef, manifest: manifest, plainCopied: plainCopied, plainLeftOut: plainLeftOut };
 }
 
-function keyOr(values, id, fallback) {
-  if (values && Object.prototype.hasOwnProperty.call(values, id)) return values[id];
-  return fallback;
+// Interior list inside a preset: returns { pre : [lines that build the list], value : name }.
+function interiorAuto(f, row, pname, includedFids, inc, fi, fnName, notes, noteNs) {
+  var inner = row.text.trim().slice(1, -1), items = splitTop(inner).map(function (x) { return x.trim(); }).filter(Boolean);
+  var v = 'list_' + pname, pre = ['var ' + v + ' = [];'];
+  var toolIds = inc.slice(0, fi).filter(function (x) { return !x.f.sketchLike; }).map(function (x) { return jsq(x.f.fid); });
+  function memberHints(text) {
+    // the member a pick names: "<tool id>[blankN]<sub id ending in m<number>>" followed by clip (face frame) or sk (mid split / split sketches)
+    var t = pickText(text), re = /(F[A-Za-z0-9]+_\d+)(?:blank\d+)?([A-Za-z0-9_]*?m\d+)(?:clip|sk)/g, m, out = [], seen = {};
+    while ((m = re.exec(t)) !== null) {
+      if (includedFids.indexOf(m[1]) < 0) continue;
+      var k = m[1] + ':' + m[2]; if (seen[k]) continue; seen[k] = true;
+      out.push('[' + jsq(m[1]) + ', ' + jsq(m[2]) + ']');
+    }
+    return out;
+  }
+  items.forEach(function (it, k) {
+    if (it[0] !== '{') return;
+    var ents = parseMapEntries(it.slice(1, -1)).filter(function (e) { return e.key; });
+    var get = function (key) { for (var i = 0; i < ents.length; i++) if (ents[i].key === key) return ents[i]; return null; };
+    var kindE = get('kind'), boxE = get('refIsBox');
+    var isBox = !!boxE && /^true$/.test(boxE.value.trim());
+    var role = isBox ? 'BOX' : (kindE && /\.PARTITION\s*$/.test(kindE.value.trim()) ? 'STILE' : 'RAIL');
+    var label = 'Interior - item ' + (k + 1) + (kindE ? ' (' + kindE.value.trim().replace(/^.*\./, '').toLowerCase().replace(/_/g, ' ') + ')' : '');
+    function spec(txt) { return '{ "role" : ' + jsq(role) + ', "tools" : [' + toolIds.join(', ') + '], "members" : [' + memberHints(txt).join(', ') + '] }'; }
+    var refE = get('ref'), exE = get('extraRefs');
+    var refTxt = refE ? inlineQueries(refE.value, f.qdefs) : 'qNothing()';
+    var exEls = exE ? queryElements(inlineQueries(exE.value, f.qdefs)) : [];
+    var lines = ['{', '    const refQ = ' + fnName + '_autoRef(context, id, ' + refTxt + ', ' + spec(refTxt) + ');', '    var extraQ = [];'];
+    exEls.forEach(function (el, xi) {
+      lines.push('    const ex' + xi + ' = ' + fnName + '_autoRef(context, id, ' + el + ', ' + spec(el) + ');');
+      lines.push('    if (isQueryEmpty(context, ex' + xi + '))', '        reportFeatureWarning(context, id, ' + jsq(label + ': one "also add the same to" part was not found in the new cabinet and was left out.') + ');', '    else', '        extraQ = append(extraQ, ex' + xi + ');');
+    });
+    var parts = [];
+    ents.forEach(function (e) {
+      if (e.key === 'ref') parts.push('"ref" : refQ');
+      else if (e.key === 'extraRefs') parts.push('"extraRefs" : qUnion(extraQ)');
+      else { var tx = inlineQueries(e.value, f.qdefs); noteNs(tx); parts.push(jsq(e.key) + ' : ' + tx); }
+    });
+    noteNs(refTxt);
+    lines.push('    if (isQueryEmpty(context, qSubtraction(refQ, qEntityFilter(refQ, EntityType.EDGE))))',
+      '        reportFeatureWarning(context, id, ' + jsq(label + ' was skipped: its rail / stile / face was not found in the new cabinet.') + ');',
+      '    else', '        ' + v + ' = append(' + v + ', { ' + parts.join(', ') + ' });', '}');
+    lines.forEach(function (l) { pre.push(l); });
+  });
+  notes.push(f.name + ' / ' + row.key + ': the rails / stiles / faces the items sit on are found automatically in the cabinet the preset builds (nothing to pick). Items it cannot find are skipped with a warning on the feature.');
+  return { pre: pre, value: v };
 }
 
-function apiFeatureBody(man, { namespace, name, values } = {}) {
-  const built = apiParameters(man, { namespace, values });
-  return {
-    btType: "BTFeatureDefinitionCall-1406",
-    feature: {
-      btType: "BTMFeature-134",
-      featureType: man.featureType,
-      name: name || man.typeName || man.featureType,
-      namespace: namespace || "",
-      parameters: built.parameters,
-      suppressed: false,
-    },
-    problems: built.problems,
+// a list with picks -> an array parameter in the dialog (one item per pick set); the call gets the list rebuilt at run time
+function arrayParam(f, row, pname, tables, notes) {
+  var inner = row.text.trim().slice(1, -1);
+  var items = splitTop(inner).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!items.length || items[0][0] !== '{') return null;
+  var first = parseMapEntries(items[0].slice(1, -1)).filter(function (e) { return e.key; });
+  var decl = [], parts = [], hasQ = false;
+  decl.push('annotation { "Name" : ' + jsq(f.name + ' - ' + row.key + ' (add one per pick)') + ', "Item name" : "item" }');
+  decl.push('definition.' + pname + ' is array;');
+  decl.push('for (var item in definition.' + pname + ')');
+  decl.push('{');
+  first.forEach(function (e) {
+    var c = classify(e.value, f.qdefs), lab = jsq(f.name + ' - ' + row.key + ' - ' + e.key), nm = pname + '_' + e.key, ref = 'item.' + nm, lines = null;
+    if (c.kind === 'query') {
+      hasQ = true;
+      lines = ['annotation { "Name" : ' + lab + ', "Filter" : ' + ((tables.filters && tables.filters[e.key]) || DEFAULT_FILTER) + ' }', ref + ' is Query;'];
+    } else {
+      var d = (function () {
+        if (c.kind === 'length') return ['annotation { "Name" : ' + lab + ' }', 'isLength(' + ref + ', { (inch) : [-1000, ' + trim6(c.q.num) + ', 1000] } as LengthBoundSpec);'];
+        if (c.kind === 'angle') return ['annotation { "Name" : ' + lab + ' }', 'isAngle(' + ref + ', { (degree) : [-360, ' + trim6(c.q.num) + ', 360] } as AngleBoundSpec);'];
+        if (c.kind === 'int') return ['annotation { "Name" : ' + lab + ' }', 'isInteger(' + ref + ', { (unitless) : [-100000, ' + trim6(c.q.num) + ', 100000] } as IntegerBoundSpec);'];
+        if (c.kind === 'number') return ['annotation { "Name" : ' + lab + ' }', 'isReal(' + ref + ', { (unitless) : [-100000, ' + trim6(c.q.num) + ', 100000] } as RealBoundSpec);'];
+        if (c.kind === 'bool') return ['annotation { "Name" : ' + lab + ', "Default" : ' + (c.val ? 'true' : 'false') + ' }', ref + ' is boolean;'];
+        if (c.kind === 'string') return ['annotation { "Name" : ' + lab + ', "Default" : "' + c.val + '" }', ref + ' is string;'];
+        return null;
+      })();
+      lines = d;
+    }
+    if (lines) { lines.forEach(function (l) { decl.push('    ' + l); }); parts.push(jsq(e.key) + ' : ' + ref); }
+    else parts.push(jsq(e.key) + ' : ' + inlineQueries(e.value, f.qdefs));
+  });
+  decl.push('}');
+  if (!hasQ) return null;
+  var v = 'list_' + pname;
+  var pre = ['var ' + v + ' = [];', 'for (var item in definition.' + pname + ')', '    ' + v + ' = append(' + v + ', { ' + parts.join(', ') + ' });'];
+  notes.push(f.name + ' / ' + row.key + ': becomes a list in the dialog (add one per pick set). Fixed (enum) values in each item copy the first original item.');
+  return { decl: decl, pre: pre, value: v };
+}
+
+// round 54k_e: a variable feature the kept tools read (lookup('Panel') / #Panel) is kept automatically, its value as ONE box named after it.
+// Variables only the sketches read (#Width, #Depth, #Height, #MidHeight) are not kept: the size variables box replaces them.
+function autoVariables(FX) {
+  var nameOf = function (x) { var e = (x.f.entries || []).filter(function (en) { return en.key === 'name'; })[0], m = e && /^"((?:[^"\\]|\\.)*)"$/.exec(e.value.trim()); return m ? m[1] : null; };
+  var vars = FX.filter(function (x) { return x.f.fn === 'assignVariable' && !x.f.suppressed && nameOf(x); });
+  var used = {}, changed = true;
+  var scan = function (x) { (x.f.entries || []).forEach(function (en) { var re = /lookup\('([A-Za-z_]\w*)'\)|getVariable\(context, "([A-Za-z_]\w*)"\)/g, m; while ((m = re.exec(en.value)) !== null) used[m[1] || m[2]] = true; }); };
+  FX.forEach(function (x) { if (x.include && x.f.isCustom && !x.f.sketchLike) scan(x); });
+  while (changed) {
+    changed = false;
+    vars.forEach(function (x) { if (used[nameOf(x)] && !x.include) { x.include = true; x.auto = true; scan(x); changed = true; } });
+  }
+  return vars.filter(function (x) { return x.auto; }).map(nameOf);
+}
+// round 54k_l (tests): the code with the mirror wrappers taken off the sketch points (what it draws when "Mirror it" is off)
+function stripMirror(code) {
+  var re = /\w+_mir\(/g, m, out = '', at = 0;
+  while ((m = re.exec(code))) {
+    var from = m.index + m[0].length, e = grabExpr(code, from), close = matchClose(code, m.index + m[0].length - 1);
+    if (close < 0 || code.slice(Math.max(0, m.index - 9), m.index) === 'function ') continue;
+    out += code.slice(at, m.index) + e; at = close + 1; re.lastIndex = at;
+  }
+  return out + code.slice(at);
+}
+// ---------------------------------------------------------------------------------------------------------------------
+// round 55one (Dec 7 2026): one-call insert. A preset added through the Onshape API gets ONLY the parameters the call
+// sends (Onshape does not fill in the dialog defaults), and a missing one fails the precondition with a bare red
+// "regen error" (proved live Dec 7: old Preset - Steps red with 2 of 8 boxes sent, blue once all 8 were sent; the odd
+// cabinet preset built 20 parts from one POST with every box sent). So every preset carries a parameter manifest: the
+// full list of its boxes (also the hidden ones), their types, defaults and the enum names. The panel turns it into the
+// one POST body with apiParameters(). Read straight from the generated precondition, so it always matches the code.
+var MANIFEST_TAG = '// PRESET-MANIFEST v1 ';
+var QUANT_KIND = { isLength: 'length', isAngle: 'angle', isInteger: 'integer', isReal: 'real' };
+var UNIT_TEXT = { inch: 'in', degree: 'deg', unitless: '', meter: 'm', millimeter: 'mm', centimeter: 'cm', foot: 'ft' };
+function annotationMap(line) { // 'annotation { "Name" : "x", "Default" : E.A }' -> { Name: 'x', Default: 'E.A', ... } (values as text, strings unquoted)
+  var i = line.indexOf('{'); if (i < 0) return {};
+  var j = matchClose(line, i), out = {};
+  parseMapEntries(line.slice(i + 1, j)).forEach(function (e) {
+    if (!e.key) return;
+    var k = e.key.trim().replace(/^"|"$/g, ''), v = e.value.trim();
+    out[k] = /^"/.test(v) ? JSON.parse(v) : v;
+  });
+  return out;
+}
+function enumsOf(code) { // every 'export enum X { annotation {...} A, B }' -> { X: [{ id, label }] }
+  var out = {}, re = /export enum (\w+)\s*\{/g, m;
+  while ((m = re.exec(code)) !== null) {
+    var a = code.indexOf('{', m.index), b = matchClose(code, a), inner = code.slice(a + 1, b), list = [], lab = null;
+    inner.split('\n').forEach(function (l) {
+      l = l.trim(); if (!l) return;
+      if (/^annotation/.test(l)) { lab = annotationMap(l).Name || null; return; }
+      var id = /^([A-Za-z_]\w*)\s*,?$/.exec(l); if (id) { list.push({ id: id[1], label: lab || id[1] }); lab = null; }
+    });
+    out[m[1]] = list;
+  }
+  return out;
+}
+function quantityDefault(kind, spec) { // '{ (inch) : [-1000, 30, 1000] } as LengthBoundSpec' -> { expression: '30 in', value: 30, unit: 'inch' }
+  var m = /\{\s*\((\w+)\)\s*:\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^,\]]+)\]/.exec(spec);
+  if (!m) return null;
+  var unit = m[1], v = Number(m[3]);
+  if (!isFinite(v)) return null;
+  var u = UNIT_TEXT[unit] === undefined ? unit : UNIT_TEXT[unit];
+  return { unit: unit, value: v, min: Number(m[2]), max: Number(m[4]), expression: u ? trim6(v) + ' ' + u : trim6(v) };
+}
+function preconditionOf(code, fn) {
+  var at = code.indexOf('export const ' + fn + ' = defineFeature');
+  if (at < 0) return null;
+  var p = code.indexOf('precondition', at), a = code.indexOf('{', p), b = matchClose(code, a);
+  return code.slice(a + 1, b);
+}
+function presetManifest(code, extra) {
+  extra = extra || {};
+  var problems = [];
+  var fm = /annotation \{ "Feature Type Name" : ((?:"(?:[^"\\]|\\.)*")).*\n\s*export const (\w+) = defineFeature/.exec(code);
+  if (!fm) return { manifestVersion: 1, problems: ['no preset feature (defineFeature) found in the code'], params: [] };
+  var fn = fm[2], typeName = JSON.parse(fm[1]);
+  var enums = enumsOf(code), pre = preconditionOf(code, fn) || '';
+  var lines = pre.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^\/\//.test(l); });
+  // walk the precondition: if / else blocks (conditions kept as text), annotations, declarations, array item blocks
+  var params = [], stack = [], pendingCond = null, lastCond = null, ann = {}, arrayStack = [];
+  function cur() { return arrayStack.length ? arrayStack[arrayStack.length - 1].items : params; }
+  function conds() { return stack.filter(function (s) { return s.cond; }).map(function (s) { return s.cond; }); }
+  function add(p) {
+    p.label = ann.Name || p.id;
+    var w = conds(); if (w.length) p.shownWhen = w;
+    cur().push(p); ann = {};
+  }
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i], m;
+    if (/^annotation\b/.test(l)) { ann = annotationMap(l); continue; }
+    if ((m = /^if \((.*)\)$/.exec(l))) { pendingCond = m[1]; continue; }
+    if (l === 'else') { pendingCond = 'NOT (' + lastCond + ')'; continue; }
+    if ((m = /^for \(var (\w+) in (?:definition|item)\.(\w+)\)$/.exec(l))) { pendingCond = '__array__'; continue; }
+    if (l === '{') {
+      if (pendingCond === '__array__') { var arr = cur()[cur().length - 1]; stack.push({ array: true }); arrayStack.push(arr); }
+      else stack.push({ cond: pendingCond });
+      pendingCond = null; continue;
+    }
+    if (l === '}') { var s = stack.pop(); if (s && s.array) arrayStack.pop(); else if (s) lastCond = s.cond; continue; }
+    if ((m = /^(?:definition|item)\.(\w+) is (\w+);$/.exec(l))) {
+      var id = m[1], t = m[2], p = { id: id };
+      if (t === 'string') { p.type = 'string'; p['default'] = ann.Default !== undefined ? String(ann.Default) : ''; }
+      else if (t === 'boolean') { p.type = 'boolean'; p['default'] = ann.Default === 'true'; if (ann.Default === undefined) p.defaultFrom = 'onshape (false)'; }
+      else if (t === 'Query') { p.type = 'query'; p['default'] = []; if (ann.MaxNumberOfPicks) p.maxPicks = Number(ann.MaxNumberOfPicks); }
+      else if (t === 'array') { p.type = 'array'; p['default'] = []; p.items = []; }
+      else if (enums[t]) {
+        p.type = 'enum'; p.enumName = t; p.values = enums[t].map(function (e) { return e.id; });
+        var dv = ann.Default && new RegExp('^' + t + '\\.(\\w+)$').exec(ann.Default);
+        if (dv && p.values.indexOf(dv[1]) >= 0) p['default'] = dv[1];
+        else { p['default'] = p.values[0]; p.defaultFrom = 'first value (no Default in the dialog)'; }
+      } else { p.type = 'unknown:' + t; problems.push('box ' + id + ' has type ' + t + ', which the panel cannot fill (no default)'); }
+      add(p); continue;
+    }
+    if ((m = /^(isLength|isAngle|isInteger|isReal)\((?:definition|item)\.(\w+), (.*)\);$/.exec(l))) {
+      var q = quantityDefault(m[1], m[3]), pq = { id: m[2], type: QUANT_KIND[m[1]] };
+      if (!q) problems.push('box ' + m[2] + ' (' + m[1] + ') has bounds the manifest cannot read: ' + m[3]);
+      else { pq['default'] = q.value; pq.unit = q.unit; pq.expression = q.expression; pq.min = q.min; pq.max = q.max; }
+      add(pq); continue;
+    }
+    if (/definition\.|item\./.test(l)) problems.push('precondition line not understood: ' + l);
+  }
+  var ids = {}; (function walk(list) { list.forEach(function (p) { if (ids[p.id]) problems.push('box ' + p.id + ' is declared twice (in two branches); the panel sends it once'); ids[p.id] = true; if (p.items) walk(p.items); }); })(params);
+  var imports = [], re = /^import\(path : "([^"]+)", version : "([^"]*)"\);$/gm, im;
+  while ((im = re.exec(code)) !== null) {
+    if (/^onshape\/std\//.test(im[1])) continue;
+    var seg = im[1].split('/');
+    imports.push(seg.length === 3 ? { path: im[1], documentId: seg[0], versionId: seg[1], elementId: seg[2], microversion: im[2], crossDocument: true } : { path: im[1], elementId: seg[seg.length - 1], microversion: im[2], crossDocument: false });
+  }
+  var std = /^FeatureScript (\d+);/.exec(code);
+  var man = {
+    manifestVersion: 1,
+    featureType: fn,
+    typeName: typeName,
+    stdVersion: std ? Number(std[1]) : null,
+    imports: imports,
+    toolsFromVersion: imports.length > 0 && imports.every(function (x) { return x.crossDocument; }),
+    canLiveInAnotherDocument: imports.length > 0 && imports.every(function (x) { return x.crossDocument; }),
+    enums: Object.keys(enums).reduce(function (o, k) { o[k] = enums[k].map(function (e) { return e.id; }); return o; }, {}),
+    params: params,
+    problems: problems
   };
+  Object.keys(extra).forEach(function (k) { man[k] = extra[k]; });
+  return man;
 }
-
-function packPresets(codes) {
-  const problems = [];
-  const presets = [];
-  const imports = [];
-  const seen = new Set();
-  const bodies = [];
-  let geometry = false;
-  for (const code of codes || []) {
-    const manifest = presetManifest(code);
-    if (!manifest) {
-      problems.push("A preset is missing its manifest.");
-      continue;
+function manifestComment(man) { return MANIFEST_TAG + JSON.stringify(man); }
+function readManifest(code) { // the manifest written at the end of a generated preset (null for older presets: rebuild one with presetManifest(code))
+  var i = code.lastIndexOf(MANIFEST_TAG); if (i < 0) return null;
+  var e = code.indexOf('\n', i); try { return JSON.parse(code.slice(i + MANIFEST_TAG.length, e < 0 ? code.length : e)); } catch (x) { return null; }
+}
+// the ONE POST body's parameter list: every box (also the hidden ones) at its default, unless values[id] says otherwise.
+// namespace: the preset's own namespace as the feature uses it (same document: e<tab>::m<microversion>; another document:
+// d<doc>::v<version>::e<tab>::m<microversion>). Enum boxes need it too (their enums are declared in the preset).
+// values: { id: value }  string / boolean / enum id / number (in the box's own unit) / expression text / query: [queryString,...]
+function apiParameters(man, opts) {
+  opts = opts || {};
+  var vals = opts.values || {}, ns = opts.namespace || '', bad = [];
+  function one(p, v) {
+    if (p.type === 'string') return { btType: 'BTMParameterString-149', parameterId: p.id, value: String(v) };
+    if (p.type === 'boolean') return { btType: 'BTMParameterBoolean-144', parameterId: p.id, value: !!v };
+    if (p.type === 'enum') { if (p.values.indexOf(v) < 0) { bad.push(p.id + ': ' + v + ' is not one of ' + p.values.join('/')); v = p['default']; } return { btType: 'BTMParameterEnum-145', parameterId: p.id, enumName: p.enumName, value: v, namespace: ns }; }
+    if (p.type === 'query') return { btType: 'BTMParameterQueryList-148', parameterId: p.id, queries: (v || []).map(function (q) { return typeof q === 'string' ? { btType: 'BTMIndividualQuery-138', queryString: q } : q; }) };
+    if (p.type === 'length' || p.type === 'angle' || p.type === 'integer' || p.type === 'real') {
+      var ex = typeof v === 'number' ? (function () { var u = UNIT_TEXT[p.unit] === undefined ? p.unit : UNIT_TEXT[p.unit]; return u ? trim6(v) + ' ' + u : trim6(v); })() : String(v);
+      return { btType: 'BTMParameterQuantity-147', parameterId: p.id, expression: ex, isInteger: p.type === 'integer' };
     }
-    presets.push(manifest);
-    if ((manifest.notes || []).some((note) => String(note).startsWith("PROBLEM"))) {
-      problems.push(...manifest.notes.filter((note) => String(note).startsWith("PROBLEM")));
-    }
-    if (String(code).includes('onshape/std/geometry.fs')) geometry = true;
-    for (const line of String(code).split("\n")) {
-      if (!line.startsWith("import(")) continue;
-      if (line.includes("common.fs")) continue;
-      if (line.includes("geometry.fs")) continue;
-      if (seen.has(line)) continue;
-      seen.add(line);
-      imports.push(line);
-    }
-    const body = String(code).split("\n").filter((line) => !line.startsWith("import(") && !line.startsWith("// PRESET-MANIFEST")).join("\n").trim();
-    bodies.push(body);
-    bodies.push(`// PRESET-MANIFEST v1 ${JSON.stringify(manifest)}`);
+    if (p.type === 'array') return { btType: 'BTMParameterArray-2025', parameterId: p.id, items: (v || []).map(function (it) { return { btType: 'BTMArrayParameterItem-1843', parameters: p.items.map(function (c) { return one(c, it[c.id] !== undefined ? it[c.id] : c['default']); }) }; }) };
+    bad.push(p.id + ': type ' + p.type + ' cannot be sent');
+    return null;
   }
-  const head = [];
-  if (geometry) head.push('import(path : "onshape/std/geometry.fs", version : "2678.0");');
-  head.push(...imports);
-  return { code: [...head, "", ...bodies, ""].join("\n"), presets, problems };
+  Object.keys(vals).forEach(function (k) { if (!man.params.some(function (p) { return p.id === k; })) bad.push(k + ': no such box in ' + man.featureType); });
+  var list = man.params.map(function (p) { return one(p, vals[p.id] !== undefined ? vals[p.id] : p['default']); }).filter(Boolean);
+  apiParameters.problems = bad;
+  return list;
+}
+// the whole one-call body for POST /api/partstudios/d/{did}/w/{wid}/e/{eid}/features
+function apiFeatureBody(man, opts) {
+  opts = opts || {};
+  var ps = apiParameters(man, opts);
+  return { btType: 'BTFeatureDefinitionCall-1406', feature: { btType: 'BTMFeature-134', featureType: man.featureType, name: opts.name || man.typeName, namespace: opts.namespace || '', parameters: ps } };
+}
+// namespace text for a preset tab: same document as the Part Studio -> e<tab>::m<mv>; another document's version -> d::v::e::m
+function presetNamespace(where) { return where.documentId ? 'd' + where.documentId + '::v' + where.versionId + '::e' + where.elementId + '::m' + where.microversion : 'e' + where.elementId + '::m' + where.microversion; }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// round 55one (Dec 8 2026): cabinets in a pasted Part Studio. A Part Studio can hold many cabinets. Each Cabinet Shape is the root of one:
+// the features that hang off it (Face Frame, Mid Stile, Interior, Door / Drawer, Obstacle, Custom Part, ... and Onshape features on its parts) and
+// the sketches it was drawn from belong to it. References are found by looking for other features' ids in a feature's own text (picks too,
+// also the compressed ones). Nothing is guessed: a feature tied to two cabinets, or to none, is listed with a warning and left unticked.
+var JOB_WIDE_FN = { cabinetJobSettings: 1, cabinetRoom: 1 };
+function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function featureRefs(f, idRe) { // ids of OTHER features mentioned in this feature's text (own id and its own sub-features' ids left out)
+  var own = {}; own[f.fid] = true; (f.subs || []).forEach(function (s) { own[s.fid] = true; });
+  var t = pickText(f.raw || ''), out = {}, m; idRe.lastIndex = 0;
+  while ((m = idRe.exec(t)) !== null) if (!own[m[1]]) out[m[1]] = true;
+  return out;
+}
+function varNameOf(f) { var e = (f.entries || []).filter(function (x) { return x.key === 'name'; })[0], m = e && /^"((?:[^"\\]|\\.)*)"$/.exec(String(e.value).trim()); return m ? m[1] : null; }
+function varsRead(text, names) { return names.filter(function (n) { return new RegExp('lookup\\(\\s*[\'"]' + escRe(n) + '[\'"]\\s*\\)|#' + escRe(n) + '(?![A-Za-z0-9_])').test(text); }); }
+function groupCabinets(P) {
+  var L = (P.features || []).filter(function (f) { return f.callee; }), notes = [];
+  var pos = {}; L.forEach(function (f, i) { pos[f.fid] = i; });
+  // an id can be followed straight by more text in Onshape's compact query text ("F1VtWd..._1side0skwireOp"), so only the start is checked
+  var idRe = L.length ? new RegExp('(?:^|[^A-Za-z0-9_])(' + L.map(function (f) { return f.fid; }).sort(function (a, b) { return b.length - a.length; }).map(escRe).join('|') + ')', 'g') : /$^/g;
+  var jobWide = {}; L.forEach(function (f) { if (JOB_WIDE_FN[f.fn]) jobWide[f.fid] = true; });
+  var refs = {}; L.forEach(function (f) { var r = featureRefs(f, idRe); Object.keys(jobWide).forEach(function (j) { delete r[j]; }); refs[f.fid] = r; });
+  var roots = L.filter(function (f) { return f.fn === 'cabinetShape' && !f.suppressed; });
+  var isRoot = {}; roots.forEach(function (f) { isRoot[f.fid] = true; });
+  var varFx = L.filter(function (f) { return f.fn === 'assignVariable'; });
+  // owners: a feature belongs to the cabinets whose Cabinet Shape it (through the features it picks from) depends on
+  var owners = {};
+  L.forEach(function (f) {
+    // a sketch is never owned: it is drawn again by every cabinet that picks from it, wherever it sits (it may be drawn on another cabinet's face)
+    if (jobWide[f.fid] || f.fn === 'assignVariable' || f.sketchLike) { owners[f.fid] = {}; return; }
+    var o = {};
+    if (isRoot[f.fid]) o[f.fid] = true;
+    else Object.keys(refs[f.fid]).forEach(function (r) { Object.keys(owners[r] || {}).forEach(function (k) { o[k] = true; }); });
+    owners[f.fid] = o;
+  });
+  var cabinets = [], memberOf = {};
+  roots.forEach(function (root, k) {
+    var mem = {}, shared = {}, pend = [];
+    L.forEach(function (f) { var o = Object.keys(owners[f.fid]); if (o.length === 1 && o[0] === root.fid) { mem[f.fid] = true; pend.push(f.fid); } });
+    while (pend.length) { // the things its features pick from that no cabinet owns (sketches, Onshape features on sketches) come along
+      var id = pend.pop();
+      Object.keys(refs[id] || {}).forEach(function (r) {
+        if (mem[r] || jobWide[r]) return;
+        if (Object.keys(owners[r] || {}).length) return; // owned by another cabinet: the feature is then tied to two cabinets (reported below)
+        mem[r] = true; pend.push(r);
+      });
+    }
+    var name = '', num = '', ov = false;
+    (root.entries || []).forEach(function (e) { var v = String(e.value).trim(); if (e.key === 'cabinetName') name = (/^"(.*)"$/.exec(v) || [])[1] || ''; if (e.key === 'cabinetNumber') num = (/^"(.*)"$/.exec(v) || [])[1] || ''; if (e.key === 'overrideNumber') ov = v === 'true'; });
+    cabinets.push({ id: root.fid, rootFid: root.fid, ordinal: k + 1, number: ov && num ? num : String(k + 1), name: name, fids: [], members: mem, sharedSketches: [], variables: [], native: [], notes: [] });
+  });
+  // sketches (or anything unowned) used by two cabinets are shared: each preset draws its own copy
+  cabinets.forEach(function (c) { Object.keys(c.members).forEach(function (id) { (memberOf[id] = memberOf[id] || []).push(c.id); }); });
+  Object.keys(memberOf).forEach(function (id) { if (memberOf[id].length > 1) memberOf[id].forEach(function (cid) { cabinets.filter(function (c) { return c.id === cid; })[0].sharedSketches.push(id); }); });
+  // variables: a cabinet reads a Part Studio variable (lookup('Height') / #Height) as it was last set above its first feature
+  cabinets.forEach(function (c) {
+    var first = Math.min.apply(null, Object.keys(c.members).map(function (id) { return pos[id]; }));
+    var text = Object.keys(c.members).map(function (id) { return (L[pos[id]].raw || ''); }).join('\n');
+    var names = {}; varFx.forEach(function (v) { var n = varNameOf(v); if (n) names[n] = true; });
+    var take = {}, queue = varsRead(text, Object.keys(names)).slice(), seen = {};
+    while (queue.length) {
+      var n = queue.pop(); if (seen[n]) continue; seen[n] = true;
+      var last = null; varFx.forEach(function (v) { if (varNameOf(v) === n && !v.suppressed && pos[v.fid] < first) last = v; });
+      if (!last) { c.notes.push('Variable ' + n + ' is read but not set above this cabinet.'); continue; }
+      take[last.fid] = true;
+      varsRead(last.raw || '', Object.keys(names)).forEach(function (m) { if (!seen[m]) queue.push(m); });
+    }
+    // one cabinet in the Part Studio: every variable is its own, as before grouping existed (a variable only a sketch's dimension reads is not visible in the code)
+    c.variables = roots.length === 1 ? varFx.filter(function (v) { return !v.suppressed; }).map(function (v) { return v.fid; }) : Object.keys(take);
+  });
+  var cross = [], unassigned = [], native = {};
+  L.forEach(function (f) {
+    if (jobWide[f.fid] || f.fn === 'assignVariable') return;
+    var o = Object.keys(owners[f.fid]);
+    if (o.length > 1) { cross.push({ fid: f.fid, name: f.name, fn: f.fn, cabinets: o }); return; }
+    if (o.length === 0 && !memberOf[f.fid]) unassigned.push({ fid: f.fid, name: f.name, fn: f.fn, sketch: !!f.sketchLike });
+  });
+  cabinets.forEach(function (c) {
+    c.fids = L.filter(function (f) { return c.members[f.fid] || c.variables.indexOf(f.fid) >= 0; }).map(function (f) { return f.fid; });
+    c.native = c.fids.filter(function (id) { return L[pos[id]].isStd && L[pos[id]].fn !== 'assignVariable'; }).map(function (id) { return { fid: id, name: L[pos[id]].name, fn: L[pos[id]].fn }; });
+    c.label = (c.name || 'Cabinet') + ' [' + c.number + ']';
+    c.pickLabel = 'Cab ' + c.number + (c.name ? ' \u2014 ' + c.name : '');
+    if (roots.length > 1) { var left = varFx.filter(function (v) { return !v.suppressed && c.variables.indexOf(v.fid) < 0 && pos[v.fid] < Math.min.apply(null, c.fids.filter(function (id) { return L[pos[id]].fn !== 'assignVariable'; }).map(function (id) { return pos[id]; })); }); // set above this cabinet, not read by it
+      if (left.length) c.notes.push(left.length + ' Part Studio variable' + (left.length > 1 ? 's' : '') + ' set above this cabinet (' + left.map(function (v) { return varNameOf(v); }).join(', ') + ') ' + (left.length > 1 ? 'are' : 'is') + ' not read by its tools and left unticked. Tick ' + (left.length > 1 ? 'them' : 'it') + ' if a sketch dimension uses ' + (left.length > 1 ? 'them' : 'it') + '.'); }
+    // round 55plain: plain Onshape features of the cabinet are copied into its preset as they were; the ones that cannot be are named here
+    c.native.forEach(function (x) { var pc = plainCopyable(L[pos[x.fid]]); x.copy = pc.ok; x.why = pc.why; });
+    var cp = c.native.filter(function (x) { return x.copy; }), nc = c.native.filter(function (x) { return !x.copy; });
+    if (cp.length) c.notes.push('Onshape features on this cabinet are copied into the preset as they were (same settings and picks): ' + cp.map(function (x) { return x.name + ' (' + x.fn + ')'; }).join(', ') + '.');
+    if (nc.length) c.notes.push('NOT COPIED: ' + nc.map(function (x) { return x.name + ' (' + x.fn + ': ' + x.why + ')'; }).join(', ') + '. The preset is made without ' + (nc.length > 1 ? 'them' : 'it') + '.');
+    if (c.sharedSketches.length) c.notes.push('Shares ' + c.sharedSketches.length + ' sketch' + (c.sharedSketches.length > 1 ? 'es' : '') + ' with another cabinet; the preset draws its own copy.');
+    delete c.members;
+  });
+  if (cross.length) notes.push(cross.length + ' feature' + (cross.length > 1 ? 's use' : ' uses') + ' parts of more than one cabinet (' + cross.map(function (x) { return x.name + ' [' + x.fn + ']'; }).join(', ') + '). They are in no cabinet\'s list and are not copied unless you tick them by hand.');
+  var uns = unassigned.filter(function (x) { return !x.sketch; });
+  if (uns.length) notes.push(uns.length + ' feature' + (uns.length > 1 ? 's are' : ' is') + ' not tied to any cabinet (' + uns.map(function (x) { return x.name + ' [' + x.fn + ']'; }).join(', ') + '). Nothing was guessed: tick them by hand if they belong to a cabinet.');
+  if (!roots.length) notes.push('No Cabinet Shape found, so there are no cabinets to pick from. Use the tick boxes.');
+  return { cabinets: cabinets, jobWide: Object.keys(jobWide), cross: cross, unassigned: unassigned, notes: notes };
+}
+// which feature boxes to tick for one cabinet (the page ticks these; every box can still be changed)
+// the boxes the page ticks by itself: our tools, the variables, the sketches it can draw again and (round 55plain) the plain Onshape features
+// that can be copied (Job Settings and Room never)
+function defaultInclude(f) {
+  return f.fn === 'cabinetJobSettings' ? false : (f.fn === 'assignVariable' && !f.suppressed) || (f.isCustom && !f.suppressed && f.fn !== 'cabinetRoom') || (f.sketchLike && !f.suppressed && canRedraw(f)) || (!f.suppressed && plainCopyable(f).ok);
+}
+// which feature boxes to tick for one cabinet (the page ticks these; every box can still be changed). cabinetId null = the old rule, everything.
+function includeFor(FX, group, cabinetId) {
+  var c = group && group.cabinets.filter(function (x) { return x.id === cabinetId; })[0], on = {};
+  if (c) c.fids.forEach(function (id) { on[id] = true; });
+  // round 55plain: a plain Onshape feature tied to two cabinets or to none is never ticked by itself (the page warns about it)
+  var loose = {}; if (group) (group.cross || []).concat(group.unassigned || []).forEach(function (x) { loose[x.fid] = true; });
+  FX.forEach(function (x) { x.include = defaultInclude(x.f) && (!c || !!on[x.f.fid]) && !(x.f.isStd && loose[x.f.fid]); });
+  return FX.filter(function (x) { return x.include; }).length;
 }
 
-module.exports = {
-  TABLES,
-  STD_VERSION: TABLES.stdVersion,
-  camel,
-  presetNamespace,
-  parseNs,
-  tabNameForFeature,
-  parseShow,
-  groupCabinets,
-  defaultInclude,
-  includeFor,
-  plainCopyable,
-  generate,
-  presetManifest,
-  readManifests,
-  apiParameters,
-  apiFeatureBody,
-  packPresets,
-};
+// round 55one: a "pack" = several presets in ONE Feature Studio, so saving one more cabinet rewrites one tab (1 call) instead of
+// creating a tab + writing it (2 calls). Every top-level name of a preset starts with its feature name, so presets do not clash
+// as long as their feature names differ. All presets of a pack must use the same FeatureScript version and the same tools imports.
+function splitPresetCode(code) {
+  var lines = code.split('\n'), head = [], imports = [], body = [], i = 0;
+  for (; i < lines.length; i++) {
+    var l = lines[i];
+    if (/^FeatureScript \d+;$/.test(l)) { head.push(l); continue; }
+    if (/^import\(path : "[^"]+", version : "[^"]*"\);$/.test(l)) { imports.push(l); continue; }
+    if (l.trim() === '' && !body.length) continue;
+    body.push(l);
+  }
+  return { std: head[0] || null, imports: imports, body: body.join('\n').replace(/\s+$/, '') };
+}
+function topLevelNames(body) { var out = [], re = /^(?:export )?(?:function|const|enum|type|predicate) ([A-Za-z_]\w*)/gm, m; while ((m = re.exec(body)) !== null) out.push(m[1]); return out; }
+function packPresets(codes) {
+  var problems = [], std = null, imports = [], bodies = [], names = {}, types = [];
+  codes.forEach(function (code, k) {
+    var s = splitPresetCode(code), man = readManifest(code) || presetManifest(code);
+    if (std === null) std = s.std; else if (s.std !== std) problems.push('preset ' + (k + 1) + ' (' + man.featureType + ') uses ' + s.std + ', the pack uses ' + std);
+    s.imports.forEach(function (l) {
+      var p = /path : "([^"]+)", version : "([^"]*)"/.exec(l), el = p[1].split('/').pop(), same = imports.filter(function (x) { return /path : "([^"]+)"/.exec(x)[1].split('/').pop() === el; })[0];
+      if (!same) imports.push(l); else if (same !== l) problems.push('preset ' + (k + 1) + ' (' + man.featureType + ') imports ' + p[1] + ' at another version than the pack (' + l + ')');
+    });
+    topLevelNames(s.body).forEach(function (n) { if (names[n]) problems.push('name ' + n + ' is in two presets (' + names[n] + ', ' + man.featureType + ')'); names[n] = man.featureType; });
+    types.push(man.featureType);
+    bodies.push(s.body);
+  });
+  // round 55plain: geometry.fs brings everything common.fs has; a pack with a preset that copies Onshape features imports geometry.fs only
+  if (imports.some(function (l) { return /onshape\/std\/geometry\.fs"/.test(l); })) imports = imports.filter(function (l) { return !/onshape\/std\/common\.fs"/.test(l); });
+  var code = [std || 'FeatureScript 3132;'].concat(imports, ['', '// PRESET-PACK v1 ' + JSON.stringify({ presets: types }), ''], bodies.join('\n\n').split('\n'), ['']).join('\n');
+  return { code: code, presets: types, problems: problems };
+}
+function readManifests(code) { var out = [], re = /^\/\/ PRESET-MANIFEST v1 (.*)$/gm, m; while ((m = re.exec(code)) !== null) { try { out.push(JSON.parse(m[1])); } catch (x) { /* skip a broken line */ } } return out; }
+
+var api = { plainCopyable: plainCopyable, plainPick: plainPick, PLAIN_NEVER: PLAIN_NEVER, groupCabinets: groupCabinets, includeFor: includeFor, defaultInclude: defaultInclude, packPresets: packPresets, readManifests: readManifests, splitPresetCode: splitPresetCode, presetManifest: presetManifest, manifestComment: manifestComment, readManifest: readManifest, apiParameters: apiParameters, apiFeatureBody: apiFeatureBody, presetNamespace: presetNamespace, enumsOf: enumsOf, stripMirror: stripMirror, autoVariables: autoVariables, sizeEntities: sizeEntities, planSizeVars: planSizeVars, sizedSketchBody: sizedSketchBody, levelsOf: levelsOf, decodeSketchEntityPick: decodeSketchEntityPick, planeNameOf: planeNameOf, mateConnectorCall: mateConnectorCall, completeItems: completeItems, decodeSketchLinePick: decodeSketchLinePick, readSavedString: readSavedString, sketchGeometry: sketchGeometry, collectGuessDecls: collectGuessDecls, keepSolverGuess: keepSolverGuess, isPartStudioBound: isPartStudioBound, rewritePartStudioExpr: rewritePartStudioExpr, exprUndefinedNames: exprUndefinedNames, unsafeCallValue: unsafeCallValue, checkNeededPicks: checkNeededPicks, sketchHasClosedShape: sketchHasClosedShape, parseShowCode: parseShowCode, cleanFeatureName: cleanFeatureName, isScalarRow: isScalarRow, isChangedFromDefault: isChangedFromDefault, displayValue: displayValue, overrideCaption: overrideCaption, buildRows: buildRows, queryStatus: queryStatus, arrayStatus: arrayStatus, isExposed: isExposed, generate: generate, classify: classify, quantityOf: quantityOf,
+            pickText: pickText, canRedraw: canRedraw, undefinedNames: undefinedNames, stripSolverGuess: stripSolverGuess, splitTop: splitTop, parseMapEntries: parseMapEntries, matchClose: matchClose, camel: camel, pascal: pascal, DEFAULT_FILTER: DEFAULT_FILTER };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PresetCore = api;
+})(typeof window !== 'undefined' ? window : this);
 /* END SOURCE */
+export const presetTables = PRESET_TABLES;
 export default module.exports;

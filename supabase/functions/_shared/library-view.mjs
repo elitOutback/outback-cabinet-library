@@ -19,7 +19,7 @@ function card(row) {
     name: row.name,
     featureType: row.feature_type,
     sizeLabel: manifest.sizeLabel || "",
-    featureCount: Array.isArray(manifest.parameters) ? manifest.parameters.length : 0,
+    featureCount: (manifest.params || manifest.parameters || []).length,
     status: row.status || "ready",
     thumbnailSvg: row.thumbnail_svg || "",
     namespace: row.namespace || "",

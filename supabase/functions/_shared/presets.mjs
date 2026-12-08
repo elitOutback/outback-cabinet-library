@@ -7,9 +7,8 @@ import { firstString } from "./fs-parse.mjs";
 import { HttpError } from "./http-error.mjs";
 import { publicLibrary } from "./library-view.mjs";
 import { isOnshapeId } from "./onshape-url.mjs";
-import { parseNs } from "./preset-core/namespace.mjs";
 import { isShopCopy } from "./preset-core/fingerprint.mjs";
-import core from "./preset-core/preset_core.mjs";
+import core, { presetTables } from "./preset-core/preset_core.mjs";
 import { featuresToShow } from "./preset-core/showcode-from-features.mjs";
 import { thumbnailSvg } from "./preset-core/thumbnail-svg.mjs";
 import { say } from "./shop-words.mjs";
@@ -52,24 +51,36 @@ async function loadTools(ctx, { fresh = false } = {}) {
   return { documentId, versionId: latest.id, name: latest.name || latest.id, elements: elements || [] };
 }
 
-function buildToolImports(features, tools) {
-  const byName = new Map((tools.elements || []).filter((row) => row.name).map((row) => [row.name, row]));
+function studioLabel(file) {
+  return String(file || "").replace(/^\d+_/, "").replace(/\.fs$/, "").replace(/_/g, " ");
+}
+
+/** Pin each tool the Part Studio uses to the current tools version, matched by tab id, then by name. */
+function buildToolImports(parsed, tools) {
+  const elements = tools.elements || [];
+  const byId = new Map(elements.map((row) => [row.id, row]));
   const map = {};
   const missing = [];
-  for (const feature of features) {
-    const parsed = parseNs(feature.namespace);
-    if (!parsed?.elementId) continue;
-    const name = core.tabNameForFeature(feature);
-    if (!name) {
-      missing.push(feature.name || feature.type || parsed.elementId);
-      continue;
-    }
-    const tab = byName.get(name);
+  const needed = new Map();
+  for (const feature of parsed.features || []) {
+    const file = presetTables.toolStudio?.[feature.fn];
+    const id = file && presetTables.studios?.[file];
+    if (file && id) needed.set(id, file);
+  }
+  for (const [id, file] of needed) {
+    const label = studioLabel(file);
+    let tab = byId.get(id);
     if (!tab) {
-      missing.push(name);
+      tab = elements.find((row) => {
+        const name = String(row.name || "").toLowerCase();
+        return name === label || name.endsWith(label);
+      });
+    }
+    if (!tab) {
+      missing.push(label);
       continue;
     }
-    map[parsed.elementId] = {
+    map[id] = {
       documentId: tools.documentId,
       versionId: tools.versionId,
       microversion: tab.microversionId,
@@ -77,6 +88,24 @@ function buildToolImports(features, tools) {
     };
   }
   return { map, missing: [...new Set(missing)] };
+}
+
+function featureRows(parsed) {
+  return (parsed.features || []).filter((feature) => feature.callee).map((feature) => ({
+    f: feature,
+    rows: core.buildRows(feature, presetTables),
+    include: false,
+  }));
+}
+
+function blocking(notes) {
+  return (notes || []).filter((note) => /^PROBLEM\b/i.test(String(note)));
+}
+
+function stdVersionOf(parsed, code) {
+  const fromCode = /^FeatureScript (\d+);/.exec(code || "");
+  const value = Number(fromCode?.[1] || parsed?.version);
+  return Number.isFinite(value) && value > 0 ? value : 3132;
 }
 
 function newShortId() {
@@ -98,38 +127,39 @@ function packTabName(index) {
 
 function defaultsFrom(manifest) {
   const values = {};
-  for (const param of manifest?.parameters || []) {
+  for (const param of manifest?.params || manifest?.parameters || []) {
     if (param.type === "query") continue;
-    values[param.id] = param.default;
+    if (param.default !== undefined) values[param.id] = param.default;
   }
   return values;
 }
 
 function cabinetSummary(cabinet) {
+  const count = cabinet.fids?.length || 0;
   return {
     id: cabinet.id,
     ordinal: cabinet.ordinal,
     number: cabinet.number,
     name: cabinet.name,
-    label: `${cabinet.label} (${cabinet.featureIds.length} feature${cabinet.featureIds.length === 1 ? "" : "s"})`,
-    featureCount: cabinet.featureIds.length,
+    label: `${cabinet.pickLabel || cabinet.label} (${count} feature${count === 1 ? "" : "s"})`,
+    featureCount: count,
     notes: cabinet.notes,
     native: cabinet.native,
   };
 }
 
 function warningLines(grouped, drafts) {
-  const lines = grouped.warnings.map((warning) => warning.reason);
+  const lines = [...(grouped.notes || [])];
   for (const draft of drafts) {
-    for (const note of draft.item.notes || []) lines.push(`${draft.shopName}: ${note}`);
-    for (const note of draft.result.notes || []) {
-      if (note.startsWith("NOT COPIED")) lines.push(note);
+    for (const note of draft.notes || []) lines.push(note);
+    for (const note of draft.result?.notes || []) {
+      if (String(note).startsWith("NOT COPIED")) lines.push(note);
     }
   }
   return [...new Set(lines)];
 }
 
-async function createPack(ctx, tools, workspaceId) {
+async function createPack(ctx, tools, workspaceId, stdVersion) {
   const documentId = ctx.presetsDocumentId();
   const index = (await ctx.db.packCount()) + 1;
   const created = await ctx.onshapeJson(`/featurestudios/d/${documentId}/w/${workspaceId}`, {
@@ -144,7 +174,7 @@ async function createPack(ctx, tools, workspaceId) {
     element_id: elementId,
     tools_document_id: tools.documentId,
     tools_version_id: tools.versionId,
-    std_version: core.STD_VERSION,
+    std_version: stdVersion,
     preset_count: 0,
     current_microversion: null,
   });
@@ -197,7 +227,7 @@ async function storePreset(ctx, draft, pack, versionId, microversion, status, to
     })
     : null;
   const originals = sourceMeta.byId;
-  const sourceFeatures = draft.item.features.map((feature) => originals.get(feature.id)).filter(Boolean);
+  const sourceFeatures = draft.sourceFeatures || [];
   const row = await ctx.db.presetUpsert({
     id: crypto.randomUUID(),
     short_id: draft.shortId,
@@ -217,11 +247,11 @@ async function storePreset(ctx, draft, pack, versionId, microversion, status, to
       documentId: sourceMeta.source.documentId,
       workspaceId: sourceMeta.source.workspaceId,
       elementId: sourceMeta.source.elementId,
-      cabinetId: draft.item.cabinet.id,
-      cabinetOrdinal: draft.item.cabinet.ordinal,
+      cabinetId: draft.cabinet.id,
+      cabinetOrdinal: draft.cabinet.ordinal,
       sourceMicroversion: sourceMeta.microversion,
     },
-    group_notes: [...(draft.item.notes || []), ...(draft.result.notes || []).filter((note) => note.startsWith("NOT COPIED"))],
+    group_notes: [...(draft.notes || []), ...(draft.result.notes || []).filter((note) => String(note).startsWith("NOT COPIED"))],
     tools_version_id: tools.versionId,
     thumbnail_svg: thumbnailSvg(sourceFeatures, { name: draft.shopName }),
     default_values: defaultsFrom(draft.result.manifest),
@@ -270,42 +300,52 @@ export async function handleSave(ctx, body) {
 
   const read = await readSource(ctx, source, body.sourceMicroversion);
   const show = featuresToShow(read.features, { featureStates: read.featureStates });
-  const grouped = core.groupCabinets(show);
+  const parsed = core.parseShowCode(show);
+  const grouped = core.groupCabinets(parsed);
+  const byFeature = new Map((read.features || []).map((feature) => [feature.featureId, feature]));
   const cabinetIds = Array.isArray(body.cabinetIds) ? body.cabinetIds.filter(Boolean) : [];
   if (!cabinetIds.length) {
     return {
       ok: true,
       sourceMicroversion: read.microversion,
       cabinets: grouped.cabinets.map(cabinetSummary),
-      warnings: grouped.warnings.map((warning) => warning.reason),
+      warnings: grouped.notes || [],
     };
   }
 
   const missingCabinet = cabinetIds.find((id) => !grouped.cabinets.some((cabinet) => cabinet.id === id));
   if (missingCabinet) throw new HttpError(400, "One of the chosen cabinets is not in this Part Studio. Load the list again.");
 
-  const included = cabinetIds.map((id) => core.includeFor(show, grouped, id));
   const tools = await loadTools(ctx);
-  const imports = buildToolImports(included.flatMap((item) => item.features), tools);
+  const imports = buildToolImports(parsed, tools);
   if (imports.missing.length) throw new HttpError(400, say.missingTool(imports.missing[0]));
 
   const drafts = [];
-  for (const item of included) {
+  for (const id of cabinetIds) {
+    const cabinet = grouped.cabinets.find((item) => item.id === id);
+    const rows = featureRows(parsed);
+    core.includeFor(rows, grouped, id);
     const shortId = newShortId();
-    const shopName = String(body.names?.[item.cabinet.id] || item.cabinet.name || "Cabinet").trim() || "Cabinet";
+    const shopName = String(body.names?.[id] || cabinet.name || "Cabinet").trim() || "Cabinet";
     const result = core.generate({
       name: `Preset C${shortId}`,
       typeName: shopName,
-      toolImports: imports.map,
+      imports: parsed.imports,
+      version: parsed.version,
+      features: rows,
+      tables: presetTables,
       where: "other",
-      show: item.text,
-      features: item.features,
-      notes: item.notes,
+      toolImports: imports.map,
     });
-    if (result.notes.some((note) => String(note).startsWith("PROBLEM"))) {
-      throw new HttpError(400, say.problem(result.notes));
-    }
-    drafts.push({ shortId, shopName, result, item });
+    if (blocking(result.notes).length) throw new HttpError(400, say.problem(result.notes));
+    drafts.push({
+      shortId,
+      shopName,
+      result,
+      cabinet,
+      notes: cabinet.notes || [],
+      sourceFeatures: cabinet.fids.map((fid) => byFeature.get(fid)).filter(Boolean),
+    });
   }
 
   const warnings = warningLines(grouped, drafts);
@@ -321,12 +361,13 @@ export async function handleSave(ctx, body) {
   }
 
   const workspaceId = await ctx.workspaceId(ctx.presetsDocumentId());
-  let pack = await ctx.db.packForTools(tools.versionId, core.STD_VERSION, ctx.packSize());
+  const stdVersion = stdVersionOf(parsed, drafts[0]?.result.code);
+  let pack = await ctx.db.packForTools(tools.versionId, stdVersion, ctx.packSize());
   const slices = [];
   const queue = [...drafts];
   while (queue.length) {
     const room = pack ? ctx.packSize() - Number(pack.preset_count || 0) : 0;
-    if (!pack || room <= 0) pack = await createPack(ctx, tools, workspaceId);
+    if (!pack || room <= 0) pack = await createPack(ctx, tools, workspaceId, stdVersion);
     const open = ctx.packSize() - Number(pack.preset_count || 0);
     const slice = queue.splice(0, open);
     const existing = await ctx.db.presetsInPack(pack.id);
@@ -392,15 +433,27 @@ export async function handleSave(ctx, body) {
   };
 }
 
+function manifestParams(manifest) {
+  return manifest?.params || manifest?.parameters || [];
+}
+
+function queryPick(id) {
+  return [{ btType: "BTMIndividualQuery-138", deterministicIds: [id] }];
+}
+
 function placementValues(body, manifest) {
   const values = { ...(body.values || {}) };
-  const ids = new Set((manifest?.parameters || []).map((param) => param.id));
-  if (body.pointId && ids.has("planTarget")) values.planTarget = { deterministicIds: [body.pointId] };
-  if (body.planeId && ids.has("planPlane")) values.planPlane = { deterministicIds: [body.planeId] };
+  const params = manifestParams(manifest);
+  const ids = new Set(params.map((param) => param.id));
+  if (body.pointId && ids.has("planTarget")) values.planTarget = queryPick(body.pointId);
+  if (body.planeId) {
+    const plane = params.find((param) => param.type === "query" && /plane/i.test(param.id));
+    if (plane) values[plane.id] = queryPick(body.planeId);
+  }
   if (body.turn && ids.has("planAngle") && values.planAngle == null) values.planAngle = typeof body.turn === "string" ? body.turn : "90 deg";
   if (body.mirror && ids.has("planMirror")) values.planMirror = true;
   if (body.ownSizes && ids.has("sizePrefix")) values.sizePrefix = `cab${Number(body.cabinetNumber) || 1}_`;
-  if (typeof body.room === "string" && ids.has("room")) values.room = body.room;
+  if (typeof body.room === "string" && body.room && ids.has("room")) values.room = body.room;
   return values;
 }
 
@@ -425,12 +478,13 @@ export async function handleInsert(ctx, body) {
   if (preset.status === "problem") throw new HttpError(400, say.notReady);
 
   const values = { ...(preset.default_values || {}), ...placementValues(body, preset.manifest) };
+  core.apiParameters(preset.manifest, { namespace: preset.namespace, values });
+  if (core.apiParameters.problems?.length) throw new HttpError(400, say.badValue(core.apiParameters.problems));
   const built = core.apiFeatureBody(preset.manifest, {
     namespace: preset.namespace,
     name: body.name || preset.name,
     values,
   });
-  if (built.problems.length) throw new HttpError(400, say.badValue(built.problems));
   if (body.dryRun) {
     return { ok: true, dryRun: true, feature: built.feature, rooms: preset.manifest?.rooms || [] };
   }
@@ -554,23 +608,28 @@ export async function handlePublish(ctx) {
 
 function regenerateOne(row, tools) {
   const sourceFeatures = Array.isArray(row.source) ? row.source : [];
-  const show = featuresToShow(sourceFeatures);
-  const parsed = core.parseShow(show);
+  const parsed = core.parseShowCode(featuresToShow(sourceFeatures));
+  const grouped = core.groupCabinets(parsed);
   const imports = buildToolImports(parsed, tools);
-  if (imports.missing.length) {
-    return { problem: `PROBLEM ${say.missingTool(imports.missing[0])}` };
-  }
+  if (imports.missing.length) return { problem: `PROBLEM: ${say.missingTool(imports.missing[0])}` };
+  const cabinetId = row.source_ref?.cabinetId;
+  const cabinet = grouped.cabinets.find((item) => item.id === cabinetId) || grouped.cabinets[0];
+  if (!cabinet) return { problem: "PROBLEM: No Cabinet Shape was found in the saved features." };
+  const rows = featureRows(parsed);
+  core.includeFor(rows, grouped, cabinet.id);
   const result = core.generate({
     name: `Preset C${row.short_id}`,
     typeName: row.name,
-    toolImports: imports.map,
+    imports: parsed.imports,
+    version: parsed.version,
+    features: rows,
+    tables: presetTables,
     where: "other",
-    show,
-    features: parsed,
+    toolImports: imports.map,
   });
-  const problem = result.notes.find((note) => String(note).startsWith("PROBLEM"));
+  const problem = blocking(result.notes)[0];
   if (problem) return { problem };
-  return { result };
+  return { result, stdVersion: stdVersionOf(parsed, result.code) };
 }
 
 export async function handleRegenerate(ctx, body) {
@@ -602,7 +661,7 @@ export async function handleRegenerate(ctx, body) {
   for (const row of moving) {
     const made = regenerateOne(row, tools);
     if (made.problem) held.push({ row, problem: made.problem });
-    else good.push({ row, result: made.result });
+    else good.push({ row, result: made.result, stdVersion: made.stdVersion });
   }
   for (const item of held) {
     await ctx.db.presetUpsert({ ...item.row, status: "ready", problems: [item.problem] });
@@ -619,10 +678,11 @@ export async function handleRegenerate(ctx, body) {
   const workspaceId = await ctx.workspaceId(ctx.presetsDocumentId());
   const slices = [];
   const queue = [...good];
-  let pack = await ctx.db.packForTools(tools.versionId, core.STD_VERSION, ctx.packSize());
+  const stdVersion = good[0].stdVersion || stdVersionOf(null, good[0].result.code);
+  let pack = await ctx.db.packForTools(tools.versionId, stdVersion, ctx.packSize());
   while (queue.length) {
     const room = pack ? ctx.packSize() - Number(pack.preset_count || 0) : 0;
-    if (!pack || room <= 0) pack = await createPack(ctx, tools, workspaceId);
+    if (!pack || room <= 0) pack = await createPack(ctx, tools, workspaceId, stdVersion);
     const open = ctx.packSize() - Number(pack.preset_count || 0);
     const slice = queue.splice(0, open);
     const existing = (await ctx.db.presetsInPack(pack.id)).filter((row) => row.tools_version_id === tools.versionId);

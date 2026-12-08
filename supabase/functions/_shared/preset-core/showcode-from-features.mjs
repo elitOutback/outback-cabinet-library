@@ -1,149 +1,189 @@
 /**
- * Features JSON → the show-code text the preset core groups and generates from.
- * One block per feature. The header is JSON so names with spaces stay intact.
- * Sub-features are written inside the parent. Sketch entities (lines, arcs,
- * circles, points) and constraints, including dimension expressions, are kept.
+ * Features JSON (GET /partstudios/.../features) → Part Studio Show code.
+ * Same layout as scripts/json_to_showcode.py, which is the reference converter.
  */
 
-function literal(value) {
-  if (value == null) return "undefined";
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  return JSON.stringify(value);
+const UNIT = { in: "inch", mm: "millimeter", cm: "centimeter", m: "meter", ft: "foot", deg: "degree", rad: "radian", yd: "yard" };
+
+function formula(ex) {
+  let s = String(ex).replace(/#([A-Za-z_]\w*)/g, (_, name) => `lookup('${name}')`);
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(in|mm|cm|ft|deg)\b/g, (_, num, unit) => `${num} * ${UNIT[unit]}`);
+  return s.replaceAll("==", " == ").replaceAll("?", " ? ").replaceAll(":", " : ");
 }
 
-function sketchEntity(entity, index) {
-  const id = entity.entityId || entity.id || `e${index}`;
-  const construction = Boolean(entity.isConstruction || entity.construction);
-  const type = String(entity.btType || entity.type || "");
-  const geometry = entity.geometry || {};
-  if (/arc/i.test(type) || geometry.btType === "BTCurveArc" || entity.radius && entity.startAngle != null) {
-    const center = entity.center || geometry.center || { x: entity.xCenter, y: entity.yCenter };
-    return `skArc(id + ${JSON.stringify(id)}, { "center" : vector(${number(center?.x)}, ${number(center?.y)}) * inch, "radius" : ${number(entity.radius ?? geometry.radius)} * inch, "construction" : ${construction} })`;
+function qty(p) {
+  const ex = String(p.expression || "").trim();
+  if (ex.includes("#")) return `{ 'value' : try(${formula(ex)}), 'expression' : ${JSON.stringify(ex)} }.value`;
+  if (p.isInteger) return ex.replace(/\s+/g, "") || String(parseInt(p.value || 0, 10));
+  const match = /^(-?[\d.]+(?:[eE][-+]?\d+)?)\s*\*?\s*([A-Za-z]+)?$/.exec(ex);
+  if (match) {
+    const num = match[1];
+    const unit = match[2];
+    if (unit && UNIT[unit]) return `{ 'value' : try(${num} * ${UNIT[unit]}), 'expression' : "${ex}" }.value`;
+    if (!unit) return num;
   }
-  if (/circle/i.test(type) || geometry.btType === "BTCurveCircle" || entity.radius != null && entity.startPoint == null) {
-    const center = entity.center || { x: entity.xCenter ?? geometry.xCenter, y: entity.yCenter ?? geometry.yCenter };
-    return `skCircle(id + ${JSON.stringify(id)}, { "center" : vector(${number(center?.x)}, ${number(center?.y)}) * inch, "radius" : ${number(entity.radius ?? geometry.radius)} * inch, "construction" : ${construction} })`;
-  }
-  if (/point/i.test(type) && !entity.startPoint && !entity.endPoint) {
-    const point = entity.point || entity;
-    return `skPoint(id + ${JSON.stringify(id)}, { "point" : vector(${number(point.x)}, ${number(point.y)}) * inch, "construction" : ${construction} })`;
-  }
-  const start = entity.startPoint || entity.start || { x: entity.x1, y: entity.y1 };
-  const end = entity.endPoint || entity.end || { x: entity.x2, y: entity.y2 };
-  if (start && (start.x != null || start.y != null)) {
-    return `skLineSegment(id + ${JSON.stringify(id)}, { "start" : vector(${number(start.x)}, ${number(start.y)}) * inch, "end" : vector(${number(end?.x)}, ${number(end?.y)}) * inch, "construction" : ${construction} })`;
-  }
-  return `skEntity(id + ${JSON.stringify(id)}, ${JSON.stringify(type || "entity")})`;
+  return `{ 'value' : try(${p.value ?? 0}), 'expression' : "${ex}" }.value`;
 }
 
-function number(value) {
-  const n = Number(value);
-  return Number.isFinite(n) ? String(n) : "0";
-}
-
-function constraintLine(constraint, index) {
-  const id = constraint.entityId || constraint.id || `c${index}`;
-  const expression = constraintExpression(constraint);
-  const kind = constraint.constraintType || constraint.type || "CONSTRAINT";
-  if (expression) {
-    return `skConstraint(id + ${JSON.stringify(id)}, { "type" : ${JSON.stringify(kind)}, "expression" : ${JSON.stringify(expression)} })`;
+function queryVar(recorder, parameter) {
+  const names = [];
+  for (const query of parameter.queries || []) {
+    let qs = query.queryString;
+    if (!qs) continue;
+    qs = qs.replace(/^\s*query\s*=\s*/, "");
+    if (qs.endsWith(");")) qs = qs.slice(0, -1);
+    if (!qs.trimEnd().endsWith(",id)") && qs.startsWith("qCompressed")) qs = qs.endsWith(")") ? `${qs.slice(0, -1)},id)` : qs;
+    recorder.n += 1;
+    const name = `qv${recorder.n}_query`;
+    recorder.qv.push(`var ${name};\n${name}=${qs.replace(/;$/, "")};`);
+    names.push(name);
   }
-  return `skConstraint(id + ${JSON.stringify(id)}, { "type" : ${JSON.stringify(kind)} })`;
+  return `qUnion([${names.join(", ")}])`;
 }
 
-function constraintExpression(constraint) {
-  if (typeof constraint.expression === "string") return constraint.expression;
-  const parameters = constraint.parameters || constraint.params || [];
-  for (const param of parameters) {
-    if (typeof param?.expression === "string" && param.expression) return param.expression;
-    if (typeof param?.value === "string" && /[#]/.test(param.value)) return param.value;
+function paramText(recorder, parameter) {
+  const type = parameter.btType || "";
+  if (type.startsWith("BTMParameterQuantity")) return qty(parameter);
+  if (type.startsWith("BTMParameterBoolean")) return parameter.value ? "true" : "false";
+  if (type.startsWith("BTMParameterString")) return JSON.stringify(parameter.value);
+  if (type.startsWith("BTMParameterEnum")) {
+    const ns = parameter.namespace || "";
+    return `${ns ? `${ns}::` : ""}${parameter.enumName}.${parameter.value}`;
+  }
+  if (type.startsWith("BTMParameterQueryList")) return queryVar(recorder, parameter);
+  if (type.startsWith("BTMParameterArray")) {
+    const items = [];
+    for (const item of parameter.items || []) {
+      const fields = (item.parameters || []).map((child) => `${JSON.stringify(child.parameterId)} : ${paramText(recorder, child)}`);
+      items.push(`{ ${fields.join(", ")} }`);
+    }
+    return `[${items.join(", ")}]`;
   }
   return null;
 }
 
-function queryText(query) {
-  if (!query || typeof query !== "object") return literal(query);
-  const bits = [];
-  if (typeof query.queryString === "string" && query.queryString) bits.push(query.queryString);
-  if (query.featureId) bits.push(query.featureId);
-  if (query.sketchEntityId) bits.push(query.sketchEntityId);
-  if (Array.isArray(query.deterministicIds)) bits.push(...query.deterministicIds);
-  return JSON.stringify(bits.join(" "));
-}
-
-function parameterLiteral(param) {
-  const bt = String(param?.btType || "");
-  if (Array.isArray(param?.queries)) {
-    if (!param.queries.length) return "qNothing()";
-    return param.queries.map(queryText).join(" ~ ");
+function sketchCalls(feature) {
+  const entities = {};
+  for (const entity of feature.entities || []) {
+    if (String(entity.geometry?.btType || "").startsWith("BTCurveGeometryLine")) entities[entity.entityId] = entity;
   }
-  if (Array.isArray(param?.items) || /Array/.test(bt)) {
-    const items = param.items || param.value || [];
-    return `[${(Array.isArray(items) ? items : []).map((item) => parameterLiteral(item?.btType ? item : { value: item })).join(", ")}]`;
-  }
-  if (typeof param?.expression === "string" && param.expression && /Quantity|expression/i.test(bt + param.parameterId)) {
-    return JSON.stringify(param.expression);
-  }
-  if (typeof param?.expression === "string" && param.expression && param.value == null) return JSON.stringify(param.expression);
-  if (param?.enumName && param.value != null) return JSON.stringify(`${param.enumName}.${param.value}`);
-  if ("value" in (param || {})) return literal(param.value);
-  if (typeof param?.expression === "string") return JSON.stringify(param.expression);
-  return "undefined";
-}
-
-function parameterLines(feature) {
-  const lines = [];
-  for (const param of feature.parameters || []) {
-    if (!param?.parameterId) continue;
-    lines.push(`  ${JSON.stringify(param.parameterId)} : ${parameterLiteral(param)}`);
-  }
-  return lines;
-}
-
-function callName(feature) {
-  return feature.featureType || feature.type || "feature";
-}
-
-function header(feature) {
-  return `// @feature ${JSON.stringify({
-    id: feature.featureId,
-    type: feature.featureType || feature.type || "feature",
-    name: feature.name || feature.featureType || "Feature",
-    suppressed: Boolean(feature.suppressed),
-    ns: feature.namespace || "-",
-    toolTabName: feature.toolTabName || undefined,
-  })}`;
-}
-
-function featureBlock(feature) {
-  const subs = feature.subFeatures || feature.subfeatures || [];
-  const entities = feature.entities || feature.sketchEntities || [];
-  const constraints = feature.constraints || [];
-  const extra = [];
-  entities.forEach((entity, index) => extra.push(`  ${sketchEntity(entity, index)}`));
-  constraints.forEach((constraint, index) => extra.push(`  ${constraintLine(constraint, index)}`));
-  subs.forEach((sub) => {
-    extra.push(featureBlock(sub).split("\n").map((line) => `  ${line}`).join("\n"));
-  });
-  const params = parameterLines(feature);
-  const body = params.length ? `{\n${params.join(",\n")}\n}` : "{}";
-  const tail = extra.length ? `,\n[\n${extra.join(",\n")}\n]` : "";
-  return `${header(feature)}\n${callName(feature)}(context is Context, id + ${JSON.stringify(feature.featureId)}, ${body}${tail});`;
-}
-
-function importLines(features) {
-  const seen = new Set();
-  const lines = [];
-  const walk = (feature) => {
-    const ns = feature?.namespace;
-    if (typeof ns === "string" && ns && ns !== "-" && !seen.has(ns)) {
-      seen.add(ns);
-      lines.push(`import(path : ${JSON.stringify(ns)}, version : "0.0");`);
-    }
-    for (const sub of feature?.subFeatures || []) walk(sub);
+  const ends = (entity) => {
+    const geometry = entity.geometry;
+    const start = entity.startParam;
+    const end = entity.endParam;
+    return [
+      [geometry.pntX + geometry.dirX * start, geometry.pntY + geometry.dirY * start],
+      [geometry.pntX + geometry.dirX * end, geometry.pntY + geometry.dirY * end],
+    ];
   };
-  for (const feature of features) walk(feature);
+  const vector = (pt) => `vector(${trim(pt[0])}, ${trim(pt[1])}) * meter`;
+  const out = [];
+  const used = new Set();
+  for (const entityId of Object.keys(entities)) {
+    const base = entityId.includes(".") ? entityId.slice(0, entityId.lastIndexOf(".")) : null;
+    if (base && ["bottom", "top", "left", "right"].every((side) => entities[`${base}.${side}`])) {
+      if (used.has(base)) continue;
+      used.add(base);
+      const bottom = ends(entities[`${base}.bottom`]);
+      const top = ends(entities[`${base}.top`]);
+      out.push(`skRectangle(sketch, "${base}", { "firstCorner" : ${vector([bottom[0][0], bottom[0][1]])}, "secondCorner" : ${vector([bottom[1][0], top[0][1]])} });`);
+      continue;
+    }
+    if (base && used.has(base)) continue;
+    const [a, b] = ends(entities[entityId]);
+    const construction = entities[entityId].isConstruction ? ', "construction" : true' : "";
+    out.push(`skLineSegment(sketch, "${entityId}", { "start" : ${vector(a)}, "end" : ${vector(b)}${construction} });`);
+  }
+  for (const entity of feature.entities || []) {
+    const geometry = entity.geometry || {};
+    if (String(geometry.btType || "").startsWith("BTCurveGeometryCircle")) {
+      const cx = geometry.xCenter;
+      const cy = geometry.yCenter;
+      const radius = geometry.radius;
+      const dx = geometry.xDir ?? 1;
+      const dy = geometry.yDir ?? 0;
+      const sign = geometry.clockwise ? -1 : 1;
+      const start = entity.startParam ?? 0;
+      const end = entity.endParam ?? Math.PI * 2;
+      const construction = entity.isConstruction ? ', "construction" : true' : "";
+      if (String(entity.btType || "").startsWith("BTMSketchCurve-") || Math.abs(end - start - 2 * Math.PI) < 1e-9) {
+        out.push(`skCircle(sketch, "${entity.entityId}", { "center" : ${vector([cx, cy])}, "radius" : ${trim(radius)} * meter${construction} });`);
+        continue;
+      }
+      const at = (t) => {
+        const angle = Math.atan2(dy, dx) + sign * t;
+        return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+      };
+      out.push(`skArc(sketch, "${entity.entityId}", { "start" : ${vector(at(start))}, "mid" : ${vector(at((start + end) / 2))}, "end" : ${vector(at(end))}${construction} });`);
+    } else if (String(entity.btType || "").startsWith("BTMSketchPoint")) {
+      out.push(`skPoint(sketch, "${entity.entityId}", { "position" : ${vector([entity.x, entity.y])} });`);
+    }
+  }
+  out.push("skSolve(sketch);");
+  return out.join("\n");
+}
+
+function trim(value) {
+  const text = Number(value).toPrecision(9);
+  return String(Number(text));
+}
+
+function featureCall(feature, recorder) {
+  if (feature.featureType === "assignVariable") {
+    const byId = Object.fromEntries((feature.parameters || []).map((parameter) => [parameter.parameterId, parameter]));
+    const kind = byId.variableType?.value || "LENGTH";
+    const valueParameter = byId[{ LENGTH: "lengthValue", NUMBER: "numberValue", ANGLE: "angleValue" }[kind] || "anyValue"] || byId.value;
+    const expression = String(valueParameter.expression || "0").trim();
+    const value = expression.includes("#") || !/^-?[\d.]+\s*[A-Za-z]*$/.test(expression)
+      ? `{ 'value' : try(${formula(expression)}), 'expression' : ${JSON.stringify(expression)} }.value`
+      : qty(valueParameter);
+    const chosen = { LENGTH: "lengthValue", NUMBER: "numberValue", ANGLE: "angleValue", ANY: "anyValue" }[kind] || "anyValue";
+    const zero = `{ 'value' : try(0), 'expression' : "0" }.value`;
+    const parts = [`"mode" : VariableMode.ASSIGNED`, `"variableType" : VariableType.${kind}`, `"name" : ${JSON.stringify(byId.name.value)}`];
+    for (const key of ["lengthValue", "angleValue", "numberValue", "anyValue"]) parts.push(`"${key}" : ${key === chosen ? value : zero}`);
+    parts.push(`"value" : ${zero}`, `"rowIndex" : ${zero}`, `"columnIndex" : ${zero}`, `"conversionFactor" : ${zero}`, `"description" : "${byId.description?.value || ""}"`);
+    return `assignVariable(context, id + "${feature.featureId}", { ${parts.join(", ")} });`;
+  }
+  if (feature.featureType === "newSketch") {
+    const plane = feature.parameters?.[0]?.queries ? queryVar(recorder, feature.parameters[0]) : "qUnion([])";
+    return `var sketch = newSketch(context, id + "${feature.featureId}", { "sketchPlane" : ${plane}, "disableImprinting" : false });\n${sketchCalls(feature)}`;
+  }
+  const fields = [];
+  for (const parameter of feature.parameters || []) {
+    const value = paramText(recorder, parameter);
+    if (value != null) fields.push(`${JSON.stringify(parameter.parameterId)} : ${value}`);
+  }
+  const ns = feature.namespace;
+  const fn = `${ns ? `${ns}::` : ""}${feature.featureType}`;
+  return `${fn}(context, id + "${feature.featureId}", { ${fields.join(", ")} });`;
+}
+
+function subFeatureBlock(sub) {
+  const recorder = { qv: [], n: 0 };
+  const fields = [];
+  for (const parameter of sub.parameters || []) {
+    const value = paramText(recorder, parameter);
+    if (value != null) fields.push(`${JSON.stringify(parameter.parameterId)} : ${value}`);
+  }
+  const lines = [
+    "                    {",
+    `                        features.${sub.featureId} = function(id)`,
+    "                            {",
+    "                                annotation { 'unused' : true }",
+    "                                var features = features;",
+    "                                if (true)",
+    "                                {",
+    "                                    {\n                                    }",
+  ];
+  for (const query of recorder.qv) lines.push(`                                    ${query.replaceAll("\n", "\n                                    ")}`);
+  lines.push(
+    `                                    annotation { "Feature Name" : ${JSON.stringify(sub.name)} }`,
+    `                                    mateConnector(context, id + "${sub.featureId}", { ${fields.join(", ")} });`,
+    "                                }",
+    "                            };",
+    `                        try(features.${sub.featureId}(id));`,
+    "                    }",
+  );
   return lines;
 }
 
@@ -152,15 +192,64 @@ export function isRedState(state) {
   return status === "ERROR" || status === "REGEN_ERROR" || status.includes("ERROR");
 }
 
-/** Drop features whose featureState is red. INFO and OK stay. */
 export function withoutRed(features, featureStates) {
   const states = featureStates || {};
   return (features || []).filter((feature) => feature?.featureId && !isRedState(states[feature.featureId]));
 }
 
+/** Show code for a features payload. Red features are left out before the text is built. */
 export function featuresToShow(features, { featureStates = null } = {}) {
-  const list = withoutRed(features || [], featureStates).filter((feature) => feature?.featureId);
-  const imports = importLines(list);
-  const blocks = list.map(featureBlock);
-  return [...imports, ...blocks].filter(Boolean).join("\n\n") + (blocks.length ? "\n" : "");
+  const list = withoutRed(Array.isArray(features) ? features : features?.features, featureStates);
+  const out = ['FeatureScript 3132;', 'import(path : "onshape/std/geometry.fs", version : "3132.0");'];
+  const namespaces = [];
+  for (const feature of list) {
+    const ns = feature.namespace;
+    if (ns && !namespaces.includes(ns)) namespaces.push(ns);
+  }
+  for (const ns of namespaces) {
+    const match = /^e([0-9a-f]+)::m([0-9a-f]+)/i.exec(ns);
+    if (match) out.push(`${ns}::import(path : "${match[1]}", version : "${match[2]}");`);
+  }
+  out.push(
+    "",
+    'annotation { "Default Units" : ["inch"] }',
+    "export function main()",
+    "{",
+    "    return build({});",
+    "}",
+    "",
+    "const buildPrivate = definePartStudio(function(context is Context, configuration is map, lookup is function)",
+    "    precondition",
+    "    {",
+    "    }",
+    "    {",
+    "        const id is Id = newId();",
+    "        annotation { 'unused' : true }",
+    "        var features = {};",
+  );
+  for (const feature of list) {
+    const recorder = { qv: [], n: 0 };
+    const call = featureCall(feature, recorder);
+    const subs = [];
+    for (const sub of feature.subFeatures || []) {
+      if (sub.featureType !== "mateConnector" && !String(sub.name || "").startsWith("Mate")) continue;
+      subs.push(...subFeatureBlock(sub));
+    }
+    out.push(`        features.${feature.featureId} = function(id)`);
+    out.push("            {");
+    out.push("                annotation { 'unused' : true }");
+    out.push("                var features = features;");
+    out.push(`                if (${feature.suppressed ? "false" : "true"})`);
+    out.push("                {");
+    if (subs.length) out.push(...subs);
+    else out.push("                    {\n                    }");
+    for (const query of recorder.qv) out.push(`                    ${query.replaceAll("\n", "\n                    ")}`);
+    out.push(`                    annotation { "Feature Name" : ${JSON.stringify(feature.name)} }`);
+    out.push(`                    ${call.replaceAll("\n", "\n                    ")}`);
+    out.push("                }");
+    out.push("            };");
+    out.push(`        try(features.${feature.featureId}(id));`);
+  }
+  out.push("        return context;", "    }, inch, {});", "");
+  return out.join("\n");
 }

@@ -1,138 +1,103 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import core from "../supabase/functions/_shared/preset-core/preset_core.mjs";
-import { featuresToShow } from "../supabase/functions/_shared/preset-core/showcode-from-features.mjs";
+import core, { presetTables as T } from "../supabase/functions/_shared/preset-core/preset_core.mjs";
 
-/**
- * A synthetic Part Studio with the same situations as the 21-cabinet check:
- * many cabinets, a shared sketch, a countertop across two, an orphan,
- * a copied transform, and Job Settings that must not be copied.
- * The shop's r55one_group_merged_show.txt was not on this machine.
- */
-function studio() {
-  const features = [
-    { featureId: "Fjob", name: "01 Job Settings", featureType: "cabinetJobSettings", parameters: [] },
-    { featureId: "FvarUsed", name: "#cabWidth", featureType: "assignVariable", parameters: [
-      { parameterId: "variableName", btType: "BTMParameterString-149", value: "cabWidth" },
-      { parameterId: "value", btType: "BTMParameterString-149", value: "36 in" },
-    ] },
-    { featureId: "FvarIdle", name: "#unusedWidth", featureType: "assignVariable", parameters: [
-      { parameterId: "variableName", btType: "BTMParameterString-149", value: "unusedWidth" },
-      { parameterId: "value", btType: "BTMParameterString-149", value: "1 in" },
-    ] },
-    { featureId: "Fshared", name: "Shared plan", featureType: "newSketch", entities: [
-      { entityId: "a", startPoint: { x: 0, y: 0 }, endPoint: { x: 10, y: 0 } },
-    ] },
-  ];
-  for (let index = 0; index < 21; index += 1) {
-    const sketch = index < 2 ? "Fshared" : `Fsk_${index}`;
-    if (index >= 2) {
-      features.push({ featureId: sketch, name: index === 5 ? "Plan" : `Sketch ${index}`, featureType: "newSketch" });
-    }
-    features.push({
-      featureId: `Fshape_${index}`,
-      name: `Cabinet ${index + 1}`,
-      featureType: "cabinetShape",
-      namespace: "e333333333333333333333333::m444444444444444444444444",
-      parameters: [
-        { parameterId: "cabinetName", btType: "BTMParameterString-149", value: index === 4 ? "Steps" : `Cabinet ${index + 1}` },
-        { parameterId: "plan", btType: "BTMParameterQueryList-148", queries: [{ featureId: sketch }] },
-        ...(index === 0 ? [{ parameterId: "width", btType: "BTMParameterString-149", value: "#cabWidth" }] : []),
-      ],
-    });
-    features.push({
-      featureId: `Fframe_${index}`,
-      name: "Face frame",
-      featureType: "cabinetFaceFrame",
-      namespace: "e999999999999999999999999::m444444444444444444444444",
-      parameters: [{ parameterId: "shape", btType: "BTMParameterQueryList-148", queries: [{ featureId: `Fshape_${index}` }] }],
-    });
-  }
-  features.push({
-    featureId: "Ftop",
-    name: "Countertop",
-    featureType: "cabinetCountertop",
-    namespace: "eaaaaaaaaaaaaaaaaaaaaaaac::m444444444444444444444444",
-    parameters: [{ parameterId: "cabinets", btType: "BTMParameterQueryList-148", queries: [{ featureId: "Fshape_0" }, { featureId: "Fshape_1" }] }],
-  });
-  features.push({
-    featureId: "Forphan",
-    name: "Orphan frame",
-    featureType: "cabinetFaceFrame",
-    namespace: "e999999999999999999999999::m444444444444444444444444",
-    parameters: [],
-  });
-  features.push({
-    featureId: "Fxform",
-    name: "Turn the box",
-    featureType: "transform",
-    parameters: [{ parameterId: "entities", btType: "BTMParameterQueryList-148", queries: [{ featureId: "Fshape_5" }] }],
-  });
-  return features;
+const merged = readFileSync(new URL("./fixtures/presets/r55one_group_merged_show.txt", import.meta.url), "utf8");
+const meta = JSON.parse(readFileSync(new URL("./fixtures/presets/r55one_group_merged_meta.json", import.meta.url), "utf8"));
+const plain = readFileSync(new URL("./fixtures/presets/r55plain_ps2_merged_show.txt", import.meta.url), "utf8");
+
+const blockRe = /^        features\.(\S+) = function\(id\)\n[\s\S]*?^        try\(features\.\1\(id\)\);\n/gm;
+
+function pieces(text) {
+  const matches = [...text.matchAll(blockRe)];
+  const head = text.slice(0, matches[0].index);
+  const tail = text.slice(matches[matches.length - 1].index + matches[matches.length - 1][0].length);
+  const blockOf = Object.fromEntries(matches.map((match) => [match[1], match[0]]));
+  return { head, tail, blockOf, topIds: matches.map((match) => match[1]) };
 }
 
-test("21 cabinets keep their own features, and the preset matches the features alone", () => {
-  const features = studio();
-  const show = featuresToShow(features);
-  const grouped = core.groupCabinets(show);
-  assert.equal(grouped.cabinets.length, 21);
-  const byOriginal = new Map(features.map((feature) => [feature.featureId, feature]));
-  for (const cabinet of grouped.cabinets) {
-    const included = core.includeFor(show, grouped, cabinet.id);
-    const alone = featuresToShow(included.features.map((feature) => byOriginal.get(feature.id)).filter(Boolean).concat(
-      features.filter((feature) => feature.featureType === "cabinetJobSettings"),
-    ));
-    const aloneGroup = core.groupCabinets(alone);
-    const fromAll = core.generate({
-      name: `Preset C${cabinet.id}`,
-      typeName: cabinet.name,
-      where: "other",
-      features: included.features,
-      show: included.text,
-      toolImports: imports(),
-    });
-    const aloneIncluded = core.includeFor(alone, aloneGroup, cabinet.id);
-    const fromAlone = core.generate({
-      name: `Preset C${cabinet.id}`,
-      typeName: cabinet.name,
-      where: "other",
-      features: aloneIncluded.features,
-      show: aloneIncluded.text,
-      toolImports: imports(),
-    });
-    assert.equal(fromAll.code, fromAlone.code, cabinet.label);
-    assert.equal(fromAll.code.includes("cabinetJobSettings"), false);
-    assert.equal(fromAll.notes.some((note) => note.startsWith("PROBLEM")), false);
-  }
-  const shared = grouped.cabinets.filter((cabinet) => cabinet.sharedSketchCount > 0);
-  assert.ok(shared.length >= 2);
-  assert.match(shared[0].notes.join(" "), /Shares \d+ sketch/);
-  const names = grouped.warnings.map((warning) => warning.name);
-  assert.ok(names.includes("Countertop"));
-  assert.ok(names.includes("Orphan frame"));
-  for (const cabinet of grouped.cabinets) {
-    assert.equal(cabinet.featureIds.includes("Ftop"), false);
-    assert.equal(cabinet.featureIds.includes("Forphan"), false);
-    assert.equal(cabinet.featureIds.includes("Fjob"), false);
-  }
-  const turned = grouped.cabinets.find((cabinet) => cabinet.id === "Fshape_5");
-  assert.equal(turned.native.some((item) => item.type === "transform" && item.copy === true), true);
-  const preset = core.generate({
-    name: "Preset Cturn",
-    typeName: turned.name,
-    where: "other",
-    ...core.includeFor(show, grouped, turned.id),
-    toolImports: imports(),
+function rowsOf(parsed) {
+  return parsed.features.filter((feature) => feature.callee).map((feature) => ({
+    f: feature,
+    rows: core.buildRows(feature, T),
+    include: core.defaultInclude(feature),
+  }));
+}
+
+function generate(parsed, rows, name) {
+  return core.generate({
+    name,
+    typeName: name,
+    imports: parsed.imports,
+    version: parsed.version,
+    features: rows,
+    tables: T,
+    where: "auto",
   });
-  assert.match(preset.code, /transform\(context is Context, id \+ "Fxform"/);
-  assert.match(preset.code, /onshape\/std\/geometry\.fs/);
-  const first = grouped.cabinets.find((cabinet) => cabinet.id === "Fshape_0");
-  assert.match(first.notes.join(" "), /unusedWidth/);
+}
+
+test("each of the 21 cabinets makes the same preset from the group as from its features alone", () => {
+  const { head, tail, blockOf, topIds } = pieces(merged);
+  const aloneText = (ids) => {
+    const jobWide = topIds.filter((id) => /cabinetJobSettings\(|cabinetRoom\(/.test(blockOf[id]));
+    return head + [...jobWide, ...ids].map((id) => blockOf[id]).join("") + tail;
+  };
+  const parsed = core.parseShowCode(merged);
+  const grouped = core.groupCabinets(parsed);
+  assert.equal(grouped.cabinets.length, 21);
+  assert.deepEqual(grouped.cabinets.map((cabinet) => cabinet.ordinal), [...Array(21)].map((_, index) => index + 1));
+  assert.ok(grouped.cabinets.some((cabinet) => cabinet.sharedSketches.length > 0));
+  assert.ok(grouped.cross.some((item) => item.fn === "cabinetCountertop"));
+  assert.equal(grouped.cabinets.some((cabinet) => cabinet.fids.includes(grouped.cross.find((item) => item.fn === "cabinetCountertop").fid)), false);
+  assert.ok(grouped.unassigned.some((item) => meta.sections.orphan.includes(item.fid)));
+  assert.ok(grouped.notes.some((note) => /not tied to any cabinet/.test(note)));
+  assert.equal(grouped.cabinets.some((cabinet) => cabinet.fids.some((id) => {
+    const feature = parsed.features.find((item) => item.fid === id);
+    return feature.fn === "cabinetJobSettings" || feature.fn === "cabinetRoom";
+  })), false);
+  const withNative = grouped.cabinets.filter((cabinet) => cabinet.native.length);
+  assert.ok(withNative.length >= 5);
+  assert.ok(withNative.every((cabinet) => cabinet.native.every((item) => item.copy === true)));
+  assert.ok(withNative.every((cabinet) => cabinet.notes.some((note) => /copied into the preset as they were/.test(note))));
+
+  let same = 0;
+  const differ = [];
+  for (const cabinet of grouped.cabinets) {
+    const fullRows = rowsOf(parsed);
+    core.includeFor(fullRows, grouped, cabinet.id);
+    const fromGroup = generate(parsed, fullRows, "Preset - X");
+    const alone = core.parseShowCode(aloneText(cabinet.fids));
+    const aloneGroup = core.groupCabinets(alone);
+    const aloneRows = rowsOf(alone);
+    core.includeFor(aloneRows, aloneGroup, cabinet.id);
+    const fromAlone = generate(alone, aloneRows, "Preset - X");
+    if (fromGroup.code === fromAlone.code) same += 1;
+    else differ.push(cabinet.pickLabel);
+    assert.equal(fromGroup.notes.some((note) => /^PROBLEM/.test(note)), false, cabinet.pickLabel);
+    assert.equal(fromGroup.manifest.problems.length, 0, cabinet.pickLabel);
+    assert.equal(fromGroup.undefinedNames.length, 0, cabinet.pickLabel);
+  }
+  assert.equal(same, 21, differ.join(", "));
+
+  const packed = core.packPresets(grouped.cabinets.slice(0, 5).map((cabinet, index) => {
+    const rows = rowsOf(parsed);
+    core.includeFor(rows, grouped, cabinet.id);
+    return generate(parsed, rows, `Preset - Cab${index + 1}`).code;
+  }));
+  assert.equal(packed.problems.length, 0, packed.problems.join("; "));
+  assert.equal(core.readManifests(packed.code).length, 5);
 });
 
-function imports() {
-  return {
-    "333333333333333333333333": { documentId: "52b729297d7bedfdf422e4c7", versionId: "111111111111111111111111", microversion: "444444444444444444444444", elementId: "fe69c4a464aa738d9c37f58f" },
-    "999999999999999999999999": { documentId: "52b729297d7bedfdf422e4c7", versionId: "111111111111111111111111", microversion: "444444444444444444444444", elementId: "999999999999999999999999" },
-  };
-}
+test("plain Onshape features are copied and geometry.fs is imported", () => {
+  const parsed = core.parseShowCode(plain);
+  const grouped = core.groupCabinets(parsed);
+  const cabinet = grouped.cabinets.find((item) => item.native.some((native) => native.copy && native.fn === "transform")) || grouped.cabinets.find((item) => item.native.some((native) => native.copy));
+  assert.ok(cabinet);
+  const rows = rowsOf(parsed);
+  core.includeFor(rows, grouped, cabinet.id);
+  const generated = generate(parsed, rows, "Preset - Plain");
+  assert.equal(generated.notes.some((note) => /^PROBLEM/.test(note)), false);
+  assert.match(generated.code, /onshape\/std\/geometry\.fs/);
+  assert.ok(generated.plainCopied.length > 0);
+});
