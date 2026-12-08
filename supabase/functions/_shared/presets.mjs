@@ -204,7 +204,8 @@ async function publishVersion(ctx, workspaceId, name) {
   const documentId = ctx.presetsDocumentId();
   const version = await ctx.onshapeJson(`/documents/d/${documentId}/versions`, {
     method: "POST",
-    body: { name, workspaceId },
+    // Onshape answers 400 without documentId in the body (live test Dec 8 2026)
+    body: { documentId, workspaceId, name },
   });
   const versionId = version?.id;
   if (!isOnshapeId(versionId || "")) throw new HttpError(502, "Onshape did not return the new version.");
