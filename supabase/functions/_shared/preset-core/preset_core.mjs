@@ -1,6 +1,6 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: b050aff0cd09b1f337f6243346f49a40f0ef7f3be042f17d99efbd3bf6f64f53
+source-sha256: c0d3ca916aff63c01e7a96b304f01d1c157b4b829ce62bb29501beb59ec36b37
 tables-sha256: 4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
@@ -2143,26 +2143,27 @@ var FS_SIZES_DEP = (function () {
   FS_SIZES.forEach(function (l) {
     if (l.indexOf('function FN_sizes(') === 0) {
       out.push('// round 55vars: a size in between that follows variables: its drawn size plus how far each variable has moved from its saved value',
-        '// (g.dep[i] = [[name, factor, saved value]]). A variable that is also a size (Height) is read from the sizes, any other from vars[name](sizes).',
-        'function FN_sizeDep(g is map, i is number, out is map, vars is map) returns ValueWithUnits',
+        '// (g.dep[i] = [[name, lower-case name, factor, saved value]]). A variable that is also a size (Height) is read from the sizes (out); any other',
+        '// formula variable is worked out by FN_varValue from the boxes it reads (round 55fix: plain if / else, no lambdas, no map-element calls).',
+        'function FN_sizeDep(g is map, i is number, out is map, definition is map) returns ValueWithUnits',
         '{',
         '    var val = g.base[i];',
         '    for (var t in g.dep[i])',
         '    {',
-        '        const low = lowerCase(t[0]);',
-        '        const calc = vars[t[0]];',
-        '        const cur = out[low] != undefined ? out[low] : (calc != undefined ? calc(out) : undefined);',
+        '        var cur = out[t[1]];',
+        '        if (cur == undefined)',
+        '            cur = FN_varValue(t[0], out, definition);',
         '        if (cur == undefined)',
         '            throw regenError("Size variables: there is no value for " ~ t[0] ~ ".", ["sizePrefix"]);',
-        '        val += t[1] * (cur - t[2]);',
+        '        val += t[2] * (cur - t[3]);',
         '    }',
         '    return val;',
         '}',
         '');
-      out.push(l.replace('over is map)', 'over is map, vars is map)'));
+      out.push(l.replace('over is map)', 'over is map, definition is map)'));
     } else if (l.indexOf('const val = v == undefined ? g.base[i] * ratio : v;') >= 0) {
       out.push('            const follows = v == undefined && g.dep != undefined && size(g.dep[i]) > 0;',
-        '            const val = v != undefined ? v : (follows ? FN_sizeDep(g, i, out, vars) : g.base[i] * ratio);');
+        '            const val = v != undefined ? v : (follows ? FN_sizeDep(g, i, out, definition) : g.base[i] * ratio);');
     } else if (l.indexOf('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")') >= 0) {
       out.push(l.replace('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")', '(v == undefined ? (follows ? " (follows the variables)" : (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)")) : " (variable)")'));
     } else out.push(l);
@@ -2986,7 +2987,7 @@ function generate(opts) {
       if (sizeNameSet[n.toLowerCase()]) return;
       var t = resolveVar(n, 0);
       if (t === null) { notes.push('Size variables: the in-between sizes that follow the variable ' + n + ' could not be tied to it here; they move in proportion with the overall size.'); sizePlan.groups.forEach(function (g) { if (g.dep) { g.dep = g.dep.map(function (ts) { return ts.filter(function (x) { return x[0] !== n; }); }); } }); return; }
-      varsFns[n] = 'function(out) { return ' + t + '; }';
+      varsFns[n] = t;
     });
     sizePlan.groups.forEach(function (g) { if (g.dep && !g.dep.some(function (ts) { return ts.length; })) g.dep = null; });
     var depOn = sizePlan.groups.some(function (g) { return g.dep; });
@@ -2995,10 +2996,10 @@ function generate(opts) {
       sizePlan.groups.forEach(function (g) { (g.dep || []).forEach(function (ts, i) { if (ts.length) follow.push(pfx + g.names[i] + ' (' + trim6(g.base[i] / 0.0254) + ' in) moves by ' + ts.map(function (t) { return trim6(t[1]) + ' x the change in ' + t[0]; }).join(' and ')); }); });
       notes.push('Sizes in between follow the variables the way the Part Studio\'s sketch dimensions do: ' + follow.join('; ') + '. Change a Variable box (or a ' + pfx + 'name variable for one size) and these move with it; a ' + pfx + 'name variable set for one of them wins.');
     }
-    var grp = sizePlan.groups.map(function (g) { return '{ "names" : [' + g.names.map(jsq).join(', ') + '], "base" : [' + g.base.map(lenText).join(', ') + ']' + (g.dep ? ', "dep" : [' + g.dep.map(function (ts) { return '[' + ts.map(function (t) { return '[' + jsq(t[0]) + ', ' + trim6(t[1]) + ', ' + lenText(t[2]) + ']'; }).join(', ') + ']'; }).join(', ') + ']' : '') + ' }'; });
+    var grp = sizePlan.groups.map(function (g) { return '{ "names" : [' + g.names.map(jsq).join(', ') + '], "base" : [' + g.base.map(lenText).join(', ') + ']' + (g.dep ? ', "dep" : [' + g.dep.map(function (ts) { return '[' + ts.map(function (t) { return '[' + jsq(t[0]) + ', ' + jsq(t[0].toLowerCase()) + ', ' + trim6(t[1]) + ', ' + lenText(t[2]) + ']'; }).join(', ') + ']'; }).join(', ') + ']' : '') + ' }'; });
     body.push(['        // size variables (round 54k): each size is read from the variable <prefix><name>; one that is not there keeps the drawn size',
       '        presetStage = "size variables";',
-      '        const presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + (depOn ? ', __SIZEVARS__' : '') + ');'].join('\n'));
+      '        const presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + (depOn ? ', definition' : '') + ');'].join('\n'));
     sizesIdx = body.length - 1;
     var list = [];
     sizePlan.groups.forEach(function (g) { g.names.forEach(function (n, i) { if (list.indexOf(n) < 0) list.push(n + ' (' + trim6(g.base[i] / 0.0254) + ' in)'); }); });
@@ -3572,10 +3573,19 @@ function generate(opts) {
     body.push(stageLines.concat(pre.map(function (l) { return '        ' + l; })).concat(runStage).concat(callLines).join('\n'));
   });
 
-  if (sizesIdx >= 0 && body[sizesIdx].indexOf('__SIZEVARS__') >= 0) {
-    body[sizesIdx] = body[sizesIdx].replace('__SIZEVARS__', '{' + Object.keys(sizeVarFns).map(function (k) { return jsq(k) + ' : ' + sizeVarFns[k]; }).join(', ') + '}').replace(/__VAR_(\w+)__/g, function (w, n) {
-      return varBox[n] || (typeof savedVarsRef[n] === 'number' ? (varTypeIsLength[n] ? lenText(savedVarsRef[n]) : trim6(savedVarsRef[n])) : 'undefined');
+  // round 55fix: FN_varValue(name, out, definition): the formula variables the in-between sizes follow, one plain if per variable. The box a variable reads
+  // (or its saved value when it has no box) is known only after the step loop, so the text is finished here.
+  var varValueLines = [];
+  if (sizesIdx >= 0 && sizePlan && sizePlan.groups.some(function (g) { return g.dep; })) {
+    varValueLines.push('// round 55fix: the value of a formula variable that an in-between size follows, worked out from the boxes it reads (plain if, no lambdas)',
+      'function FN_varValue(name is string, out is map, definition is map)', '{');
+    Object.keys(sizeVarFns).forEach(function (k) {
+      var ex = sizeVarFns[k].replace(/__VAR_(\w+)__/g, function (w, n) {
+        return varBox[n] ? varBox[n] : (typeof savedVarsRef[n] === 'number' ? (varTypeIsLength[n] ? lenText(savedVarsRef[n]) : trim6(savedVarsRef[n])) : 'undefined');
+      });
+      varValueLines.push('    if (name == ' + jsq(k) + ')', '        return ' + ex + ';');
     });
+    varValueLines.push('    return undefined;', '}');
   }
   if (sizesIdx >= 0) body[sizesIdx] = body[sizesIdx].replace('__SIZEOVR__', '{' + Object.keys(sizeOver).map(function (k) { return jsq(k) + ' : ' + sizeOver[k]; }).join(', ') + '}');
   (function () { var all = body.join('\n') + '\n' + params.join('\n'); var re = /((?:[A-Za-z_]\w*::)+)(?=[A-Za-z_])/g, m; while ((m = re.exec(all)) !== null) usedNs[m[1]] = true; })();
@@ -3693,7 +3703,7 @@ function generate(opts) {
   // round 54j_d: named lines / points of a redrawn sketch are looked up through FN_skEnt (the sketch's wireOp step first)
   if (needMcPlane) { code.push(''); FS_MCPLANE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needMcMoved) { code.push(''); FS_MCMOVED.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
-  if (sizePlan) { code.push(''); (sizePlan.groups.some(function (g) { return g.dep; }) ? FS_SIZES_DEP : FS_SIZES).forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (sizePlan) { code.push(''); (sizePlan.groups.some(function (g) { return g.dep; }) ? FS_SIZES_DEP : FS_SIZES).forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); if (varValueLines.length) { code.push(''); varValueLines.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); } }
   if (needFollow) { code.push(''); FS_FOLLOW.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needProfile) { code.push(''); FS_PROFILE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needOpenEdge || body.join('\n').indexOf('FN_skEnt(') >= 0) { code.push(''); FS_SKENT.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
