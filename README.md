@@ -132,7 +132,7 @@ Register the OAuth application on the **company** account, not under My Account.
 
 - One preset is one custom feature. Insert posts that one feature. The preset finds its room in the job's Job Settings.
 - Packs are Feature Studio tabs in the presets document, at most 5 presets each. Save writes the pack, versions the document, and reads that version's tabs.
-- The shop Preset Maker (`preset_core.js`, sha256 `335e81ea…`) is vendored in `preset-core/`. `node scripts/sync-preset-core.mjs <cabtest/app/src>` is how a newer copy replaces it. Save and Insert refuse if that fingerprint no longer matches.
+- The shop Preset Maker (`preset_core.js`, sha256 `b050aff0…`) is vendored in `preset-core/`. `node scripts/sync-preset-core.mjs <cabtest/app/src>` is how a newer copy replaces it. Save and Insert refuse if that fingerprint no longer matches.
 - Tool tab names are matched from `preset_tables.json` (`02 Cabinet Shape`, and the rest) onto the tabs of `TOOLS_DOCUMENT_ID`.
 
 ## API calls

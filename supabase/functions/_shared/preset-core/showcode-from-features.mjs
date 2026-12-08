@@ -3,6 +3,8 @@
  * Same layout as scripts/json_to_showcode.py, which is the reference converter.
  */
 
+import core from "./preset_core.mjs";
+
 const UNIT = { in: "inch", mm: "millimeter", cm: "centimeter", m: "meter", ft: "foot", deg: "degree", rad: "radian", yd: "yard" };
 
 function formula(ex) {
@@ -62,12 +64,18 @@ function paramText(recorder, parameter) {
   return null;
 }
 
-function sketchCalls(feature) {
+/**
+ * `worked` = what core.solveVariableSketches made of this sketch (or undefined). A sketch whose dimensions are tied to variables (#Height) is
+ * written at the variables' saved values, not at the size it was last drawn (Onshape keeps the drawing as it was when the dimension last moved it),
+ * and one comment line carries how each size follows the variables.
+ */
+function sketchCalls(feature, worked) {
   const entities = {};
   for (const entity of feature.entities || []) {
     if (String(entity.geometry?.btType || "").startsWith("BTCurveGeometryLine")) entities[entity.entityId] = entity;
   }
   const ends = (entity) => {
+    if (worked?.ends?.[entity.entityId]) return worked.ends[entity.entityId];
     const geometry = entity.geometry;
     const start = entity.startParam;
     const end = entity.endParam;
@@ -119,6 +127,7 @@ function sketchCalls(feature) {
       out.push(`skPoint(sketch, "${entity.entityId}", { "position" : ${vector([entity.x, entity.y])} });`);
     }
   }
+  if (worked?.model) out.push(`// preset-size-model ${JSON.stringify(worked.model)}`);
   out.push("skSolve(sketch);");
   return out.join("\n");
 }
@@ -128,7 +137,7 @@ function trim(value) {
   return String(Number(text));
 }
 
-function featureCall(feature, recorder) {
+function featureCall(feature, recorder, worked) {
   if (feature.featureType === "assignVariable") {
     const byId = Object.fromEntries((feature.parameters || []).map((parameter) => [parameter.parameterId, parameter]));
     const kind = byId.variableType?.value || "LENGTH";
@@ -146,7 +155,7 @@ function featureCall(feature, recorder) {
   }
   if (feature.featureType === "newSketch") {
     const plane = feature.parameters?.[0]?.queries ? queryVar(recorder, feature.parameters[0]) : "qUnion([])";
-    return `var sketch = newSketch(context, id + "${feature.featureId}", { "sketchPlane" : ${plane}, "disableImprinting" : false });\n${sketchCalls(feature)}`;
+    return `var sketch = newSketch(context, id + "${feature.featureId}", { "sketchPlane" : ${plane}, "disableImprinting" : false });\n${sketchCalls(feature, worked)}`;
   }
   const fields = [];
   for (const parameter of feature.parameters || []) {
@@ -227,9 +236,15 @@ export function featuresToShow(features, { featureStates = null } = {}) {
     "        annotation { 'unused' : true }",
     "        var features = {};",
   );
+  let solved = { sketches: {} };
+  try {
+    solved = core.solveVariableSketches(list);
+  } catch {
+    // a sketch that cannot be worked out again is written as it was drawn
+  }
   for (const feature of list) {
     const recorder = { qv: [], n: 0 };
-    const call = featureCall(feature, recorder);
+    const call = featureCall(feature, recorder, solved.sketches[feature.featureId]);
     const subs = [];
     for (const sub of feature.subFeatures || []) {
       if (sub.featureType !== "mateConnector" && !String(sub.name || "").startsWith("Mate")) continue;
