@@ -32,16 +32,13 @@ export function isApproved(user, rows, envList = []) {
 }
 
 /**
- * Test-channel saves may only land in a library tab whose name starts
- * with TEST, so a test panel cannot overwrite a live category mid-job.
+ * Presets are written only into the presets document (one setting).
+ * A request that names a different document is refused before any write.
  */
-export function assertSaveTarget({ channel, categoryName }) {
-  if (channel !== "test") return { ok: true };
-  const name = String(categoryName || "");
-  if (/^TEST(\b|[\s_/-])/i.test(name)) return { ok: true };
+export function assertSaveTarget({ documentId, presetsDocumentId }) {
+  if (!documentId || documentId === presetsDocumentId) return { ok: true };
   return {
     ok: false,
-    error:
-      "The test panel can only save into a library tab whose name starts with TEST. Create a tab such as \"TEST Kitchen Base\" or use the live panel.",
+    error: "Presets are saved into the presets document. This save was aimed at a different document.",
   };
 }

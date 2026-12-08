@@ -1,0 +1,35 @@
+{
+  "stdVersion": 2678,
+  "featureTabs": {
+    "cabinetJobSettings": "01 Job Settings",
+    "cabinetShape": "02 Cabinet Shape",
+    "cabinetObstacle": "03 Obstacle",
+    "cabinetFaceFrame": "04 Face Frame",
+    "cabinetMidStile": "05 Mid Stile/Rail",
+    "cabinetInterior": "06 Interior",
+    "cabinetRemove": "07 Remove/Split",
+    "cabinetPanel": "08 Panel",
+    "cabinetCustomPart": "09 Add Custom Part",
+    "cabinetPocketHole": "10 Pocket Hole",
+    "cabinetDoorOrDrawer": "11 Door/Drawer",
+    "cabinetCncLayout": "12 CNC Layout",
+    "cabinetCountertop": "13 Countertop"
+  },
+  "plainTypes": [
+    "extrude",
+    "transform",
+    "moveFace",
+    "compositePart",
+    "mateConnector",
+    "fillet",
+    "chamfer",
+    "booleanBodies",
+    "deletePart",
+    "shell",
+    "draft",
+    "thicken"
+  ],
+  "derivedTypes": ["derived", "importDerived", "inContext"],
+  "jobTypes": ["cabinetJobSettings", "cabinetCncLayout"],
+  "roomTypes": ["cabinetRoom", "roomPlate"]
+}

@@ -3,8 +3,8 @@ import test from "node:test";
 import { assertSaveTarget, isApproved, parseAllowlistEnv } from "../supabase/functions/_shared/access.mjs";
 import { cacheIsFresh } from "../supabase/functions/_shared/cache-policy.mjs";
 import { decryptString, encryptString } from "../supabase/functions/_shared/crypto-box.mjs";
-import { LIVE_OAUTH_REDIRECT, LIVE_PANEL_URL, TEST_OAUTH_REDIRECT, TEST_PANEL_URL, panelActionUrl } from "../supabase/functions/_shared/constants.mjs";
-import { firstString, planeFacesFromEval, pointFromEval } from "../supabase/functions/_shared/fs-parse.mjs";
+import { DEFAULT_PRESETS_DOCUMENT_ID, LIVE_OAUTH_REDIRECT, LIVE_PANEL_URL, TEST_OAUTH_REDIRECT, TEST_PANEL_URL, panelActionUrl } from "../supabase/functions/_shared/constants.mjs";
+import { firstString } from "../supabase/functions/_shared/fs-parse.mjs";
 import {
   accessExpiryDate,
   assertOnshapeOrigin,
@@ -20,10 +20,11 @@ test("allow list matches email or Onshape user id", () => {
   assert.equal(isApproved({ id: "abc" }, [], parseAllowlistEnv("abc, guest@example.com")), true);
 });
 
-test("test saves only land in a TEST tab", () => {
-  assert.equal(assertSaveTarget({ channel: "test", categoryName: "TEST Kitchen" }).ok, true);
-  assert.equal(assertSaveTarget({ channel: "test", categoryName: "Kitchen Base" }).ok, false);
-  assert.equal(assertSaveTarget({ channel: "live", categoryName: "Kitchen Base" }).ok, true);
+test("saves land in the presets document", () => {
+  const id = DEFAULT_PRESETS_DOCUMENT_ID;
+  assert.equal(assertSaveTarget({ documentId: id, presetsDocumentId: id }).ok, true);
+  assert.equal(assertSaveTarget({ documentId: "aaaaaaaaaaaaaaaaaaaaaaaa", presetsDocumentId: id }).ok, false);
+  assert.equal(assertSaveTarget({ presetsDocumentId: id }).ok, true);
 });
 
 test("cache is fresh only for the same microversion", () => {
@@ -105,18 +106,4 @@ test("feature script eval wrappers unwrap the documented string array", () => {
     btType: "BTFeatureScriptEvalResponse-1859",
     result: payload.result.value,
   }), "JCC");
-  const planes = planeFacesFromEval({
-    result: {
-      btType: "BTFSValueMap",
-      value: {
-        Top: { btType: "BTFSValueArray", value: [{ btType: "BTFSValueString", value: "TOP1" }] },
-        Front: { btType: "BTFSValueString", value: "FRONT1" },
-      },
-    },
-  });
-  assert.equal(planes.Top, "TOP1");
-  assert.equal(planes.Front, "FRONT1");
-  assert.deepEqual(pointFromEval({
-    result: { btType: "BTFSValueMap", value: { x: { btType: "BTFSValueNumber", value: 1 }, y: { btType: "BTFSValueNumber", value: 2 }, z: { btType: "BTFSValueNumber", value: 3 } } },
-  }), { x: 1, y: 2, z: 3 });
 });

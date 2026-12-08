@@ -93,7 +93,7 @@ test("sign-in exchange stores tokens and a user off the allow list cannot save",
     body: {},
   }), deps);
   assert.equal(insert.status, 400);
-  const save = await handleRequest(request("/save", {
+  const save = await handleRequest(request("/preset/save", {
     method: "POST",
     headers: { "x-outback-session": signedIn.sessionToken, origin: "https://elitoutback.github.io" },
     body: {},

@@ -73,39 +73,22 @@ export const api = {
   signOut() {
     return request("/session", { method: "DELETE" });
   },
-  library(refresh = false, documentId) {
-    const params = new URLSearchParams();
-    if (refresh) params.set("refresh", "1");
-    if (documentId) params.set("documentId", documentId);
-    const query = params.toString();
-    return request(`/library${query ? `?${query}` : ""}`);
-  },
-  thumbnail(elementId, cabinetId, documentId) {
-    const params = new URLSearchParams({ elementId, cabinetId });
-    if (documentId) params.set("documentId", documentId);
-    return request(`/library/thumbnail?${params.toString()}`);
-  },
-  drawingTemplates() {
-    return request("/drawing-templates");
-  },
-  job(ctx) {
-    const params = new URLSearchParams({
-      documentId: ctx.documentId,
-      workspaceId: ctx.workspaceId,
-      elementId: ctx.elementId,
-    });
-    return request(`/job?${params.toString()}`);
-  },
-  buildAssemblies(body) {
-    return request("/build-assemblies", { method: "POST", body });
+  library() {
+    return request("/library");
   },
   insert(body) {
     return request("/insert", { method: "POST", body });
   },
   save(body) {
-    return request("/save", { method: "POST", body });
+    return request("/preset/save", { method: "POST", body });
   },
-  updateTools(dryRun) {
-    return request("/library/update-tools", { method: "POST", body: { dryRun } });
+  publish() {
+    return request("/preset/publish", { method: "POST", body: {} });
+  },
+  regenerate(body = {}) {
+    return request("/preset/regenerate", { method: "POST", body });
+  },
+  why(body) {
+    return request("/preset/why", { method: "POST", body });
   },
 };

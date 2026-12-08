@@ -1,8 +1,10 @@
 # Outback Cabinet Library
 
-Right-side Onshape panel for Outback Customs. The shop browses cabinets in the shared **CABINET LIBRARY** document (`ffb2d7d79c6f1acfbfdcffac`), inserts one into the job that is open, and saves a cabinet from a job back into a library tab.
+Right-side Onshape panel for Outback Customs. The shop browses saved cabinet presets, inserts one into the open Part Studio with a single Onshape call, and saves cabinets from a Part Studio back as presets.
 
-The panel is a static site on GitHub Pages. A Supabase Edge Function holds the Onshape OAuth client secret, refreshes tokens, and proxies the Onshape REST API. Each person signs in with their own Onshape account. The library document stays the source of truth. The database only stores sign-in sessions, the allow list, and a cache.
+Presets live in the CABINET LIBRARY document (`ffb2d7d79c6f1acfbfdcffac`) as pack Feature Studios. The tools they import are a saved version of Custom Cabinet Tool (`52b729297d7bedfdf422e4c7`). Browse, search, and the SVG thumbnails do not call Onshape.
+
+The panel is a static site on GitHub Pages. A Supabase Edge Function holds the Onshape OAuth client secret, refreshes tokens, and proxies the Onshape REST API. Each person signs in with their own Onshape account. The database stores sign-in sessions, the allow list, a cache, and the preset registry. It does not delete the older library tables.
 
 | | URL |
 | --- | --- |
@@ -11,14 +13,14 @@ The panel is a static site on GitHub Pages. A Supabase Edge Function holds the O
 | Live OAuth redirect | https://elitoutback.github.io/outback-cabinet-library/oauth/callback.html |
 | Test OAuth redirect | https://elitoutback.github.io/outback-cabinet-library/test/oauth/callback.html |
 
-Shop how-to: [docs/HOW-TO.md](docs/HOW-TO.md). When something breaks: [docs/FIX-IT.md](docs/FIX-IT.md). Why features are copied instead of derived: [docs/INSERT-APPROACH.md](docs/INSERT-APPROACH.md). Behavior that is not confirmed against a live Onshape account: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
+Shop how-to: [docs/HOW-TO.md](docs/HOW-TO.md). When something breaks: [docs/FIX-IT.md](docs/FIX-IT.md). Why insert is one call: [docs/INSERT-APPROACH.md](docs/INSERT-APPROACH.md). What was checked, and what this machine could not vendor: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
 
 ## What Bubba does
 
 Bubba creates the Supabase project in the existing **Outback Customs** org (free plan) and connects GitHub.
 
 1. In the Supabase dashboard, create a project in the Outback Customs org. Pick a US region close to the shop. Copy the project ref (the subdomain of `https://YOUR_PROJECT.supabase.co`).
-2. Open the SQL editor and run [supabase/migrations/001_init.sql](supabase/migrations/001_init.sql). That creates the session, cache, heartbeat, and allow-list tables. Row Level Security is on and there are no policies, so the public anon key cannot read tokens.
+2. Open the SQL editor and run [supabase/migrations/001_init.sql](supabase/migrations/001_init.sql), then [supabase/migrations/002_presets.sql](supabase/migrations/002_presets.sql). 001 creates the session, cache, heartbeat, and allow-list tables. 002 adds `preset_packs`, `presets`, and `preset_events`. It does not drop or delete anything. Row Level Security is on and there are no policies, so the public anon key cannot read tokens.
 3. Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then from this repo:
 
    ```bash
@@ -41,14 +43,15 @@ Bubba creates the Supabase project in the existing **Outback Customs** org (free
 
    | Secret | When to set it |
    | --- | --- |
-   | `LIBRARY_WORKSPACE_ID` | Skip the workspace lookup and pin the library workspace. |
-   | `TOOLS_DOCUMENT_ID` | Feature Studios live in a document other than CABINET LIBRARY. |
-   | `ONSHAPE_API_VERSION` | Default `v10`. The features guide also shows `v9` and `v17` examples. If a call says the version is wrong, set the version Glassworks shows for `addPartStudioFeature`. |
-   | `RETARGET_TOOLS` | Set to `false` to insert cabinets on the tool version they were saved with. |
+   | `PRESETS_DOCUMENT_ID` | Preset packs live somewhere other than CABINET LIBRARY `ffb2d7d79c6f1acfbfdcffac`. `LIBRARY_DOCUMENT_ID` is still read if this is empty. |
+   | `PRESETS_WORKSPACE_ID` | Skip the workspace lookup for that document. |
+   | `TOOLS_DOCUMENT_ID` | Tools live somewhere other than Custom Cabinet Tool `52b729297d7bedfdf422e4c7`. |
+   | `PRESET_PACK_SIZE` | Presets per pack tab. Default 5. |
+   | `ONSHAPE_API_VERSION` | Default `v10`. |
    | `SAVE_ALLOWLIST` | Comma-separated emails or Onshape user ids, used in addition to the table below. |
    | `EXTRA_ORIGINS` | Extra browser origins allowed to call the function, comma-separated. |
 
-5. Add the people who may save cabinets into the library. Anyone who signs in can browse and insert. Only rows in this table, plus the `SAVE_ALLOWLIST` secret, can save.
+5. Add the people who may save and regenerate presets. Anyone who signs in can browse and insert. Only rows in this table, plus the `SAVE_ALLOWLIST` secret, can save, publish, or update presets.
 
    ```sql
    insert into save_allowlist (email, note)
@@ -122,20 +125,27 @@ Register the OAuth application on the **company** account, not under My Account.
    The `{$...}` tokens are the ones documented for the element right panel. Onshape also appends `server`, `companyId`, `userId`, `locale`, and `clientId`. ([Extensions](https://onshape-public.github.io/docs/app-dev/extensions/))
 
 4. Assign the app to the Outback team in Developer settings. Each person still has to click **Sign in** in the panel once and choose Authorize. They can revoke that later under My account → Applications.
-5. Confirm the CABINET LIBRARY document is owned by the company and shared with the people who will use it. Anyone who can open it can browse and insert after they sign in. Saving into the library also requires the allow list Bubba maintains.
-6. After the first real insert, open the new features and confirm the base sketch landed on the point you picked and that Job Settings points at the job's feature, not the library's. The checks in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) are the ones that could not be run without a signed-in Onshape account.
+5. Confirm the presets document and the tools document are shared with the people who will use the panel. Anyone who can open them can browse and insert after they sign in. Saving also requires the allow list.
+6. The live checks in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) are the ones Bubba runs after this change. This repo's tests do not call Onshape.
 
-## Library shape the panel expects
+## Presets
 
-- Category tabs are Part Studios. `Kitchen Base` is a category.
-- Feature Studios named `01 Job Settings` through `13 Countertop` are the tools. They are not categories. If they live in another document, set `TOOLS_DOCUMENT_ID`.
-- Each category tab has one Job Settings feature (name contains "Job Settings", or starts with `01` and contains "setting").
-- A cabinet starts at each top-level sketch. Features after that sketch belong to it until the next sketch. A sketch whose name starts with `+` stays in the previous cabinet.
-- Name the base sketch's back-left point **Back left**. If that point is missing, the panel uses the corner at minimum X and maximum Y. That fallback is an assumption.
+- One preset is one custom feature. Insert posts that one feature. The preset finds its room in the job's Job Settings.
+- Packs are Feature Studio tabs in the presets document, at most 5 presets each. Save writes the pack, versions the document, and reads that version's tabs.
+- The shop Preset Maker (`preset_core.js`) is the generator. `node scripts/sync-preset-core.mjs <cabtest/app/src>` copies it in. Until that copy matches the shop fingerprint, Save and Insert refuse and write nothing.
+- Tool tab names are matched from `preset_tables.json` (`02 Cabinet Shape`, and the rest) onto the tabs of `TOOLS_DOCUMENT_ID`.
 
 ## API calls
 
-The cache is reused until the library document's microversion changes. A warm browse is one `currentmicroversion` read. A refresh is one elements call plus one features call per Part Studio tab. Thumbnails are loaded when a card is shown and then stored. There is no documented call that adds several features at once; the working body is one `feature` object per POST ([features guide](https://onshape-public.github.io/docs/api-adv/featureaccess/), and [forum 26720](https://forum.onshape.com/discussion/26720/how-to-use-the-api-to-execute-a-featurescript-to-create-a-custom-feature)). An insert therefore posts once per feature.
+| Action | Onshape calls |
+| --- | --- |
+| Browse, search, thumbnails, first library load | 0 |
+| Insert one preset | 1 (`POST .../features`) |
+| Why? | 1 |
+| Save one or more cabinets from one Part Studio into a pack that has room | 4 (features, write pack, version, version tabs) |
+| Save when a new pack tab is needed | 5 |
+| Save with a cold tools cache | 4 plus up to 2 |
+| Update presets | one write per pack, plus one version, plus one tabs read, plus up to 2 to notice the new tools version |
 
 ## Local checks
 
@@ -143,6 +153,6 @@ The cache is reused until the library document's microversion changes. A warm br
 npm test
 ```
 
-`npm test` covers grouping, placement, OAuth body encoding, the allow list, cache freshness, and the sign-in routes with a fake database. It does not call Onshape.
+`npm test` covers preset insert, save, packs, grouping, the show-code adapter, regenerate, the library, the core fingerprint, OAuth, the allow list, and folders. It does not call Onshape.
 
 To preview the panel, copy `frontend/config.example.js` to `frontend/config.js`, fill in the Supabase URL and anon key, and serve the `frontend` folder. The Onshape iframe will not be present, so picking a point will not work outside Onshape.
