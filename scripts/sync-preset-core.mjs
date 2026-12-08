@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const outDir = path.join(root, "supabase/functions/_shared/preset-core");
-const SHOP_CORE = "335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183";
+const SHOP_CORE = "b050aff0cd09b1f337f6243346f49a40f0ef7f3be042f17d99efbd3bf6f64f53";
 const SHOP_TABLES = "4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33";
 
 const sourceDir = process.argv[2];

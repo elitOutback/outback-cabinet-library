@@ -1,6 +1,6 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: 335e81ea950c8bcf83986a6730e7cbd7394b92bc83958b4206a9ea33803ba183
+source-sha256: b050aff0cd09b1f337f6243346f49a40f0ef7f3be042f17d99efbd3bf6f64f53
 tables-sha256: 4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
@@ -391,9 +391,12 @@ function readSketch(block, out) {
   }
   // the guess may be declared before the newSketch call inside this block (not in "rest"): look at the whole block for the names too
   var raw = rest.slice(0, cut).trim();
+  // round 55vars: the converter writes how each size of this sketch follows the variables as one comment line; it is read here and not copied on
+  var sizeModel = null;
+  raw = raw.replace(/^[ \t]*\/\/ preset-size-model (\{.*\})[ \t]*\r?\n?/m, function (w, js) { try { sizeModel = JSON.parse(js); } catch (er) { sizeModel = null; } return ''; });
   var kg = keepSolverGuess(raw, (out && out.guesses) || {});
   var geom = kg.body.match(/\bsk(?:LineSegment|Rectangle|Circle|Arc|EllipticalArc|Ellipse|Point|Polyline|Spline|Fit|Text|Image|Intersect|Use|Pattern)\w*\s*\(/g) || [];
-  var sk = { varName: m[1], opts: opts, planeText: planeEntry ? planeEntry.value : '', body: kg.body, hasGeom: geom.length > 0, guessDecls: kg.decls, guessMissing: kg.missing };
+  var sk = { varName: m[1], opts: opts, planeText: planeEntry ? planeEntry.value : '', body: kg.body, hasGeom: geom.length > 0, guessDecls: kg.decls, guessMissing: kg.missing, sizeModel: sizeModel };
   sk.geometry = sketchGeometry(sk);
   return sk;
 }
@@ -635,6 +638,9 @@ function variableRows(f, rows) {
   });
   if (nameRow) nameRow.hidden = false;
   if (valRow) f.varValueKey = valRow.key;
+  // round 55vars: a Variable with a plain value (Height 40 in, Panel 30) comes through as a box on the preset that starts at the saved value; the
+  // page's tick can turn it off. A formula (MidHeight = Panel==30 ? ...) stays a formula and follows the boxes it reads.
+  if (valRow && (valRow.kind === 'length' || valRow.kind === 'angle' || valRow.kind === 'number' || valRow.kind === 'int') && (valRow.expose === null || valRow.expose === undefined)) valRow.expose = true;
 }
 // the tool's own default for this value (from the tool's dialog spec): isDefault true / false / null (not known), defText = what to write to go back to it
 function setDefault(row, f, tables) {
@@ -939,16 +945,234 @@ function levelsOf(vals) { // distinct positions (1/1000 mm), the anchor (end nea
   var d = u.map(function (v) { return Math.abs(v - anchor); }).sort(function (a, b) { return a - b; });
   return { anchor: anchor, sign: sign, d: d };
 }
+// ---------- round 55vars: sketches whose sizes come from variables (Height, MidHeight ...) ----------
+// The features JSON keeps the lines of a sketch as they were last drawn. The sketch's own dimensions ("#Height") move them when a variable is set,
+// so the saved drawing can be stale (Steps: drawn 33 in tall, Height 40 in). solveVariableSketches() reads the Variable features in order, works
+// each sketch that has a dimension tied to a variable out again at the variables' saved values (a small constraint solver: straight lines, with
+// coincident / horizontal / vertical / parallel / perpendicular / equal / length / distance), and works out how every size of the sketch follows each
+// variable (a size model the preset uses when a variable's box is changed). Nothing it cannot work out is guessed: the sketch then stays as drawn.
+var VS_UNIT = { 'in': 0.0254, inch: 0.0254, mm: 0.001, cm: 0.01, m: 1, ft: 0.3048, foot: 0.3048, yd: 0.9144, deg: Math.PI / 180, degree: Math.PI / 180, rad: 1 };
+function vsEval(expr, env) { // Onshape expression text -> number (metres / radians / plain number) or null
+  var s = String(expr == null ? '' : expr).trim();
+  if (!s || /[^0-9A-Za-z_#.\s+\-*\/()?:=!<>&|]/.test(s) || /(^|[^=!<>])=([^=]|$)/.test(s)) return null;
+  var js = s.replace(/#([A-Za-z_]\w*)/g, function (m, n) { return 'V(' + JSON.stringify(n) + ')'; })
+    .replace(/(^|[^\w."])(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)\s*(in|inch|mm|cm|ft|foot|yd|deg|degree|rad|m)\b/g, function (m, pre, num, u) { return pre + '(' + num + '*' + VS_UNIT[u] + ')'; });
+  if (/[A-Za-z_]/.test(js.replace(/V\("[^"]*"\)/g, '').replace(/\d[eE][-+]?\d/g, '0'))) return null;
+  try {
+    var r = new Function('V', '"use strict"; return (' + js + ');')(function (n) { var v = env[n]; if (typeof v !== 'number' || !isFinite(v)) throw new Error('unknown ' + n); return v; });
+    return typeof r === 'number' && isFinite(r) ? r : null;
+  } catch (er) { return null; }
+}
+function vsParam(feature, id) { var ps = feature.parameters || []; for (var i = 0; i < ps.length; i++) if (ps[i].parameterId === id) return ps[i]; return null; }
+function vsVarOf(feature, env) { // an assignVariable feature -> { name, type, value } (value null when it cannot be worked out)
+  var nm = vsParam(feature, 'name'), tp = vsParam(feature, 'variableType'), kind = (tp && tp.value) || 'LENGTH';
+  if (!nm || typeof nm.value !== 'string') return null;
+  var vp = vsParam(feature, { LENGTH: 'lengthValue', ANGLE: 'angleValue', NUMBER: 'numberValue', ANY: 'anyValue' }[kind] || 'anyValue');
+  return { name: nm.value, type: kind, value: vp ? vsEval(vp.expression, env) : null };
+}
+function vsSolveLinear(A, b, n) { // Gaussian elimination with partial pivoting; A is n x n (rows are arrays)
+  var M = A.map(function (r, i) { return r.slice().concat([b[i]]); });
+  for (var c = 0; c < n; c++) {
+    var p = c;
+    for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-300) return null;
+    var t = M[c]; M[c] = M[p]; M[p] = t;
+    for (var r2 = c + 1; r2 < n; r2++) { var f = M[r2][c] / M[c][c]; if (f) for (var k = c; k <= n; k++) M[r2][k] -= f * M[c][k]; }
+  }
+  var x = new Array(n);
+  for (var i = n - 1; i >= 0; i--) { var s = M[i][n]; for (var j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+  return x;
+}
+function vsLM(F, x0) { // Levenberg-Marquardt from x0: the solution nearest the drawing (the damping makes every step as small as it can be)
+  var n = x0.length, x = x0.slice(), r = F(x), mu = 1e-6, norm = function (v) { return v.reduce(function (a, b) { return a + b * b; }, 0); }, c = norm(r);
+  var worst = function (v) { return v.reduce(function (a, b) { return Math.max(a, Math.abs(b)); }, 0); };
+  for (var it = 0; it < 300 && worst(r) > 1e-13; it++) {
+    var J = [], h = 1e-7, j, i;
+    for (j = 0; j < n; j++) { var xp = x.slice(); xp[j] += h; var rp = F(xp); J.push(rp.map(function (v, k) { return (v - r[k]) / h; })); } // J[j][k] = d r_k / d x_j
+    var A = [], g = [];
+    for (i = 0; i < n; i++) { A.push(new Array(n)); g.push(0); for (var k = 0; k < r.length; k++) g[i] -= J[i][k] * r[k]; }
+    for (i = 0; i < n; i++) for (j = i; j < n; j++) { var s = 0; for (var k2 = 0; k2 < r.length; k2++) s += J[i][k2] * J[j][k2]; A[i][j] = s; A[j][i] = s; }
+    var done = false;
+    for (var tries = 0; tries < 30 && !done; tries++) {
+      var B = A.map(function (row, ri) { var cp = row.slice(); cp[ri] += mu; return cp; }), d = vsSolveLinear(B, g, n);
+      if (d) { var xn = x.map(function (v, q) { return v + d[q]; }), rn = F(xn), cn = norm(rn); if (cn < c) { x = xn; r = rn; c = cn; mu = Math.max(mu / 10, 1e-15); done = true; continue; } }
+      mu *= 10;
+    }
+    if (!done) break;
+  }
+  return { x: x, ok: worst(r) < 1e-9 };
+}
+// one sketch feature (features JSON) -> { ok, why, ids, x0 (as drawn), build(env) -> { F, bad }, ends(x) } or { ok: false, why }
+function vsProblem(feature) {
+  var ids = [], x0 = [], idx = {};
+  var ents = feature.entities || [];
+  for (var e = 0; e < ents.length; e++) {
+    var en = ents[e], g = en.geometry || {};
+    if (String(g.btType || '').indexOf('BTCurveGeometryLine') !== 0) return { ok: false, why: 'it has a ' + (/Circle/.test(g.btType || '') ? 'circle or arc' : 'point or curve') + ' (only straight lines follow variables)' };
+    idx[en.entityId] = ids.length; ids.push(en.entityId);
+    x0.push(g.pntX + g.dirX * en.startParam, g.pntY + g.dirY * en.startParam, g.pntX + g.dirX * en.endParam, g.pntY + g.dirY * en.endParam);
+  }
+  if (!ids.length) return { ok: false, why: 'it has no lines' };
+  if (ids.length > 150) return { ok: false, why: 'it has more than 150 lines (too many to work out again)' };
+  var P = function (x, ref) { var m = /^(.*)\.(start|end)$/.exec(ref || ''), li = m ? idx[m[1]] : undefined; if (li === undefined) return null; var o = li * 4 + (m[2] === 'end' ? 2 : 0); return [x[o], x[o + 1], o]; };
+  var L = function (x, ref) { var li = idx[ref]; if (li === undefined) return null; var o = li * 4; return [x[o], x[o + 1], x[o + 2], x[o + 3], o]; };
+  var cons = feature.constraints || [], why = '', specs = [];
+  cons.forEach(function (c) {
+    if (why) return;
+    var pm = {}; (c.parameters || []).forEach(function (p) { pm[p.parameterId] = p; });
+    var has = function (k) { return pm[k] && (pm[k].queries ? pm[k].queries.length > 0 : true); };
+    var sv = function (k) { return pm[k] && typeof pm[k].value === 'string' ? pm[k].value : null; };
+    var ty = c.constraintType, a = sv('localFirst'), b = sv('localSecond'), extA = has('externalFirst'), extB = has('externalSecond');
+    var spec = { ty: ty, a: a, b: b, ext: extA || extB, dim: pm.length && pm.length.expression != null ? pm.length.expression : null, dir: pm.direction ? pm.direction.value : null, iv: null };
+    if (['COINCIDENT', 'HORIZONTAL', 'VERTICAL', 'PARALLEL', 'PERPENDICULAR', 'EQUAL', 'LENGTH', 'DISTANCE'].indexOf(ty) < 0) { why = 'a ' + String(ty).toLowerCase() + ' constraint is not handled'; return; }
+    if (ty === 'DISTANCE' && pm.direction && pm.direction.value !== 'MINIMUM') { why = 'a distance dimension that is not the shortest distance is not handled'; return; }
+    var isPt = function (r) { return /\.(start|end)$/.test(r || ''); }, known = function (r) { return !!(isPt(r) ? P(x0, r) : L(x0, r)); };
+    [a, b].forEach(function (r) { if (r && !known(r)) why = why || 'it ties to something it cannot find (' + r + ')'; });
+    if (why) return;
+    if (spec.ext && !(ty === 'COINCIDENT' || ty === 'HORIZONTAL' || ty === 'VERTICAL')) { why = 'a ' + String(ty).toLowerCase() + ' constraint tied to something outside the sketch is not handled'; return; }
+    if (spec.ext && !((a && isPt(a)) || (b && isPt(b)))) { why = 'a constraint tied to something outside the sketch on a line is not handled'; return; }
+    specs.push(spec);
+  });
+  if (why) return { ok: false, why: why };
+  var dist = function (spec, x) { // signed distance used by DISTANCE: line to line / point to line / point to point
+    var la = L(x, spec.a), lb = L(x, spec.b), pa = P(x, spec.a), pb = P(x, spec.b);
+    if (la && lb) { var dx = la[2] - la[0], dy = la[3] - la[1], len = Math.hypot(dx, dy) || 1e-12; return ((lb[0] - la[0]) * dy - (lb[1] - la[1]) * dx) / len; }
+    if (la && pb) { var dx2 = la[2] - la[0], dy2 = la[3] - la[1], l2 = Math.hypot(dx2, dy2) || 1e-12; return ((pb[0] - la[0]) * dy2 - (pb[1] - la[1]) * dx2) / l2; }
+    if (pa && lb) { var dx3 = lb[2] - lb[0], dy3 = lb[3] - lb[1], l3 = Math.hypot(dx3, dy3) || 1e-12; return ((pa[0] - lb[0]) * dy3 - (pa[1] - lb[1]) * dx3) / l3; }
+    if (pa && pb) return Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+    return 0;
+  };
+  specs.forEach(function (s) { if (s.ty === 'DISTANCE') { var d0 = dist(s, x0); s.iv = d0 < 0 ? -1 : 1; } });
+  function build(env) {
+    var vals = [], bad = '';
+    specs.forEach(function (s) { if (s.dim !== null && (s.ty === 'LENGTH' || s.ty === 'DISTANCE')) { var v = vsEval(s.dim, env); if (v === null) bad = bad || ('a dimension (' + s.dim + ') cannot be worked out'); vals.push(v); } else vals.push(null); });
+    var F = function (x) {
+      var r = [];
+      specs.forEach(function (s, si) {
+        var pa = P(x, s.a), pb = P(x, s.b), la = L(x, s.a), lb = L(x, s.b);
+        var pa0 = P(x0, s.a), pb0 = P(x0, s.b);
+        switch (s.ty) {
+          case 'COINCIDENT':
+            if (s.ext) { var q = pa || pb, q0 = pa ? pa0 : pb0; r.push(q[0] - q0[0], q[1] - q0[1]); }
+            else r.push(pa[0] - pb[0], pa[1] - pb[1]);
+            break;
+          case 'HORIZONTAL': case 'VERTICAL': {
+            var k = s.ty === 'HORIZONTAL' ? 1 : 0;
+            if (s.ext) { var q2 = pa || pb, q20 = pa ? pa0 : pb0; r.push(q2[k] - q20[k]); }
+            else if (la && !lb) r.push(la[k] - la[k + 2]);
+            else if (pa && pb) r.push(pa[k] - pb[k]);
+            else r.push(0);
+            break; }
+          case 'PARALLEL': r.push(((la[2] - la[0]) * (lb[3] - lb[1]) - (la[3] - la[1]) * (lb[2] - lb[0])) / (Math.hypot(la[2] - la[0], la[3] - la[1]) * Math.hypot(lb[2] - lb[0], lb[3] - lb[1]) || 1)); break;
+          case 'PERPENDICULAR': r.push(((la[2] - la[0]) * (lb[2] - lb[0]) + (la[3] - la[1]) * (lb[3] - lb[1])) / (Math.hypot(la[2] - la[0], la[3] - la[1]) * Math.hypot(lb[2] - lb[0], lb[3] - lb[1]) || 1)); break;
+          case 'EQUAL': r.push(Math.hypot(la[2] - la[0], la[3] - la[1]) - Math.hypot(lb[2] - lb[0], lb[3] - lb[1])); break;
+          case 'LENGTH': r.push(Math.hypot(la[2] - la[0], la[3] - la[1]) - Math.abs(vals[si] === null ? 0 : vals[si])); break;
+          case 'DISTANCE': r.push((s.iv < 0 && (la || lb) ? -1 : 1) * dist(s, x) - Math.abs(vals[si] === null ? 0 : vals[si]));
+            // a distance from one line to another is a distance between parallel lines (Onshape keeps them parallel)
+            if (la && lb) r.push(((la[2] - la[0]) * (lb[3] - lb[1]) - (la[3] - la[1]) * (lb[2] - lb[0])) / (Math.hypot(la[2] - la[0], la[3] - la[1]) * Math.hypot(lb[2] - lb[0], lb[3] - lb[1]) || 1));
+            break;
+          default: break;
+        }
+      });
+      return r;
+    };
+    return { F: F, bad: bad };
+  }
+  var hasVarDim = specs.some(function (s) { return s.dim !== null && /#/.test(s.dim); });
+  var names = {};
+  specs.forEach(function (s) { if (s.dim !== null) (String(s.dim).match(/#([A-Za-z_]\w*)/g) || []).forEach(function (m) { names[m.slice(1)] = true; }); });
+  return { ok: true, ids: ids, x0: x0, build: build, hasVarDim: hasVarDim, varNames: Object.keys(names) };
+}
+function vsLevelsOf(x) { // [u levels, v levels] exactly as the size plan reads them (every line end)
+  var us = [], vs = [];
+  for (var i = 0; i < x.length; i += 2) { us.push(x[i]); vs.push(x[i + 1]); }
+  return { u: levelsOf(us), v: levelsOf(vs) };
+}
+// features JSON (array) -> { sketches: { featureId: { ok, why, changed, ends: { entityId: [[x, y], [x, y]] }, model } }, vars: { name: value }, notes }
+function solveVariableSketches(features) {
+  var env = {}, types = {}, out = { sketches: {}, notes: [] };
+  (features || []).forEach(function (f) {
+    if (!f || f.suppressed) return;
+    if (f.featureType === 'assignVariable') {
+      var v = vsVarOf(f, env);
+      if (v) { if (v.value === null) delete env[v.name]; else env[v.name] = v.value; types[v.name] = v.type; }
+      return;
+    }
+    if (f.featureType !== 'newSketch' || !(f.constraints || []).length) return;
+    var pr = vsProblem(f);
+    if (!pr.ok) { if (/follow|handled|find|lines|work out/.test(pr.why) && (f.constraints || []).some(function (c) { return (c.parameters || []).some(function (p) { return /#/.test(p.expression || ''); }); })) out.notes.push(f.name + ': ' + pr.why + ', so it stays as drawn.'); return; }
+    if (!pr.hasVarDim) return;
+    var miss = pr.varNames.filter(function (n) { return env[n] === undefined; });
+    if (miss.length) { out.notes.push(f.name + ': its size follows ' + miss.map(function (n) { return '#' + n; }).join(', ') + ', which is not set by a Variable feature above it, so it stays as drawn.'); return; }
+    var base = pr.build(env);
+    if (base.bad) { out.notes.push(f.name + ': ' + base.bad + ', so it stays as drawn.'); return; }
+    var r0 = base.F(pr.x0), worst0 = r0.reduce(function (a, b) { return Math.max(a, Math.abs(b)); }, 0), x = pr.x0, changed = false;
+    if (worst0 > 1e-9) {
+      var sol = vsLM(base.F, pr.x0);
+      if (!sol.ok) { out.notes.push(f.name + ': the sketch could not be worked out at the variables\' values, so it stays as drawn.'); return; }
+      x = sol.x; changed = true;
+    }
+    // how each size follows each variable: solve again with the variable a little bigger (the sketch's equations are straight lines: this is exact)
+    var model = { x: [], y: [] }, lv0 = vsLevelsOf(x), step = 0.001, okModel = true;
+    var modelTerms = { x: lv0.u.d.map(function () { return []; }), y: lv0.v.d.map(function () { return []; }) };
+    pr.varNames.forEach(function (n) {
+      if (!okModel) return;
+      if (types[n] === 'NUMBER' || types[n] === 'ANY') { okModel = false; out.notes.push(f.name + ': it follows the number variable #' + n + ' (a plain number, not a length); a size box for that one does not move its in-between sizes.'); return; }
+      var env2 = {}; Object.keys(env).forEach(function (k) { env2[k] = env[k]; }); env2[n] = env[n] + step;
+      var b2 = pr.build(env2), s2 = vsLM(b2.F, x);
+      if (!s2.ok) { okModel = false; return; }
+      var lv2 = vsLevelsOf(s2.x);
+      if (lv2.u.d.length !== lv0.u.d.length || lv2.v.d.length !== lv0.v.d.length) { okModel = false; return; }
+      [['x', lv0.u, lv2.u], ['y', lv0.v, lv2.v]].forEach(function (ax) {
+        ax[1].d.forEach(function (d, k) { var c = (ax[2].d[k] - d) / step; if (k > 0 && Math.abs(c) > 1e-7) modelTerms[ax[0]][k].push([n, Math.round(c * 1e9) / 1e9, env[n]]); });
+      });
+    });
+    var ends = {};
+    var snap = function (v) { return Math.round(v * 1e10) / 1e10 + 0; }; // 0.1 nanometre: no -3.9e-17 noise
+    pr.ids.forEach(function (id, i) { ends[id] = [[snap(x[i * 4]), snap(x[i * 4 + 1])], [snap(x[i * 4 + 2]), snap(x[i * 4 + 3])]]; });
+    out.sketches[f.featureId] = { ok: true, changed: changed, ends: ends, model: okModel ? { x: lv0.u.d.map(function (d, k) { return { d: d, t: modelTerms.x[k] }; }), y: lv0.v.d.map(function (d, k) { return { d: d, t: modelTerms.y[k] }; }) } : null };
+  });
+  out.vars = env;
+  return out;
+}
+
+// round 55vars: the saved value of a Variable feature as the expression text Onshape keeps ("40 in", "#Panel==30?16.25in:17.125in", "30"); null when not readable
+function varExprOf(f) {
+  var e = (f.entries || []).filter(function (en) { return en.key === f.varValueKey; })[0];
+  if (!e) return null;
+  var t = String(e.value).trim(), m = /'expression'\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(t);
+  if (m) return m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  return /^-?[\d.]+(?:[eE][-+]?\d+)?$/.test(t) ? t : null;
+}
+function varIsLength(f) { var e = (f.entries || []).filter(function (en) { return en.key === 'variableType'; })[0]; return !!(e && /\bLENGTH\b/.test(e.value)); }
+var FS_UNITNAME = { 'in': 'inch', inch: 'inch', mm: 'millimeter', cm: 'centimeter', m: 'meter', ft: 'foot', foot: 'foot', yd: 'yard', deg: 'degree', degree: 'degree', rad: 'radian' };
+// an Onshape variable expression ("#Panel==30?16.25in:17.125in") -> FeatureScript text; resolve(name) gives the text for #name (or null: not known)
+function vsToFs(expr, resolve) {
+  var s = String(expr == null ? '' : expr).trim(), bad = false, refs = [];
+  if (!s || /[^0-9A-Za-z_#.\s+\-*\/()?:=!<>&|]/.test(s) || /(^|[^=!<>])=([^=]|$)/.test(s)) return null;
+  var t = s.replace(/#([A-Za-z_]\w*)/g, function (m, n) { var r = resolve(n); if (r === null || r === undefined) bad = true; refs.push('(' + r + ')'); return '@' + (refs.length - 1) + '@'; });
+  t = t.replace(/(^|[^\w."@])(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)\s*(in|inch|mm|cm|ft|foot|yd|deg|degree|rad|m)\b/g, function (m, pre, num, u) { return pre + '(' + num + ' * ' + FS_UNITNAME[u] + ')'; });
+  if (bad || /[A-Za-z_]/.test(t.replace(/@\d+@/g, '').replace(/\d[eE][-+]?\d/g, '0').replace(/\b(inch|millimeter|centimeter|foot|yard|degree|radian|meter)\b/g, ''))) return null;
+  return t.replace(/@(\d+)@/g, function (m, i) { return refs[Number(i)]; }).replace(/\s*(==|!=|<=|>=|&&|\|\|)\s*/g, ' $1 ').replace(/\s*\?\s*/g, ' ? ').replace(/\s*:\s*/g, ' : ');
+}
 // plan the variables for the plan sketch (and the side profile sketch, when there is one): { sketches: { fid: {...} }, groups: [...], notes }
 function planSizeVars(planX, profX) {
   var res = { sketches: {}, groups: [], notes: [] };
-  function axis(lv, overall, inner) {
+  function axis(lv, overall, inner, mdl) {
     var names = lv.d.map(function (x, i) { return i === 0 ? null : (i === lv.d.length - 1 ? overall : inner + i); });
-    return { anchor: lv.anchor, sign: lv.sign, d: lv.d, names: names };
+    // round 55vars: how each size follows the variables (worked out when the cabinet was saved), when it matches the levels read here
+    var dep = null;
+    if (mdl && mdl.length === lv.d.length && mdl.every(function (m, i) { return Math.abs(m.d - lv.d[i]) < 1e-6; })) {
+      dep = mdl.map(function (m, i) { return i === 0 || i === lv.d.length - 1 ? [] : (m.t || []); });
+      if (!dep.some(function (t) { return t.length; })) dep = null;
+    }
+    return { anchor: lv.anchor, sign: lv.sign, d: lv.d, names: names, dep: dep };
   }
   function addGroup(ax) {
     if (ax.d.length < 2) return;
-    res.groups.push({ names: ax.names.slice(1), base: ax.d.slice(1) });
+    var g = { names: ax.names.slice(1), base: ax.d.slice(1) };
+    if (ax.dep) g.dep = ax.dep.slice(1);
+    res.groups.push(g);
   }
   function prep(x) {
     var se = sizeEntities(x.f.sketch);
@@ -959,7 +1183,7 @@ function planSizeVars(planX, profX) {
   }
   var pl = planX ? prep(planX) : null, planW = null, planD = null;
   if (pl) {
-    var ax = axis(pl.lu, 'width', 'width'), ay = axis(pl.lv, 'depth', 'depth');
+    var plM = planX.f.sketch.sizeModel, ax = axis(pl.lu, 'width', 'width', plM && plM.x), ay = axis(pl.lv, 'depth', 'depth', plM && plM.y);
     planW = ax.d[ax.d.length - 1]; planD = ay.d[ay.d.length - 1];
     addGroup(ax); addGroup(ay);
     res.sketches[planX.f.fid] = { x: planX, ents: pl.se.ents, ax: ax, ay: ay, role: 'plan' };
@@ -969,7 +1193,7 @@ function planSizeVars(planX, profX) {
     var wu = pr.lu.d[pr.lu.d.length - 1], over = 'profileWidth';
     if (planW !== null && Math.abs(wu - planW) < 1e-6) over = 'width';
     else if (planD !== null && Math.abs(wu - planD) < 1e-6) over = 'depth';
-    var bx = axis(pr.lu, over, 'run'), by = axis(pr.lv, 'height', 'height');
+    var prM = profX.f.sketch.sizeModel, bx = axis(pr.lu, over, 'run', prM && prM.x), by = axis(pr.lv, 'height', 'height', prM && prM.y);
     addGroup(bx); addGroup(by);
     res.sketches[profX.f.fid] = { x: profX, ents: pr.se.ents, ax: bx, ay: by, role: 'profile', shares: over };
   }
@@ -1913,6 +2137,39 @@ var FS_SIZES = [
  "    return out;",
  "}"
 ];
+// round 55vars: the same helpers, with sizes in between that follow variables (used only when the saved sketch's dimensions tie them to one)
+var FS_SIZES_DEP = (function () {
+  var out = [];
+  FS_SIZES.forEach(function (l) {
+    if (l.indexOf('function FN_sizes(') === 0) {
+      out.push('// round 55vars: a size in between that follows variables: its drawn size plus how far each variable has moved from its saved value',
+        '// (g.dep[i] = [[name, factor, saved value]]). A variable that is also a size (Height) is read from the sizes, any other from vars[name](sizes).',
+        'function FN_sizeDep(g is map, i is number, out is map, vars is map) returns ValueWithUnits',
+        '{',
+        '    var val = g.base[i];',
+        '    for (var t in g.dep[i])',
+        '    {',
+        '        const low = lowerCase(t[0]);',
+        '        const calc = vars[t[0]];',
+        '        const cur = out[low] != undefined ? out[low] : (calc != undefined ? calc(out) : undefined);',
+        '        if (cur == undefined)',
+        '            throw regenError("Size variables: there is no value for " ~ t[0] ~ ".", ["sizePrefix"]);',
+        '        val += t[1] * (cur - t[2]);',
+        '    }',
+        '    return val;',
+        '}',
+        '');
+      out.push(l.replace('over is map)', 'over is map, vars is map)'));
+    } else if (l.indexOf('const val = v == undefined ? g.base[i] * ratio : v;') >= 0) {
+      out.push('            const follows = v == undefined && g.dep != undefined && size(g.dep[i]) > 0;',
+        '            const val = v != undefined ? v : (follows ? FN_sizeDep(g, i, out, vars) : g.base[i] * ratio);');
+    } else if (l.indexOf('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")') >= 0) {
+      out.push(l.replace('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")', '(v == undefined ? (follows ? " (follows the variables)" : (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)")) : " (variable)")'));
+    } else out.push(l);
+  });
+  return out;
+})();
+
 var FS_PROFILE = [
  "// round 54k: your own side profile picked in the box. Its sides are walked in order (counter-clockwise, as the preset's profile sits); the",
  "// preset's profile and yours must have the same number of sides, each facing the same way; when more than one start fits, the one where the",
@@ -2386,8 +2643,8 @@ var FS_EDGES = [
  "function FN_pickRoles(context is Context, roles is map, picks is map) returns map",
  "{",
  "    var all = [];",
- "    for (var k, q in picks)",
- "        all = append(all, q);",
+ "    for (var k in keys(picks))",
+ "        all = append(all, picks[k]);",
  "    const allQ = qUnion(all);",
  "    if (isQueryEmpty(context, allQ))",
  "        return roles;",
@@ -2671,6 +2928,15 @@ function generate(opts) {
   var plainUsed = false, plainCopied = [], plainLeftOut = []; // round 55plain
   // round 54k_e: "Use saved sketches" toggle. Planes are in the yes branch; plan outline / front line / own side profile / obstacle in the no branch.
   // round 54k: the plan sketch and the side profile sketch Cabinet Shape builds from (a plan from the top only)
+  var varBox = {}, sizeVarFns = {}, savedVarsRef = {}, varTypeIsLength = {}, savedByFid = {};
+  // round 55vars: a Variable named like a size (Height ...) drives that size only when its saved value IS the size the sketch is drawn at (a Variable the
+  // sketch's dimensions do not read, set to another number, is just a variable: it keeps its own value and the sketch its drawn size)
+  function sizeBound(f, low) {
+    var v = savedByFid[f.fid], hit = false;
+    if (!sizePlan || v === undefined || v === null) return true; // no saved number to compare: as before (the Variable follows its size)
+    sizePlan.groups.forEach(function (g) { var k = g.names.indexOf(low); if (k >= 0 && Math.abs(g.base[k] - v) < 1e-6) hit = true; });
+    return hit;
+  }
   var needPlace = false, profFreeVar = null, needUserSizes = false, sizesIdx = -1, sizeOver = {}, szPlanX = null, szProfX = null, sizePlan = null, profBoxOf = {}, planBoxName = null, needProfile = false, needMcMoved = false;
   var profMcInfo = null, profRedrawn = {}, needFollow = false; // round 54k_b
   if (shapeFx && shapeFromOf(shapeFx.rows) === 'TOP') {
@@ -2703,10 +2969,36 @@ function generate(opts) {
     pfx = pfx.replace(/[^A-Za-z0-9_]/g, '') + '_';
     params.push('annotation { "Name" : ' + jsq('Size variables - names start with (' + pfx + ' reads #' + pfx + 'width, #' + pfx + 'height ...; give each cabinet its own)') + ', "Default" : ' + jsq(pfx) + ' }', 'definition.sizePrefix is string;');
     pcount++;
-    var grp = sizePlan.groups.map(function (g) { return '{ "names" : [' + g.names.map(jsq).join(', ') + '], "base" : [' + g.base.map(lenText).join(', ') + '] }'; });
+    // round 55vars: sizes in between that follow a variable (Steps: the two middle levels follow Height and MidHeight) -> how, in the sizes call
+    var sizeNameSet = {}, depVars = {}, savedVars = {}, varsFns = {};
+    sizeVarFns = varsFns; savedVarsRef = savedVars;
+    sizePlan.groups.forEach(function (g) { g.names.forEach(function (n) { sizeNameSet[n] = true; }); (g.dep || []).forEach(function (ts) { ts.forEach(function (t) { depVars[t[0]] = true; }); }); });
+    opts.features.forEach(function (y) { if (y.f.fn === 'assignVariable' && y.f.varName) { var ex = varExprOf(y.f), vv = ex === null ? null : vsEval(ex, savedVars); if (vv !== null) savedVars[y.f.varName] = vv; else delete savedVars[y.f.varName]; savedByFid[y.f.fid] = vv; varTypeIsLength[y.f.varName] = varIsLength(y.f); } });
+    function varFeature(n) { var hit = null; opts.features.forEach(function (y) { if (y.f.fn === 'assignVariable' && y.f.varName === n && !y.f.suppressed) hit = y.f; }); return hit; }
+    function resolveVar(n, depth) {
+      if (sizeNameSet[n.toLowerCase()]) return 'out[' + jsq(n.toLowerCase()) + ']';
+      var vf = varFeature(n), ex = vf ? varExprOf(vf) : null;
+      if (ex === null) return null;
+      if (/^-?[\d.]+\s*(in|inch|mm|cm|ft|foot|yd|deg|degree|rad|m)?$/.test(ex.trim())) return savedVars[n] === undefined ? null : '__VAR_' + n + '__';
+      return (depth || 0) < 4 ? vsToFs(ex, function (m) { return resolveVar(m, (depth || 0) + 1); }) : null;
+    }
+    Object.keys(depVars).forEach(function (n) {
+      if (sizeNameSet[n.toLowerCase()]) return;
+      var t = resolveVar(n, 0);
+      if (t === null) { notes.push('Size variables: the in-between sizes that follow the variable ' + n + ' could not be tied to it here; they move in proportion with the overall size.'); sizePlan.groups.forEach(function (g) { if (g.dep) { g.dep = g.dep.map(function (ts) { return ts.filter(function (x) { return x[0] !== n; }); }); } }); return; }
+      varsFns[n] = 'function(out) { return ' + t + '; }';
+    });
+    sizePlan.groups.forEach(function (g) { if (g.dep && !g.dep.some(function (ts) { return ts.length; })) g.dep = null; });
+    var depOn = sizePlan.groups.some(function (g) { return g.dep; });
+    if (depOn) {
+      var follow = [];
+      sizePlan.groups.forEach(function (g) { (g.dep || []).forEach(function (ts, i) { if (ts.length) follow.push(pfx + g.names[i] + ' (' + trim6(g.base[i] / 0.0254) + ' in) moves by ' + ts.map(function (t) { return trim6(t[1]) + ' x the change in ' + t[0]; }).join(' and ')); }); });
+      notes.push('Sizes in between follow the variables the way the Part Studio\'s sketch dimensions do: ' + follow.join('; ') + '. Change a Variable box (or a ' + pfx + 'name variable for one size) and these move with it; a ' + pfx + 'name variable set for one of them wins.');
+    }
+    var grp = sizePlan.groups.map(function (g) { return '{ "names" : [' + g.names.map(jsq).join(', ') + '], "base" : [' + g.base.map(lenText).join(', ') + ']' + (g.dep ? ', "dep" : [' + g.dep.map(function (ts) { return '[' + ts.map(function (t) { return '[' + jsq(t[0]) + ', ' + trim6(t[1]) + ', ' + lenText(t[2]) + ']'; }).join(', ') + ']'; }).join(', ') + ']' : '') + ' }'; });
     body.push(['        // size variables (round 54k): each size is read from the variable <prefix><name>; one that is not there keeps the drawn size',
       '        presetStage = "size variables";',
-      '        const presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + ');'].join('\n'));
+      '        const presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + (depOn ? ', __SIZEVARS__' : '') + ');'].join('\n'));
     sizesIdx = body.length - 1;
     var list = [];
     sizePlan.groups.forEach(function (g) { g.names.forEach(function (n, i) { if (list.indexOf(n) < 0) list.push(n + ' (' + trim6(g.base[i] / 0.0254) + ' in)'); }); });
@@ -3146,7 +3438,7 @@ function generate(opts) {
       } else if (f.fn === 'assignVariable' && row.key === f.varValueKey && !row.expose && sizePlan && (function () {
         var ne = (f.entries || []).filter(function (en) { return en.key === 'name'; })[0], nm = ne && /^"([^"]*)"$/.exec(ne.value.trim());
         if (!nm) return false;
-        var low = nm[1].toLowerCase(), hit = sizePlan.groups.some(function (g) { return g.names.indexOf(low) >= 0; });
+        var low = nm[1].toLowerCase(), hit = sizePlan.groups.some(function (g) { return g.names.indexOf(low) >= 0; }) && sizeBound(f, low);
         if (hit) { val = 'presetSizes[' + jsq(low) + ']'; notes.push(f.name.replace(/###name = #value/, 'Variable ' + nm[1]) + ': set from the "' + low + '" size (the same one the sketches use, ' + pfx + low + '), so there is no second box for it.'); }
         return hit;
       })()) {
@@ -3164,11 +3456,12 @@ function generate(opts) {
         params.push.apply(params, scalarDecl('definition.' + pname, row, row.cls, lab));
         val = 'definition.' + pname;
         pcount++;
+        if (f.fn === 'assignVariable' && row.key === f.varValueKey && f.varName) varBox[f.varName] = val;
         // round 54k_f: an adjustable Height / Width / Depth ... variable that is one of the sizes the sketches are drawn from: its box drives that size
         // (before, the box only set the variable and the sketches kept the saved size)
         if (f.fn === 'assignVariable' && row.key === f.varValueKey && sizePlan) {
           var sne = (f.entries || []).filter(function (en) { return en.key === 'name'; })[0], snm = sne && /^"([^"]*)"$/.exec(sne.value.trim());
-          if (snm && sizePlan.groups.some(function (g) { return g.names.indexOf(snm[1].toLowerCase()) >= 0; })) {
+          if (snm && sizePlan.groups.some(function (g) { return g.names.indexOf(snm[1].toLowerCase()) >= 0; }) && sizeBound(f, snm[1].toLowerCase())) {
             sizeOver[snm[1].toLowerCase()] = val;
             notes.push(f.name.replace(/###name = #value/, 'Variable ' + snm[1]) + ': its box also sets the "' + snm[1].toLowerCase() + '" size the sketches are drawn from (so the cabinet follows the box; it wins over a ' + pfx + snm[1].toLowerCase() + ' variable).');
           }
@@ -3279,6 +3572,11 @@ function generate(opts) {
     body.push(stageLines.concat(pre.map(function (l) { return '        ' + l; })).concat(runStage).concat(callLines).join('\n'));
   });
 
+  if (sizesIdx >= 0 && body[sizesIdx].indexOf('__SIZEVARS__') >= 0) {
+    body[sizesIdx] = body[sizesIdx].replace('__SIZEVARS__', '{' + Object.keys(sizeVarFns).map(function (k) { return jsq(k) + ' : ' + sizeVarFns[k]; }).join(', ') + '}').replace(/__VAR_(\w+)__/g, function (w, n) {
+      return varBox[n] || (typeof savedVarsRef[n] === 'number' ? (varTypeIsLength[n] ? lenText(savedVarsRef[n]) : trim6(savedVarsRef[n])) : 'undefined');
+    });
+  }
   if (sizesIdx >= 0) body[sizesIdx] = body[sizesIdx].replace('__SIZEOVR__', '{' + Object.keys(sizeOver).map(function (k) { return jsq(k) + ' : ' + sizeOver[k]; }).join(', ') + '}');
   (function () { var all = body.join('\n') + '\n' + params.join('\n'); var re = /((?:[A-Za-z_]\w*::)+)(?=[A-Za-z_])/g, m; while ((m = re.exec(all)) !== null) usedNs[m[1]] = true; })();
   // imports: the pasted code reaches our tools as "ns::name"; a Feature Studio imports the tool studio plainly, so the ns is
@@ -3395,7 +3693,7 @@ function generate(opts) {
   // round 54j_d: named lines / points of a redrawn sketch are looked up through FN_skEnt (the sketch's wireOp step first)
   if (needMcPlane) { code.push(''); FS_MCPLANE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needMcMoved) { code.push(''); FS_MCMOVED.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
-  if (sizePlan) { code.push(''); FS_SIZES.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
+  if (sizePlan) { code.push(''); (sizePlan.groups.some(function (g) { return g.dep; }) ? FS_SIZES_DEP : FS_SIZES).forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needFollow) { code.push(''); FS_FOLLOW.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needProfile) { code.push(''); FS_PROFILE.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
   if (needOpenEdge || body.join('\n').indexOf('FN_skEnt(') >= 0) { code.push(''); FS_SKENT.forEach(function (l) { code.push(l.split('FN_').join(fnName + '_')); }); }
@@ -4179,7 +4477,7 @@ function packPresets(codes) {
 }
 function readManifests(code) { var out = [], re = /^\/\/ PRESET-MANIFEST v1 (.*)$/gm, m; while ((m = re.exec(code)) !== null) { try { out.push(JSON.parse(m[1])); } catch (x) { /* skip a broken line */ } } return out; }
 
-var api = { plainCopyable: plainCopyable, plainPick: plainPick, PLAIN_NEVER: PLAIN_NEVER, groupCabinets: groupCabinets, includeFor: includeFor, defaultInclude: defaultInclude, packPresets: packPresets, readManifests: readManifests, splitPresetCode: splitPresetCode, presetManifest: presetManifest, manifestComment: manifestComment, readManifest: readManifest, apiParameters: apiParameters, apiFeatureBody: apiFeatureBody, presetNamespace: presetNamespace, enumsOf: enumsOf, stripMirror: stripMirror, autoVariables: autoVariables, sizeEntities: sizeEntities, planSizeVars: planSizeVars, sizedSketchBody: sizedSketchBody, levelsOf: levelsOf, decodeSketchEntityPick: decodeSketchEntityPick, planeNameOf: planeNameOf, mateConnectorCall: mateConnectorCall, completeItems: completeItems, decodeSketchLinePick: decodeSketchLinePick, readSavedString: readSavedString, sketchGeometry: sketchGeometry, collectGuessDecls: collectGuessDecls, keepSolverGuess: keepSolverGuess, isPartStudioBound: isPartStudioBound, rewritePartStudioExpr: rewritePartStudioExpr, exprUndefinedNames: exprUndefinedNames, unsafeCallValue: unsafeCallValue, checkNeededPicks: checkNeededPicks, sketchHasClosedShape: sketchHasClosedShape, parseShowCode: parseShowCode, cleanFeatureName: cleanFeatureName, isScalarRow: isScalarRow, isChangedFromDefault: isChangedFromDefault, displayValue: displayValue, overrideCaption: overrideCaption, buildRows: buildRows, queryStatus: queryStatus, arrayStatus: arrayStatus, isExposed: isExposed, generate: generate, classify: classify, quantityOf: quantityOf,
+var api = { solveVariableSketches: solveVariableSketches, plainCopyable: plainCopyable, plainPick: plainPick, PLAIN_NEVER: PLAIN_NEVER, groupCabinets: groupCabinets, includeFor: includeFor, defaultInclude: defaultInclude, packPresets: packPresets, readManifests: readManifests, splitPresetCode: splitPresetCode, presetManifest: presetManifest, manifestComment: manifestComment, readManifest: readManifest, apiParameters: apiParameters, apiFeatureBody: apiFeatureBody, presetNamespace: presetNamespace, enumsOf: enumsOf, stripMirror: stripMirror, autoVariables: autoVariables, sizeEntities: sizeEntities, planSizeVars: planSizeVars, sizedSketchBody: sizedSketchBody, levelsOf: levelsOf, decodeSketchEntityPick: decodeSketchEntityPick, planeNameOf: planeNameOf, mateConnectorCall: mateConnectorCall, completeItems: completeItems, decodeSketchLinePick: decodeSketchLinePick, readSavedString: readSavedString, sketchGeometry: sketchGeometry, collectGuessDecls: collectGuessDecls, keepSolverGuess: keepSolverGuess, isPartStudioBound: isPartStudioBound, rewritePartStudioExpr: rewritePartStudioExpr, exprUndefinedNames: exprUndefinedNames, unsafeCallValue: unsafeCallValue, checkNeededPicks: checkNeededPicks, sketchHasClosedShape: sketchHasClosedShape, parseShowCode: parseShowCode, cleanFeatureName: cleanFeatureName, isScalarRow: isScalarRow, isChangedFromDefault: isChangedFromDefault, displayValue: displayValue, overrideCaption: overrideCaption, buildRows: buildRows, queryStatus: queryStatus, arrayStatus: arrayStatus, isExposed: isExposed, generate: generate, classify: classify, quantityOf: quantityOf,
             pickText: pickText, canRedraw: canRedraw, undefinedNames: undefinedNames, stripSolverGuess: stripSolverGuess, splitTop: splitTop, parseMapEntries: parseMapEntries, matchClose: matchClose, camel: camel, pascal: pascal, DEFAULT_FILTER: DEFAULT_FILTER };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PresetCore = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import core, { presetTables } from "../supabase/functions/_shared/preset-core/preset_core.mjs";
+import { featuresToShow } from "../supabase/functions/_shared/preset-core/showcode-from-features.mjs";
+
+const load = (name) => JSON.parse(readFileSync(new URL(`./fixtures/presets/${name}`, import.meta.url), "utf8"));
+const INCH = 0.0254;
+
+function presetOf(doc, typeName) {
+  const parsed = core.parseShowCode(featuresToShow(doc.features, { featureStates: doc.featureStates }));
+  const grouped = core.groupCabinets(parsed);
+  const rows = parsed.features.filter((feature) => feature.callee).map((feature) => ({ f: feature, rows: core.buildRows(feature, presetTables), include: false }));
+  core.includeFor(rows, grouped, grouped.cabinets[0].id);
+  return core.generate({ name: "Preset CTEST", typeName, imports: parsed.imports, version: parsed.version, features: rows, tables: presetTables, where: "other" });
+}
+
+test("a saved cabinet's variables are written at their saved values, not at the size the sketch was last drawn", () => {
+  const doc = load("r55vars_steps_features.json");
+  const show = featuresToShow(doc.features, { featureStates: doc.featureStates });
+  // the Steps profile was last drawn 33 in tall; Height is 40 in and MidHeight 16.25 in
+  const top = /skLineSegment\(sketch, "PSJSSsPfCkZU", \{ "start" : vector\(-0\.2032, ([\d.]+)\) \* meter/.exec(show);
+  assert.ok(top, "the top line of the profile is in the show code");
+  assert.ok(Math.abs(Number(top[1]) - 40 * INCH) < 1e-9, `top is 40 in high (${Number(top[1]) / INCH} in)`);
+  const step = /skLineSegment\(sketch, "3sIL0op6tN8U", \{ "start" : vector\(-0\.6096, ([\d.]+)\)/.exec(show);
+  assert.ok(Math.abs(Number(step[1]) - 11.875 * INCH) < 1e-9, "first step is at 11.875 in");
+  assert.match(show, /\/\/ preset-size-model \{/, "how each size follows the variables travels with the sketch");
+});
+
+test("Steps: Height, Width, Depth and Panel are boxes that start at the saved values, and the sizes start there too", () => {
+  const generated = presetOf(load("r55vars_steps_features.json"), "Steps");
+  const boxes = Object.fromEntries(generated.manifest.params.map((param) => [param.label, param.default]));
+  assert.equal(boxes.Height, 40);
+  assert.equal(boxes.Width, 20);
+  assert.equal(boxes.Depth, 24);
+  assert.equal(boxes.Panel, 30);
+  assert.match(generated.code, /"names" : \["height1", "height2", "height3", "height"\], "base" : \[5 \* inch, 11\.875 \* inch, 28\.125 \* inch, 40 \* inch\]/);
+  assert.match(generated.code, /setVariable\(context, "Height", definition\.p\d+_lengthValue\)/);
+  assert.equal(generated.manifest.problems.length, 0);
+  assert.equal(generated.notes.some((note) => /^PROBLEM/.test(note)), false);
+  const body = core.apiParameters(generated.manifest, {});
+  const height = (body.parameters || body).find((param) => /_lengthValue$/.test(param.parameterId) && param.expression === "40 in");
+  assert.ok(height, "an insert sends Height at 40 in");
+});
+
+test("poo has no variables: its preset is byte for byte what it was before", () => {
+  const generated = presetOf(load("r55vars_poo_features.json"), "poo");
+  assert.equal(generated.code, readFileSync(new URL("./fixtures/presets/r55vars_poo_golden.fs", import.meta.url), "utf8"));
+});
+
+test("a sketch the solver cannot work out is written as drawn and the save does not fail", () => {
+  const doc = load("r55vars_steps_features.json");
+  const sketch = doc.features.find((feature) => feature.name === "Sketch 2");
+  sketch.entities[0].geometry.btType = "BTCurveGeometryCircle-115";
+  const show = featuresToShow(doc.features, { featureStates: doc.featureStates });
+  assert.match(show, /skLineSegment\(sketch, "PSJSSsPfCkZU"/);
+  const top = /skLineSegment\(sketch, "PSJSSsPfCkZU", \{ "start" : vector\(-0\.2032, ([\d.]+)\)/.exec(show);
+  assert.ok(Math.abs(Number(top[1]) - 33 * INCH) < 1e-9, "left at the drawn 33 in");
+});
