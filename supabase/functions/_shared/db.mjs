@@ -7,7 +7,30 @@ function headers(serviceKey, prefer) {
   };
 }
 
+// Columns the database makes up itself (GENERATED ALWAYS AS IDENTITY, from supabase/migrations). PostgREST rejects a write that sets one
+// (428C9 "column \"id\" can only be updated to DEFAULT"), so they are never sent in a POST / PATCH body; a PATCH still finds its row by the URL
+// filter (?id=eq.N). test/db-identity.test.mjs checks this list against the migrations.
+export const IDENTITY_COLUMNS = Object.freeze({
+  preset_packs: ["id"],
+  preset_events: ["id"],
+  save_allowlist: ["id"],
+});
+
+export function writableBody(path, body) {
+  const table = String(path).split("?")[0];
+  const drop = IDENTITY_COLUMNS[table];
+  if (!drop || body == null || typeof body !== "object") return body;
+  const strip = (row) => {
+    if (row == null || typeof row !== "object") return row;
+    const out = { ...row };
+    for (const column of drop) delete out[column];
+    return out;
+  };
+  return Array.isArray(body) ? body.map(strip) : strip(body);
+}
+
 async function rest(db, path, { method = "GET", body, prefer } = {}) {
+  if (method === "POST" || method === "PATCH") body = writableBody(path, body);
   const response = await db.fetch(`${db.url}/rest/v1/${path}`, {
     method,
     headers: headers(db.serviceKey, prefer),
