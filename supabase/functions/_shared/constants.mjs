@@ -20,7 +20,7 @@ export const DEFAULT_PRESET_PACK_SIZE = 5;
  * scripts/sync-preset-core.mjs is how that file gets into this repo.
  * Save and insert refuse to call Onshape until the vendored copy matches.
  */
-export const SHOP_PRESET_CORE_SHA256 = "76fb291853ca5e6d53202e1c9fbe71d1df8760506529784ebf5e15fd01fb3f92";
+export const SHOP_PRESET_CORE_SHA256 = "58a496d2cb941159c2d5db9ce6de8414a4d8ea42b6aff2f1600fc1110b9782bc";
 export const SHOP_PRESET_TABLES_SHA256 = "4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33";
 
 export function presetsDocumentId(env) {

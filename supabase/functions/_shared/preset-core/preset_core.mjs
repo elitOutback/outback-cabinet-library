@@ -1,6 +1,6 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: 76fb291853ca5e6d53202e1c9fbe71d1df8760506529784ebf5e15fd01fb3f92
+source-sha256: 58a496d2cb941159c2d5db9ce6de8414a4d8ea42b6aff2f1600fc1110b9782bc
 tables-sha256: 4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
@@ -140,6 +140,7 @@ function parseShowCode(text) {
     fre.lastIndex = close;
     out.features.push(readFeatureBlock(fm[1], block, out));
   }
+  try { attachSizeModels(out); } catch (er) { out.notes.push('Sizes: the sketches could not be worked out at the variables\' values (' + er.message + '), so they stay as drawn.'); }
   return out;
 }
 function readFeatureBlock(key, block, out) {
@@ -921,10 +922,12 @@ function sizeEntities(sk) {
     if (c.fn === 'skLineSegment') {
       var s = readVec2(entryOf(map, 'start')), e = readVec2(entryOf(map, 'end'));
       if ((!s || !e) && g && g.length === 6) { s = [g[0] + g[4] * g[2], g[1] + g[4] * g[3]]; e = [g[0] + g[5] * g[2], g[1] + g[5] * g[3]]; }
+      if (sk.solved && sk.solved.ends[id]) { s = sk.solved.ends[id][0]; e = sk.solved.ends[id][1]; } // round 55page: worked out at the saved variables
       if (!s || !e) { why = 'line ' + id + ' has no position'; return; }
       ents.push({ id: id, fn: c.fn, pts: { start: s, end: e }, construction: /"construction"\s*:\s*true/.test(map) });
     } else if (c.fn === 'skRectangle') {
       var a = readVec2(entryOf(map, 'firstCorner')), b = readVec2(entryOf(map, 'secondCorner'));
+      if (sk.solved && sk.solved.ends[id + '.bottom'] && sk.solved.ends[id + '.top']) { a = sk.solved.ends[id + '.bottom'][0]; b = sk.solved.ends[id + '.top'][1]; } // round 55page
       if (!a || !b) { why = 'rectangle ' + id + ' has no corners'; return; }
       ents.push({ id: id, fn: c.fn, pts: { firstCorner: a, secondCorner: b } });
     } else if (c.fn === 'skPoint') {
@@ -956,6 +959,7 @@ function vsEval(expr, env) { // Onshape expression text -> number (metres / radi
   var s = String(expr == null ? '' : expr).trim();
   if (!s || /[^0-9A-Za-z_#.\s+\-*\/()?:=!<>&|]/.test(s) || /(^|[^=!<>])=([^=]|$)/.test(s)) return null;
   var js = s.replace(/#([A-Za-z_]\w*)/g, function (m, n) { return 'V(' + JSON.stringify(n) + ')'; })
+    .replace(/\)\s*(in|inch|mm|cm|ft|foot|yd|deg|degree|rad|m)\b/g, function (m, u) { return ')*' + VS_UNIT[u]; }) // round 55page: "(11.125+4.75) in"
     .replace(/(^|[^\w."])(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)\s*(in|inch|mm|cm|ft|foot|yd|deg|degree|rad|m)\b/g, function (m, pre, num, u) { return pre + '(' + num + '*' + VS_UNIT[u] + ')'; });
   if (/[A-Za-z_]/.test(js.replace(/V\("[^"]*"\)/g, '').replace(/\d[eE][-+]?\d/g, '0'))) return null;
   try {
@@ -1134,6 +1138,81 @@ function solveVariableSketches(features) {
   });
   out.vars = env;
   return out;
+}
+
+// ---------- round 55page: the same smart sizing for pasted Show code ----------
+// A pasted Show code keeps each sketch's lines (their last drawn place, or a solver guess) together with its dimensions and constraints, and Variable
+// features with their saved expressions. The panel gets the same facts from the features JSON; here they are turned into the same shape and given to
+// solveVariableSketches(), so the page and the panel work sizes out with ONE solver: the sketch is worked out at the saved variable values (sk.solved),
+// and how each size follows each variable (sk.sizeModel) travels on to the size plan. Sketches the solver cannot take stay as drawn, with a note.
+var SHOWSK_RECT = { bottom: [0, 0, 1, 0], right: [1, 0, 1, 1], top: [0, 1, 1, 1], left: [0, 0, 0, 1] }; // [startX, startY, endX, endY] as 0 = first corner, 1 = second
+function showVarFeature(f) { // a parsed Variable feature -> a features-JSON assignVariable, or null
+  if (f.callee == null || !/(^|::)assignVariable$/.test(f.callee) || f.suppressed) return null;
+  var get = function (k) { var e = (f.entries || []).filter(function (en) { return en.key === k; })[0]; return e ? String(e.value).trim() : null; };
+  var nm = get('name'), tp = get('variableType'), mt = nm && /^"((?:[^"\\]|\\.)*)"$/.exec(nm), kt = tp && /VariableType\.(\w+)/.exec(tp);
+  if (!mt || !kt) return null;
+  var key = { LENGTH: 'lengthValue', ANGLE: 'angleValue', NUMBER: 'numberValue', ANY: 'anyValue' }[kt[1]], raw = key ? get(key) : null;
+  if (raw === null) return null;
+  var ex = /'expression'\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(raw), expr = ex ? ex[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\') : (/^-?[\d.]+(?:[eE][-+]?\d+)?$/.test(raw) ? raw : null);
+  if (expr === null) return null;
+  return { featureType: 'assignVariable', featureId: f.fid, parameters: [{ parameterId: 'name', value: mt[1] }, { parameterId: 'variableType', value: kt[1] }, { parameterId: key, expression: expr }] };
+}
+function showSketchFeature(f) { // a parsed sketch -> a features-JSON newSketch (lines, rectangles as four lines, constraints), or null
+  var sk = f.sketch;
+  if (!sk || !sk.body || sk.sizeModel) return null;
+  var gs = guessNumbers(sk), ents = [], cons = [], bad = false;
+  var lineGeom = function (id, s, e) { var dx = e[0] - s[0], dy = e[1] - s[1], len = Math.hypot(dx, dy); if (!(len > 0)) { bad = true; return; } ents.push({ entityId: id, geometry: { btType: 'BTCurveGeometryLine-117', pntX: s[0], pntY: s[1], dirX: dx / len, dirY: dy / len }, startParam: 0, endParam: len }); };
+  sizeCallsOf(sk.body).forEach(function (c) {
+    var idm = /^"((?:[^"\\]|\\.)*)"$/.exec(c.args[1] || ''), map = c.args[2] || '';
+    if (c.fn === 'skSolve' || c.fn === 'skSetInitialGuess' || !idm) return;
+    var id = idm[1], g = gs[id];
+    if (c.fn === 'skLineSegment') {
+      var s = readVec2(entryOf(map, 'start')), e = readVec2(entryOf(map, 'end'));
+      if ((!s || !e) && g && g.length === 6) { s = [g[0] + g[4] * g[2], g[1] + g[4] * g[3]]; e = [g[0] + g[5] * g[2], g[1] + g[5] * g[3]]; }
+      if (!s || !e) { bad = true; return; }
+      lineGeom(id, s, e);
+    } else if (c.fn === 'skRectangle') {
+      var a = readVec2(entryOf(map, 'firstCorner')), b = readVec2(entryOf(map, 'secondCorner'));
+      if (!a || !b) { bad = true; return; }
+      Object.keys(SHOWSK_RECT).forEach(function (nm) { var r = SHOWSK_RECT[nm], P = [a, b]; lineGeom(id + '.' + nm, [P[r[0]][0], P[r[1]][1]], [P[r[2]][0], P[r[3]][1]]); });
+    } else if (c.fn === 'skConstraint') {
+      var ty = /ConstraintType\.(\w+)/.exec(entryOf(map, 'constraintType') || ''), ps = [];
+      if (!ty) { bad = true; return; }
+      ['localFirst', 'localSecond'].forEach(function (k) { var t = entryOf(map, k), q = t && /^"((?:[^"\\]|\\.)*)"$/.exec(t.trim()); if (q) ps.push({ parameterId: k, value: q[1] }); });
+      ['externalFirst', 'externalSecond'].forEach(function (k) { if (entryOf(map, k) !== null) ps.push({ parameterId: k, queries: [{}] }); });
+      var ln = entryOf(map, 'length');
+      if (ln !== null) {
+        var le = /'expression'\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(ln), lv = numWithUnit(ln.replace(/\.value\s*$/, '').replace(/^\{[\s\S]*'value'\s*:\s*try\(([\s\S]*)\)\s*,\s*'expression'[\s\S]*\}$/, '$1'));
+        ps.push({ parameterId: 'length', expression: le ? le[1].replace(/\\"/g, '"') : (lv === null ? null : lv + ' m') });
+      }
+      var dr = /DimensionDirection\.(\w+)/.exec(entryOf(map, 'direction') || '');
+      if (dr) ps.push({ parameterId: 'direction', value: dr[1] });
+      cons.push({ constraintType: ty[1], parameters: ps });
+    } else ents.push({ entityId: id, geometry: { btType: c.fn === 'skPoint' ? 'BTCurveGeometryPoint' : 'BTCurveGeometryCircle-115' }, startParam: 0, endParam: 0 });
+  });
+  if (bad || !ents.length || !cons.length) return null;
+  return { featureType: 'newSketch', featureId: f.fid, name: f.name, entities: ents, constraints: cons };
+}
+// parsed Show code -> adds sk.solved ({ ends }) and sk.sizeModel to every sketch whose dimensions follow Variables
+function attachSizeModels(parsed) {
+  var pseudo = [], byId = {};
+  (parsed.features || []).forEach(function (f) {
+    var v = showVarFeature(f);
+    if (v) { pseudo.push(v); return; }
+    if (!f.sketchLike) return;
+    var s = showSketchFeature(f);
+    if (s) { pseudo.push(s); byId[f.fid] = f; }
+  });
+  if (!pseudo.length) return parsed;
+  var res = solveVariableSketches(pseudo);
+  Object.keys(res.sketches).forEach(function (fid) {
+    var r = res.sketches[fid], f = byId[fid];
+    if (!f || !r || !r.ok) return;
+    f.sketch.solved = { ends: r.ends, changed: !!r.changed };
+    if (r.model) f.sketch.sizeModel = r.model;
+  });
+  (res.notes || []).forEach(function (n) { parsed.notes.push('Sizes: ' + n); });
+  return parsed;
 }
 
 // round 55vars: the saved value of a Variable feature as the expression text Onshape keeps ("40 in", "#Panel==30?16.25in:17.125in", "30"); null when not readable
