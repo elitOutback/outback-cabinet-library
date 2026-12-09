@@ -1,6 +1,6 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: c0d3ca916aff63c01e7a96b304f01d1c157b4b829ce62bb29501beb59ec36b37
+source-sha256: 76fb291853ca5e6d53202e1c9fbe71d1df8760506529784ebf5e15fd01fb3f92
 tables-sha256: 4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
@@ -1164,7 +1164,9 @@ function planSizeVars(planX, profX) {
     var dep = null;
     if (mdl && mdl.length === lv.d.length && mdl.every(function (m, i) { return Math.abs(m.d - lv.d[i]) < 1e-6; })) {
       dep = mdl.map(function (m, i) { return i === 0 || i === lv.d.length - 1 ? [] : (m.t || []); });
-      if (!dep.some(function (t) { return t.length; })) dep = null;
+      // round 55fix2: a size in between with no variable behind it is FIXED (the Part Studio's own dimension holds it), so the dep list is kept when the model is there
+      // and the cabinet has a size in between (an overall-only axis, like poo's, has nothing to follow: no dep, the preset text stays as it was)
+      if (lv.d.length < 3) dep = null;
     }
     return { anchor: lv.anchor, sign: lv.sign, d: lv.d, names: names, dep: dep };
   }
@@ -2163,9 +2165,9 @@ var FS_SIZES_DEP = (function () {
       out.push(l.replace('over is map)', 'over is map, definition is map)'));
     } else if (l.indexOf('const val = v == undefined ? g.base[i] * ratio : v;') >= 0) {
       out.push('            const follows = v == undefined && g.dep != undefined && size(g.dep[i]) > 0;',
-        '            const val = v != undefined ? v : (follows ? FN_sizeDep(g, i, out, definition) : g.base[i] * ratio);');
+        '            const val = v != undefined ? v : (follows ? FN_sizeDep(g, i, out, definition) : (g.dep != undefined ? g.base[i] : g.base[i] * ratio));');
     } else if (l.indexOf('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")') >= 0) {
-      out.push(l.replace('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")', '(v == undefined ? (follows ? " (follows the variables)" : (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)")) : " (variable)")'));
+      out.push(l.replace('(v == undefined ? (abs(ratio - 1) < 1e-9 ? " (drawn size)" : " (in proportion)") : " (variable)")', '(v == undefined ? (follows ? " (follows the variables)" : ((g.dep != undefined || abs(ratio - 1) < 1e-9) ? " (drawn size)" : " (in proportion)")) : " (variable)")'));
     } else out.push(l);
   });
   return out;
@@ -2989,7 +2991,6 @@ function generate(opts) {
       if (t === null) { notes.push('Size variables: the in-between sizes that follow the variable ' + n + ' could not be tied to it here; they move in proportion with the overall size.'); sizePlan.groups.forEach(function (g) { if (g.dep) { g.dep = g.dep.map(function (ts) { return ts.filter(function (x) { return x[0] !== n; }); }); } }); return; }
       varsFns[n] = t;
     });
-    sizePlan.groups.forEach(function (g) { if (g.dep && !g.dep.some(function (ts) { return ts.length; })) g.dep = null; });
     var depOn = sizePlan.groups.some(function (g) { return g.dep; });
     if (depOn) {
       var follow = [];

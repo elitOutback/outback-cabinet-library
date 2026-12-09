@@ -38,6 +38,9 @@ test("Steps: Height, Width, Depth and Panel are boxes that start at the saved va
   assert.match(generated.code, /"names" : \["height1", "height2", "height3", "height"\], "base" : \[5 \* inch, 11\.875 \* inch, 28\.125 \* inch, 40 \* inch\]/);
   assert.match(generated.code, /setVariable\(context, "Height", definition\.p\d+_lengthValue\)/);
   assert.equal(generated.manifest.problems.length, 0);
+  // a size in between that no variable moves (the 5 in trim, the 8 / 16 in runs) stays fixed when Height or Depth change
+  assert.match(generated.code, /"names" : \["run1", "run2", "run3", "depth"\], "base" : \[5 \* inch, 8 \* inch, 16 \* inch, 24 \* inch\], "dep" : \[\[\], \[\], \[\], \[\]\]/);
+  assert.match(generated.code, /g\.dep != undefined \? g\.base\[i\] : g\.base\[i\] \* ratio/);
   assert.equal(generated.notes.some((note) => /^PROBLEM/.test(note)), false);
   const body = core.apiParameters(generated.manifest, {});
   const height = (body.parameters || body).find((param) => /_lengthValue$/.test(param.parameterId) && param.expression === "40 in");
