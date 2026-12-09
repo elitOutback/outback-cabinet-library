@@ -14,7 +14,7 @@ These were run by Bubba in the cabinet-tests document. This pull request did not
 
 ## The shop generator
 
-`preset_core.js` (`58a496d2cb941159c2d5db9ce6de8414a4d8ea42b6aff2f1600fc1110b9782bc`) and `preset_tables.json` (`4767d3b288e026e91bea2e934300dc02ed73f4acb88842e48047959194abff33`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
+`preset_core.js` (`58a496d2cb941159c2d5db9ce6de8414a4d8ea42b6aff2f1600fc1110b9782bc`) and `preset_tables.json` (`61cf5f3d43de3a52fbfc00229311f5777e7592d39f71a4c14dc8671cd781aa33`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
 
 `scripts/json_to_showcode.py` is the reference converter. The panel adapter matches it on the 15-cabinet features JSON. `test/fixtures/presets/` holds that JSON, the old grouping file, the 21-cabinet merged Show code, and the plain-feature Show code. The 21-cabinet test checks that each cabinet's preset from the whole Part Studio equals the preset of that cabinet alone. Of the 15 reference cabinets, 13 match that grouping file feature for feature. Storage Console and the next cabinet also take sketch `FX4sWObroM8fu1e_1`, which the older grouping left out and the new grouper draws for both.
 
