@@ -115,19 +115,38 @@ function sketchCalls(feature, worked) {
       const end = entity.endParam ?? Math.PI * 2;
       const construction = entity.isConstruction ? ', "construction" : true' : "";
       if (String(entity.btType || "").startsWith("BTMSketchCurve-") || Math.abs(end - start - 2 * Math.PI) < 1e-9) {
-        out.push(`skCircle(sketch, "${entity.entityId}", { "center" : ${vector([cx, cy])}, "radius" : ${trim(radius)} * meter${construction} });`);
+        // round 56: a circle the solver worked out again (its size / place follows a variable) is written where it was worked out
+        const solved = worked?.circles?.[entity.entityId];
+        const center = solved ? solved.center : [cx, cy];
+        out.push(`skCircle(sketch, "${entity.entityId}", { "center" : ${vector(center)}, "radius" : ${trim(solved ? solved.radius : radius)} * meter${construction} });`);
         continue;
       }
       const at = (t) => {
         const angle = Math.atan2(dy, dx) + sign * t;
         return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
       };
-      out.push(`skArc(sketch, "${entity.entityId}", { "start" : ${vector(at(start))}, "mid" : ${vector(at((start + end) / 2))}, "end" : ${vector(at(end))}${construction} });`);
+      const solvedArc = worked?.arcs?.[entity.entityId] && worked?.ends?.[entity.entityId];
+      const [arcStart, arcEnd] = solvedArc ? worked.ends[entity.entityId] : [at(start), at(end)];
+      const arcMid = solvedArc ? worked.arcs[entity.entityId].mid : at((start + end) / 2);
+      out.push(`skArc(sketch, "${entity.entityId}", { "start" : ${vector(arcStart)}, "mid" : ${vector(arcMid)}, "end" : ${vector(arcEnd)}${construction} });`);
     } else if (String(entity.btType || "").startsWith("BTMSketchPoint")) {
-      out.push(`skPoint(sketch, "${entity.entityId}", { "position" : ${vector([entity.x, entity.y])} });`);
+      const position = worked?.points?.[entity.entityId] || [entity.x, entity.y];
+      out.push(`skPoint(sketch, "${entity.entityId}", { "position" : ${vector(position)} });`);
     }
   }
   if (worked?.model) out.push(`// preset-size-model ${JSON.stringify(worked.model)}`);
+  // round 56: the constraints that tie an arc or circle (its radius, what its center is dimensioned to), for the size plan (no other constraint is written)
+  const curveIds = new Set((feature.entities || []).filter((entity) => String(entity.geometry?.btType || "").startsWith("BTCurveGeometryCircle")).map((entity) => entity.entityId));
+  const ties = [];
+  for (const constraint of feature.constraints || []) {
+    const parameters = {};
+    for (const parameter of constraint.parameters || []) parameters[parameter.parameterId] = parameter;
+    const refs = ["localFirst", "localSecond", "localEntity1", "localEntity2"].map((key) => parameters[key]?.value).filter((value) => typeof value === "string");
+    if (!refs.some((ref) => curveIds.has(ref.replace(/\.(center|start|end)$/, "")))) continue;
+    const length = parameters.length?.expression ?? null;
+    ties.push([constraint.constraintType, refs, length]);
+  }
+  if (ties.length) out.push(`// preset-sketch-ties ${JSON.stringify(ties)}`);
   out.push("skSolve(sketch);");
   return out.join("\n");
 }
