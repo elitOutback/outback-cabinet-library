@@ -121,3 +121,14 @@ test("the solver works out circles with tangent / concentric / diameter tied to 
   assert.ok(Math.abs(solved.circles.c1.center[1] - solved.ends.base[0][1] - solved.circles.c1.radius) < 1e-9);
   assert.deepEqual(solved.circles.c2.center, solved.circles.c1.center);
 });
+
+test("a solver guess declared after the constraint block (Show code form) is copied into the sketch once, not twice", () => {
+  const show = readFileSync(new URL("./fixtures/presets/r56_storage_console_real_show.txt", import.meta.url), "utf8");
+  const sketches = core.parseShowCode(show).features.filter((feature) => feature.sketch).map((feature) => feature.sketch);
+  assert.ok(sketches.length >= 3, "the Storage Console sketches are read");
+  for (const sketch of sketches) {
+    assert.equal(/initialGuess\w*\s*=/.test(sketch.body), false, "the original declaration is gone from the body");
+    assert.equal(sketch.guessDecls.length, 1, "one local copy");
+    assert.match(sketch.body, /skSetInitialGuess\(sketch, initialGuess\w+\)/);
+  }
+});

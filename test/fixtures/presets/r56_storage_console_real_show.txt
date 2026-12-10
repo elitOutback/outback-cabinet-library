@@ -1,0 +1,461 @@
+FeatureScript 3132;
+import(path : "onshape/std/geometry.fs", version : "3132.0");
+
+annotation { "Default Units" : ["inch"] }
+export function main()
+{
+    return build({});
+}
+
+const buildPrivate = definePartStudio(function(context is Context, configuration is map, lookup is function)
+    precondition
+    {
+    }
+    {
+        const id is Id = newId();
+        annotation { 'unused' : true }
+        var features = {};
+        features.F2B2Ygzk0DcSXZd_1 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM4Sa$entityTypeBa$EntityTypeS4$FACESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S3.7$TopplaneOpS9$queryTypeS5$DUMMY",id);
+                    annotation { "Feature Name" : "Sketch 1" }
+                    var sketch = newSketch(context, id + "F2B2Ygzk0DcSXZd_1", { "sketchPlane" : qUnion([qv1_query]), "disableImprinting" : false });
+skLineSegment(sketch, "0cUf8QeBZ6VY", { "construction" : false });
+skLineSegment(sketch, "cUGx9VBVbTKg", { "construction" : false });
+skLineSegment(sketch, "SAbWnpya1NVi", { "construction" : false });
+skLineSegment(sketch, "hNGXBwxeHotz", { "construction" : false });
+{
+skConstraint(sketch, "cUGx9VBVbTKg.startSnap", { "constraintType" : ConstraintType.COINCIDENT, "index" : "1", "name" : "", "localFirst" : "cUGx9VBVbTKg.start", "localSecond" : "0cUf8QeBZ6VY.end" });
+skConstraint(sketch, "SAbWnpya1NVi.startSnap", { "constraintType" : ConstraintType.COINCIDENT, "index" : "2", "name" : "", "localFirst" : "SAbWnpya1NVi.start", "localSecond" : "cUGx9VBVbTKg.end" });
+skConstraint(sketch, "hNGXBwxeHotz.startSnap", { "constraintType" : ConstraintType.COINCIDENT, "index" : "3", "name" : "", "localFirst" : "hNGXBwxeHotz.start", "localSecond" : "SAbWnpya1NVi.end" });
+skConstraint(sketch, "hNGXBwxeHotz.endSnap0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "4", "name" : "", "localFirst" : "hNGXBwxeHotz.end", "localSecond" : "0cUf8QeBZ6VY.start" });
+skConstraint(sketch, "1kb3P0unu4uG", { "constraintType" : ConstraintType.PARALLEL, "index" : "5", "name" : "", "localFirst" : "SAbWnpya1NVi", "localSecond" : "0cUf8QeBZ6VY" });
+skConstraint(sketch, "BoXl09gg14E1", { "constraintType" : ConstraintType.ANGLE, "index" : "6", "name" : "", "localFirst" : "hNGXBwxeHotz", "localSecond" : "SAbWnpya1NVi", "angle" : { 'value' : try(45 * degree), 'expression' : "45 deg" }.value });
+skConstraint(sketch, "seODV8biItF8", { "constraintType" : ConstraintType.ANGLE, "index" : "7", "name" : "", "localFirst" : "cUGx9VBVbTKg", "localSecond" : "SAbWnpya1NVi", "angle" : { 'value' : try(45 * degree), 'expression' : "45 deg" }.value });
+skConstraint(sketch, "R1AsUzgr2LTe", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "8", "name" : "", "localFirst" : "0cUf8QeBZ6VY" });
+}
+const initialGuessF2B2Ygzk0DcSXZd_1 = {"0cUf8QeBZ6VY" : [-0.06520693926262153,-0.3903457810480903,1,6.938893903907227e-18,-0.2780605357334708,0.8302369546419224], "cUGx9VBVbTKg" : [0.5616497326718535,-0.18696549834064302,0.7071067811865478,-0.7071067811865474,0.2876231541241462,0.6002247921466926], "SAbWnpya1NVi" : [-0.06520495127117408,-0.6113885191038554,-1,-1.2246467991473532e-16,-1.0512777047062398,0.4991052617806835], "hNGXBwxeHotz" : [-0.41635458901496536,-0.4634328950669634,0.7071067811865474,0.7071067811865478,-0.2092408501423476,0.10336078788019903]};
+skSetInitialGuess(sketch, initialGuessF2B2Ygzk0DcSXZd_1);
+skSolve(sketch);
+                }
+            };
+        try(features.F2B2Ygzk0DcSXZd_1(id));
+        features.FRb8xUm5dhcbgPB_1 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&3ea$eJylUtGSmjAU/ZnbRzIEBOURMVqmLtCEaeuTEyVqqhAa4ra7X9+A7o5tnZ2d6Vu499x7zrmHD9MAPp+FfnoI2QYqoeWjqOZa1YlrK9iDSna83sj9mRupmhk3PMYP3r+d8qkVDPuQ03SRZvFyPSMFyWYkS1YsAqXlXjb81MUjuzhgHERjpHnqp6YcyOsHGwGZLYjVcpCdUfpSnEBCSVymeWYbqhV6oEyrqQdpFWOGMdqgAIUohLnKzPzbLjvUz8n3zZe1W3N9FLrg2rjtiRvRHYXZHn5KLfLWKvvRmx9IKmCfSJl8XJOsTMsVE3CBXsSlFYvQCLTYGt7sT+Ikdqa3QgMa0jGd0Ihu6JZWVDAHhygA6/jwFsIHo9o3+iFslDGqpkEytleZxwnpUWwMsmPG2pnTKNla806FHIGcHRqjCMQvo8+VUC25POi2P15crId53GdHPVsq8yJf5ouVfQ5JSNHF4aDmiqE+HcWYYtfKw/yqD1d2Hwf2lRTlsPHehPf3BPWCe7jRu3B/XujFcIQcjKGPtrSO3evZJvYv4KCVqjNeX4NeGwvojFZH4WD31s3N8XzkeB7I5vguEdR/IXQ8bid70lcGfOvKH///Qu/OwvsuhvybveaPNv+pUifBG5tXAKxYpuVvUy0yNw==",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&21c$eJydkV9vgjAUxb9M9zhjmYg+8k8kTtDbysQXA22njREY1Cl++lVdzJYtWbKXpr3nnN+9N31wTDQ/iLqdmgQbiMsm2+dyc8iULAsvU5mNp8ZPhbaVIANE41n8HAepvopCSSVFY/dsw+1qWo64qOW74KO63F8r2c3UXsJOhvz7g/SQ7wW+jmxlo8q6/cS74Ns0jCMtlJWor51D7hgo5DYmGHf6aGQ4Rro577oeI8sVX+OjrEVckSF6u2x1BXFEJj51x2s/oiFNiUDNTii2vQ0QcsJQly1eB3PhrPpJCib0wYIBDF2m2zzyjoXkvqploYARC4XTGYQR9R7xbVPoXc97CnJgwEFoLFsEp2HiJDmdbL4YsKEd+Amw+SeB2PlLUbUZjhL5P8I2CpbO8STGpTr/SgDTtfQPjGzX/659AF2eqQo=",id);
+                    var qv3_query;
+                    qv3_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$SAbWnpya1NVi",id);
+                    var qv4_query;
+                    qv4_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$hNGXBwxeHotz",id);
+                    var qv5_query;
+                    qv5_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$cUGx9VBVbTKg",id);
+                    var qv6_query;
+                    qv6_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS6$VERTEXSb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.3$0cUf8QeBZ6VYend",id);
+                    var qv7_query;
+                    qv7_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS6$VERTEXSb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.5$0cUf8QeBZ6VYstart",id);
+                    annotation { "Feature Name" : "#cabLabel Cabinet Shape" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::cabinetShape(context, id + "FRb8xUm5dhcbgPB_1", { "cabinetName" : "Storage Console", "roomRef" : qUnion([qv1_query]), "roomTyped" : "", "overrideNumber" : false, "cabinetNumber" : "", "cabinetType" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabinetType.FULL_HEIGHT, "shapeFrom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabShapeFrom.TOP, "plan" : qUnion([qv2_query]), "faces" : qUnion([qv3_query]), "ends" : qUnion([qv4_query, qv5_query]), "finishedEnds" : qUnion([]), "backs" : qUnion([]), "finishedBacks" : qUnion([]), "appliedPanels" : qUnion([]), "noneEdges" : qUnion([]), "endSketch" : qUnion([]), "faceSketch" : qUnion([]), "cabWidth" : { 'value' : try(24 * inch), 'expression' : "24 in" }.value, "endWidthTo" : qUnion([]), "endWidthOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "endSketchSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSideKind.END, "endFarSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSideKind.END, "endFace" : qUnion([]), "endTop" : qUnion([]), "endBottom" : qUnion([]), "endBack" : qUnion([]), "endFinBack" : qUnion([]), "endApplied" : qUnion([]), "endNone" : qUnion([]), "faceOnBack" : false, "cabDepth" : { 'value' : try(24 * inch), 'expression' : "24 in" }.value, "faceSketchSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSideKind.FACE, "faceFarSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSideKind.BACK, "faceEnd" : qUnion([]), "faceTop" : qUnion([]), "faceBottom" : qUnion([]), "faceFinEnd" : qUnion([]), "faceApplied" : qUnion([]), "faceNone" : qUnion([]), "faceNotches" : [], "flipBuild" : false, "unassigned" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabUnassigned.AUTO, "profiles" : [], "obstacleWalls" : true, "wrapCapJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabStopJoint.DADO, "extendParts" : [], "faceMiter" : true, "overrideCorner" : false, "cornerOrder" : qUnion([]), "cornerJoints" : [{ "cjCorner" : qUnion([qv6_query]), "cjJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabMiterJoint.ANGLE_BUTT, "cjSwitch" : true }, { "cjCorner" : qUnion([qv7_query]), "cjJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabMiterJoint.ANGLE_BUTT, "cjSwitch" : false }], "useJobSize" : true, "baseHeight" : { 'value' : try(35 * inch), 'expression' : "35 in" }.value, "fullOwnHeight" : { 'value' : try(78.5 * inch), 'expression' : "78.5 in" }.value, "customBottomBy" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabCustomBottom.GAP, "bottomElevation" : { 'value' : try(54 * inch), 'expression' : "54 in" }.value, "customTopBy" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabCustomTop.HEIGHT, "height" : { 'value' : try(24 * inch), 'expression' : "24 in" }.value, "customCeilGap" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "gapReadout" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "ceilReadout" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "heightReadout" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "changeHeights" : true, "standoff" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "ceilingGap" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "upperCeilingGap" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "cabFloor" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "cabCeiling" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "roomHeight" : { 'value' : try(84.5 * inch), 'expression' : "84.5 in" }.value, "topMode" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabTopMode.AUTO, "trimEdges" : qUnion([]), "trimStyle" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabTrimStyle.FLUSH, "trimThick" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "trimTrayDown" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "trimUp" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "trimDown" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "useTrimStop" : false, "trimStops" : qUnion([]), "trimStopOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "omitBottom" : true, "bottomJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabBottomJoint.DADO, "bottomCleats" : true, "cleatScribe" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "insetBottom" : true, "insetThickness" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "insetGap" : { 'value' : try(2.8125 * inch), 'expression' : "2.8125 in" }.value, "backVents" : true, "bhOver" : false, "bhQty" : 3, "bhGap" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "bhEnd" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "wireOver" : false, "wireHOff" : { 'value' : try(0.375 * inch), 'expression' : "0.375 in" }.value, "wireMinGap" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "wireW" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "dutchman" : true, "dutchmanWidth" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "dutchmanHeight" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "cabDoorStyle" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabFrontStyle.JOB, "cabMount" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabMount.JOB, "cabKnob" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabKnob.JOB, "cabKnobFinish" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabKnobFinish.JOB, "overrideFinish" : false, "species" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSpecies.MAPLE, "otherSpecies" : "", "finishKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FinishKind.STAIN, "paintColor" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::PaintColor.WHITE, "otherPaint" : "", "otherPaintCode" : "", "stainColorChoice" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::StainColor.ALDER_NATURAL, "otherStain" : "", "otherStainCode" : "", "sheenChoice" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::Sheen.SATIN, "finishedInterior" : false, "overrideScribes" : true, "scribeEnd" : { 'value' : try(2.25 * inch), 'expression' : "2.25 in" }.value, "scribeBackUpper" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "scribeBack" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scribeTopBase" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scribeBottomBase" : { 'value' : try(3.75 * inch), 'expression' : "3.75 in" }.value, "scribeTopFull" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scribeBottomFull" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scribeTop" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "scribeBottomUpper" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scribeBottom" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "noneScribe" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "extraScribe" : false, "extraScribeEdges" : qUnion([]), "extraScribeAmount" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "overrideThick" : false, "topThickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "bottomThickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "upperBottomThickness" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "changeTopMat" : false, "cbtType" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::JobTopType.LAMINATE, "cabTopMat" : "", "cbtOverhang" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "cbtBandH" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "cbtStoneThick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::JobStoneThick.CM3, "cbtStoneCustom" : { 'value' : try(1.181 * inch), 'expression' : "1.181 in" }.value, "cbtStoneDrop" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::JobStoneDrop.AUTO, "cbtWfFloor" : false, "cbtWfHeight" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value });
+                }
+            };
+        try(features.FRb8xUm5dhcbgPB_1(id));
+        features.Feb8TRvBcI90StT_2 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.2.6$FRb8xUm5dhcbgPB_1side0skwireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdS4.5$polyline0R4C6S4$FACER6R7R8CbA1S-c.-d.3.9$extopExtrudeRbSa$SWEPT_FACE",id);
+                    annotation { "Feature Name" : "#cabLabel Face Frame" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::cabinetFaceFrame(context, id + "Feb8TRvBcI90StT_2", { "face" : qUnion([qv1_query]), "defaults" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FFDefaults.FROM_CABINET, "overrideSizes" : true, "topRail" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "bottomRail" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "leftStile" : { 'value' : try(5.5 * inch), 'expression' : "5.5 in" }.value, "rightStile" : { 'value' : try(5.5 * inch), 'expression' : "5.5 in" }.value, "openingSize" : false, "openW" : { 'value' : try(24 * inch), 'expression' : "24 in" }.value, "openH" : { 'value' : try(24 * inch), 'expression' : "24 in" }.value, "openShiftX" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "openShiftY" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "roLeftStile" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "roRightStile" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "roTopRail" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "roBottomRail" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "notchJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FFNotchJoint.STILE_INTO_RAIL, "notchStileW" : { 'value' : try(5.5 * inch), 'expression' : "5.5*in" }.value, "notchRailW" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "ffNotches" : [], "ffAngled" : [], "angledJoint" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FFAngledJoint.AUTO, "maxMiter" : { 'value' : try(60 * degree), 'expression' : "60 deg" }.value, "ffAngledCorners" : [], "overrideFinish" : false, "species" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabSpecies.MAPLE, "otherSpecies" : "", "finishKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FinishKind.STAIN, "paintColor" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::PaintColor.WHITE, "otherPaint" : "", "otherPaintCode" : "", "stainColorChoice" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::StainColor.ALDER_NATURAL, "otherStain" : "", "otherStainCode" : "", "sheenChoice" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::Sheen.SATIN });
+                }
+            };
+        try(features.Feb8TRvBcI90StT_2(id));
+        features.FjtS0YGyPGkGdpU_3 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.8.3.6$Feb8TRvBcI90StT_2openMarkop1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSa$openingTop",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.8.3.6$Feb8TRvBcI90StT_2openMarkop1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    annotation { "Feature Name" : "#cabLabel Mid Stile / Rail" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::cabinetMidSplit(context, id + "FjtS0YGyPGkGdpU_3", { "splitEdges" : qUnion([qv1_query]), "splitIsRail" : false, "splitCount" : 2, "splitMulti" : true, "splitTwo" : true, "splitCanTop" : false, "splitCanBot" : false, "splitCanLeft" : false, "splitCanRight" : false, "splitOpenR" : false, "splitOpenRH" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOpenRShift" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillBot" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillTop" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenS" : false, "splitOpenSW" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOpenSShift" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillLeft" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillRight" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitCustom" : false, "splitRailFrom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidRailFrom.FROM_BOTTOM, "splitStileFrom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidStileFrom.FROM_LEFT, "splitFirst" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitGap" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitMatch" : false, "splitMatchTo" : qUnion([]), "splitMatchSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FFMatchSide.LOW, "splitMatchOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "railPlace" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidRailPlace.CENTER, "railOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "railDistance" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "stilePlace" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidStilePlace.CENTER, "stileOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "stileDistance" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitTopOn" : false, "splitBotOn" : false, "splitSideOpen" : false, "splitOpenHL" : { 'value' : try(39.00000000000018 * inch), 'expression' : "39.00000000000018*in" }.value, "splitOffL" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenHR" : { 'value' : try(39.00000000000018 * inch), 'expression' : "39.00000000000018*in" }.value, "splitOffR" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitRailTL" : { 'value' : try(2.000000000000059 * inch), 'expression' : "2.000000000000059*in" }.value, "splitRailTR" : { 'value' : try(2.000000000000059 * inch), 'expression' : "2.000000000000059*in" }.value, "splitRailBL" : { 'value' : try(2.0000000000000004 * inch), 'expression' : "2.0000000000000004*in" }.value, "splitRailBR" : { 'value' : try(2.0000000000000004 * inch), 'expression' : "2.0000000000000004*in" }.value, "splitLeftOn" : false, "splitRightOn" : false, "splitSideOpenS" : false, "splitOpenWD" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOffD" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenWU" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOffU" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitStileLL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileLU" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileRL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileRU" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitOverrideWidth" : false, "splitWidth" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "splitThrough" : false, "splitSkip" : qUnion([]), "moreSplits" : [{ "mEdge" : qUnion([qv2_query]), "mCount" : 1, "mMulti" : false, "mTwo" : false, "mOpenOn" : false, "mOpenSize" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "mOpenShift" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "mCustom" : false, "mFromHigh" : false, "mFirst" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "mGap" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "mPlace" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidMorePlace.FROM_LOW, "mOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "mDistance" : { 'value' : try(8 * inch), 'expression' : "8 in" }.value, "mOverrideWidth" : false, "mWidth" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "mThrough" : true, "mSkip" : qUnion([]) }], "resizeOn" : false, "resizeMembers" : qUnion([]), "resizeWidth" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value });
+                }
+            };
+        try(features.FjtS0YGyPGkGdpU_3(id));
+        features.FVuUT9hgr0MnqPs_4 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.7.4.8.3.6$FjtS0YGyPGkGdpU_3throught2_1openMarkop2wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    annotation { "Feature Name" : "#cabLabel Mid Stile / Rail" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::cabinetMidSplit(context, id + "FVuUT9hgr0MnqPs_4", { "splitEdges" : qUnion([qv1_query]), "splitIsRail" : true, "splitCount" : 1, "splitMulti" : false, "splitTwo" : false, "splitCanTop" : false, "splitCanBot" : false, "splitCanLeft" : false, "splitCanRight" : false, "splitOpenR" : false, "splitOpenRH" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOpenRShift" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillBot" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillTop" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenS" : false, "splitOpenSW" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOpenSShift" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillLeft" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitFillRight" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitCustom" : false, "splitRailFrom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidRailFrom.FROM_BOTTOM, "splitStileFrom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidStileFrom.FROM_LEFT, "splitFirst" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitGap" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitMatch" : false, "splitMatchTo" : qUnion([]), "splitMatchSide" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::FFMatchSide.LOW, "splitMatchOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "railPlace" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidRailPlace.FROM_BOTTOM, "railOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "railDistance" : { 'value' : try(14 * inch), 'expression' : "14 in" }.value, "stilePlace" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::MidStilePlace.CENTER, "stileOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "stileDistance" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitTopOn" : false, "splitBotOn" : false, "splitSideOpen" : false, "splitOpenHL" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOffL" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenHR" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "splitOffR" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitRailTL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitRailTR" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitRailBL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitRailBR" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitLeftOn" : false, "splitRightOn" : false, "splitSideOpenS" : false, "splitOpenWD" : { 'value' : try(15.346233155996366 * inch), 'expression' : "15.346233155996366*in" }.value, "splitOffD" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitOpenWU" : { 'value' : try(15.346233155996366 * inch), 'expression' : "15.346233155996366*in" }.value, "splitOffU" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "splitStileLL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileLU" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileRL" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitStileRU" : { 'value' : try(1.5 * inch), 'expression' : "1.5 in" }.value, "splitOverrideWidth" : false, "splitWidth" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "splitThrough" : false, "splitSkip" : qUnion([]), "moreSplits" : [], "resizeOn" : false, "resizeMembers" : qUnion([]), "resizeWidth" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value });
+                }
+            };
+        try(features.FVuUT9hgr0MnqPs_4(id));
+        features.Fqcdmjo5pSy9CpL_5 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&1c4$eJyFkE1vwjAMhv+Md2zV9As4ljR00UZhSXfgVKUkggxouzRo9N+vAWmXHZBP9vvYfu2XZQIfV2XGdcpRCFIP4tLow1VY3bW5sCJD6/C/Uo294iiCDaMFLbP3OidbUuakxDu+gM7og27FechiHKwTLkC1VtvRdS0FkL+Ex0DygvAGjnqwnXkU54AZySq6KSeh65W5r6RyGQKVGeII+eE9Ulh9WR7sinFbnArZf9bREFyC4fSjjdr0k5Nvd9p9qAT+Rir8WpOyotWOKxhOyu6PDzNU8thPoO/O41m3KnC2WcwSlrIZmzPBGrZnknsomShHoKdE+JSIWIzT6QWrDBMH8RnogVth7IrNcTNd6u19T/qe8iN/Aepmu57crLlKxRr3pWxbu95fJbiQHg==",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&1c4$eJyFkE1vwjAMhv+Md2zV9As4hjZ00UZhSXfgVKUkggxouyRo9N+vBWmXHZBP9vvYfu2XZQIfV2WGdcpRCFJbcWn04Sqc7tpcOIHROvyvVEOvOIpgw2hBS/xe52RLypyU2Y4voDP6oFtxtjjOgnXCBajWaTdMXUsB5C/hMZC8ILyBo7auM4/iHDJGcEU35Sh0vTL3lVQuQ6ASI46QH94jhdWX48GuGLbFqZD9Zx3Z4ILs6UcbtelHJ9/TafehEvgbqbLXmpQVrXZcgT0ptz8+zFDJYz+BvjsPZ92qYLLNYpawlM3YnAnWsD2T3EPJSE0EekqET4mIxVk6vmCFMzJBfAbacieMW7F51oyXenvfk76n/MhfgLq5ric3Z65SsWb6Et7WU+8vJqmQHw==",id);
+                    var qv3_query;
+                    qv3_query=qCompressed(1.0,"&1c4$eJyFkMFugzAMhl/GO4IIBdoeaUi7aIN2CZvUEwpN1EZtgSZBG28/aKVddqh8sv/P9m+/rGL46JUZ8oSjEKS24lrrYy+cbptMOJGiPPyvlEOnOJrBltENLdL3KiM7UmSkwHu+hNboo27ExaYRDvKYC1CN026YulYCyF/CIyDZhvAaTtq61jyKC8CMpCXdFqPQdsrcV1K5CoHKFHGE/PAeCay/+s9yeTqaIG9uO1tFNrgG9vytjdp2o5PbdNp9qAT+Rkr8WpGipOWeK7Bn5Q6nhxkqeeTH0LWX4aIbFUy2WcRilrA5WzDBanZgknsoHqmJQE+J8CkxYxFOxhesU0wmiM9BW+6EcWu2wPV4qXfwPel7yp/5S1A/ru3IjzO9VKyevpTuqqn3F0bEkEA=",id);
+                    var qv4_query;
+                    qv4_query=qCompressed(1.0,"&1d2$eJyFkE1zgjAQhv/M9kiG8KU9IkTKtKJN6METE0wqqQo0hKn8+xKd6aUHZ0+777Mf7z6tQngfpZ42EcMeCDXwS62OIzeqa1NueIw33n+lnHrJsA9bmmd5Eb9VKdmRIiVFsmfP0Gl1VC0/D3GQuJuQcZCtUWayXSsO5C9hAZA0I6yGRg2m0/fiEhJK4jLfFrPQ9VLfVuZi5UEuYswwRgsUIG+OCNZfhrn7bNplp0z0H5VvGt2Nx8Z4Fb64w+lHabnt56O+rcvbfAHslZTJS0WKMi/3TMJwkubQ3O/KBQtQCH13ns6qla51QAMa0ogu6JJyWtMDFczB0UxZAj8kvIeET4Mkmr+xjhNiIbYANTDDtVnTZVLPpp0DcgRyJHI+kY+eQV5N15Or0aOQtLY/i3eVbf8FrwCU3Q==",id);
+                    annotation { "Feature Name" : "#cabLabel Interior" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::cabinetInterior(context, id + "Fqcdmjo5pSy9CpL_5", { "items" : [{ "ref" : qUnion([qv1_query]), "refIsBox" : false, "boxSpace" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "kind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabInteriorKind.PARTITION, "partPos" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabPartPos.CENTER_STILE, "partOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "shelfPos" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabShelfPos.FROM_RAIL_BOTTOM, "shelfDistance" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "onUpper" : false, "partDado" : true, "dadoInto" : qUnion([]), "upperPartBottom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::UpperPartBottom.ABOVE, "thickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "extraRefs" : qUnion([qv2_query]), "useStop" : false, "stopAt" : qUnion([]), "stopFlip" : false, "stopOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value }, { "ref" : qUnion([qv3_query]), "refIsBox" : false, "boxSpace" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "kind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabInteriorKind.FIXED_SHELF, "partPos" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabPartPos.CENTER_STILE, "partOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "shelfPos" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::CabShelfPos.FROM_RAIL_BOTTOM, "shelfDistance" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "onUpper" : false, "partDado" : true, "dadoInto" : qUnion([]), "upperPartBottom" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::efe69c4a464aa738d9c37f58f::m61b8abc6ece07be78f836078::UpperPartBottom.ABOVE, "thickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "extraRefs" : qUnion([qv4_query]), "useStop" : false, "stopAt" : qUnion([]), "stopFlip" : false, "stopOffset" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value }], "gap" : { 'value' : try(0.0625 * inch), 'expression' : "0.0625 in" }.value, "gapFrontBack" : { 'value' : try(0.0625 * inch), 'expression' : "0.0625 in" }.value, "pinCount" : 5, "pinSpacing" : { 'value' : try(32 * millimeter), 'expression' : "32 mm" }.value, "pinDiameter" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "pinDepth" : { 'value' : try(0.375 * inch), 'expression' : "0.375 in" }.value, "frontSetback" : { 'value' : try(3 * inch), 'expression' : "3 in" }.value, "backSetback" : { 'value' : try(3 * inch), 'expression' : "3 in" }.value, "pinLineSpacing" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "pinsOnBacks" : false });
+                }
+            };
+        try(features.Fqcdmjo5pSy9CpL_5(id));
+        features.FOeATlPRQDmzXZk_6 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&a89$eJydVV1zokoQ/TOzj1LMFx+PSNC1bqLuwNatPFkjjAm7CiyQ3PjvtwHxToisZh+w1O7pPud0n+HLlKNvL6o8PljhFiWqTF9VMivzg28+WMIcfPIQE5SklTxs06cXWad5didr6eEH8jESHQsVYopWYjFfLL37zV2wDpZ3wdJ/DF2Ul+lTmsl95eG2sEQqq9P62JyaShScf4QMBXfzANA9p1Wdl92fDvJF4EWL1RICeaHKtuUimRK0SDwcYmxwgxgWmomt8/b9wJPnePu0nm5wlSaKVD//S0u1KgDIr4Z9WzNB4T9B5H/dBMtoET2GClU/VR0/d1gWScgMjop8f9ynmSKC+zZgm3l+IGzhCNePoe8kMSbKoIaL1FudF8FbXb4kSsTAL/w3WEebNh83igkCLKLVenW/mj/C15Z/qiqPNIL0OYIK1kkkuLC6TmIrYpEIFU4wB0gNHApRzE5hbEEc29fKtIBBKGowY7IzJthEs19xcviR8yI8un5xv+FpbVZ7+bEf1vp1xAk2JoTAQ6GSC49ELYqxRLtVKZaVmpdm/AJiTfN8r2QGYnEUru8X0Rk8Bk7ypIspiNTJkh0cYMhfrR9vItz0px3MjnNa446ewNvLYNWtrJpEBx5IJG0iNQccWMehdZSOlF1CmoBIJ5CNTkH2+mEO5mAzGDtxIXQsshsLaPRDG6VVWMuyjrTFpkQTobGgt+72eShGawLWihDv06IRgtxGuRtOPxhyQsb4ADO3xmieI0Oa54A+ZZZE+gDpVp8yH15/8Cms4UQvuFVwR99Qvrvdjj0MzZOvlRnnpToTvrh6DXIK60d3N+xpn/yHPe29ZiU6E5v0o/wMkxZUz+WK1xpojH6CR5P8jsd5hWOUZlUts1gt5QHeRKgYnLXbFv0dhPNiLetaldn/62oKR5PbYVDkADI4dpsyjsm9egdAba/DCq+gHbxvI7j8Ko82DR1oJU+KO7v2OnwIxDz4GwfRMQe59piDzpGhg86B9w6a6fS5edVBEt/gINfV906an3RQA6O3QyfFn+2j519duz75BvtIpdPY0k/ap+nE6AUaI+7R82+iMeoeWHbh8A/pbleXdem9SWL2/hysioitcY/0pfTOvwHsEdjf",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&393$eJyVkV9vmzAUxb+M9wjCBifhkRAnQ0uA2UhTniIHu63XBFNwuubb70LSKlVVdXu4yH/OuT6/y7c5RT9PujtvJmKPlO7Ms1bLzh7TYDPhwfAVmCBlenncm/uTdMY2C+lkgjfk4011brXAISp4tsryZL1bsJLlC5anWxEj25l708hDn0TQmAqJdOOMOw+uuUTsbSMixBYrBokeTO9sdzmcoZSzpMqKHC5sq7vxyUzNCcpUggXGfugTf4KWT7U6/ra0Fec4bdc7ahzpH/+YThctxHgaeMeOCokfrEq/71heZdVWaNQ/alc/XJJkSkQ+Ra09nA+m0cMwKKd8wqd8xmO+5zVXXAsPU1ANCvylgnypCDlNp8C/TFI2iMQUmV442bmKx2kNmJ7yPQ2kMdIvzrbsxXUnpXk9zCcpd6MRD7+HEziqirJYF6stLMdhG90nlxRXDQ95lGCOCcTC8poLK+gnkfjFymrs+NHxnuRdssj37nwPB+i5D2rb6Qskx/jmiRuDR6ZQM6gACiOQE/q5dCCvT0A+t/agZQNJKRLlOqveApKAE3zFhOXdLVoYgSFCaVFu/wtqTPiKhV+RPssZBv+MNEr3UPUgC+lfwS4NHQ==",id);
+                    var qv3_query;
+                    qv3_query=qCompressed(1.0,"&393$eJyVkV9vmzAUxb/M3SMIG5yER0KcDC0BZiNNeYoc7LZeE0zB6ZpvP0PSKlVVdXu4yH/OuT6/y7c5gZ8n1Z03E74HqTr9rOSyM8c02ExYMHw5wiB1L457fX8SVptmIaxI0AZ/vKnOreIohIJlqyxP1rsFLWm+oHm65TGYTt/rRhz6JHKNCRegGqvteXDNBdC3DY+ALlbUJXrQvTXd5XAGKaNJlRW5uzCt6sYnMznHkMkEcYT80Mf+BJZPtTz+NqTl5zht1zuibdg//tGdKloX42ngHTtK4D9olX7f0bzKqi1X0D8qWz9ckmSSRz6B1hzOB92oYRiEETZhUzZjMduzmkmmuIeIUw0K9KUCf6kIGUmnjn+ZpHQQ8SnonlvR2SWL09phetL3lCONQb1Y09IX252kYvUwn6TcjUY0/B6G3VFVlMW6WG3dchy2Vn1ySXHVsJBFCWIIu1hIXHMh6foJ4L9oWY0dPzrek7xLFvnene+hAJ77oDadukAyhG6euDF4eOpq5ipwhcDJMflcOpDXJ0c+N+agROOSEuDlOqveAuKAYXTFdMu7W7QwcoYI0qLc/hfUmPAVC70ifZYzDP4ZaZTuXdWDLCR/AakpDRA=",id);
+                    var qv4_query;
+                    qv4_query=qCompressed(1.0,"&851$eJydVF1zokAQ/DN7j1LswoI8IqJHnV+3UHXlk7XAmuxFgQDmzn9/A0QCRmJyDyAyvTPdM9N8m1D08yTy89LwQxSLXL6IeJanR0ddGkyFO/UxQbEs+DGUDydeyjSZ8pLbeEneR4JzJnysoTXz5t7KXuym7sZdTd2Vs/UtlObyQSb8UNi4TsyRSEpZnqtTE47c9o+vI3c6d4HRoyzKNG9ejpHDXDvw1isIpJnI65JePCHIi23sY6xoiq4QxUCz5yg+/k5p5p8tJ1vsqCxxceBh8fRH5mKdAZnnSnWdN0b+Dzdwvu/cVeAFW1+g4kmU0WPDx4t9XaEoSw/ng0yExqhjAr+Z7bjMZGNmORHUHsXKSCijPTCwkPhbppn7t8xPsWARyPR/uZtgVx/BVeMYATHBerNerOdbeKzbIEVh63XbXzFMY3r9hjLKjKYYC1nEYib8ETaAVcVIvYvAdxGEYRUAWK8Qvolk4Zc8LwMAYwMkQOvtTS3gHsFLNzRlhFW4MJIlaeoxHF4RIeNLJB6M7Ici+5YwI3rQmQMZQ10OV4gASmi7yu2daaTVgEEit0ldpasLM8LfKlhMw5AMm+9xt/VXLKptvHThpVCjNBet3k7qHnESwhV1BWDzA2y1btEJ1m2SpgfBE5gVRf5m4QU3BYLyfVeUrsMBHTnrzfZrwhqOF2n4/Uj6TDX986pq7B5+1Qqn07e9jJBMipInkVjxI3xnUNY/atYFLJTlMp3nOM02vCxFnlRpzNfJ005dOoYcR2gDDWvIICN+xajf2sa0qt04CD4te/h+BjCPwtbqehGj4rXhhlZPaOmy+X9ZSRuykhEOWektcm2lNtKz0qyjXsd3rWRet+OWlYzuvjNT/5qVKhatL5pOfOijHv7OxrXY4flerDMmXRFj87JWnxfR2qAn4qZrevBPaBh0DWw5o9Y1mjdZtTpraw5r3D8Wg06LD3rjkqlb9x8LOEqj",id);
+                    var qv5_query;
+                    qv5_query=qCompressed(1.0,"&851$eJydVNtyokAQ/ZnZRykGGC6PiOhS620HqlI+WQOMyWwUCGA2/v02oASMxGQfQKTPdJ/T3YcfY4J+H3l+Wuh+iGKei1ceT/P04MgLncpwJz5WUCwKdgjF45GVIk0mrGQ2XigfI8Ep4z5W0Yp6M29pz7cTd+0uJ+7S2fgWSnPxKBK2L2xcJ2aIJ6UoT9WpMUNu+8fXkDuZucDoSRRlmjcvTeRQ1w681RICacbzuqQXjxXkxTb2MZZUSZMUSUfTlyg+/ElJ5p8sJ5tviSjlYs/C4vmvyPkqAzIvleo6b4z8X27g/Ny6y8ALNj5HxTMvo6eGjxf7mkRQlu5Pe5FwTIljAL+p7bjUoCa1nAhqj2JpxKXRDhhYiL+Vaea+lfkx5jQCmf6Duw629RFcNY4qICZYrVfz1WwDj3UbBC9srW77GUNVqtVvCCVUb4rRkEY0ptwfYR1YVYxkiuW7IOUuQoUo1qqwbyBR+CXLywCQWAcJ0Hp7XQu4R/DSDVUaYRkujESpNMUoDq9YKOY5shsK4HgwsmsJU0ULOnNQTKjL4AoRYBXSrnJ7p6rSasAgkdlNf7q6MFXYewWLqhiSYeMj7rb+ikW1jZcuvBZylOb8oreTucdbCeGKuvyx8Qm22rboCNs2TtM9ZwmMiiB/PfeCm/pAeLcy1TQ4oCFntd58T1fD8aIM3xhJn6qqfV1Wjd3Br1zhNPK+lxESSVGyJOJLdoDvDMr6R426gIWyXKSzXE6zNStLnidVGuM8edKpS0zIcYA+kLCGDDJiV4z6vW1MK9tyfR4+LTv4fgYwkMJW63oRJfzccV2tR7Rw6ey/rKQOWUkPB6zUBj5Y6T3Ss9K0o17Dd61kXLfjlpX0uLt2hvY9K1UsWmM0nfjMRz34nYVrscPjvVjHVLoaTOOyVV/X0Lqgp+G2a3r4L4gYdA1sOSXWNZo1WdU6a2sOy+wfi0GoxQa9ccnUrfsPJiZKpQ==",id);
+                    annotation { "Feature Name" : "Panel Tool" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::cabinetPanelTool(context, id + "FOeATlPRQDmzXZk_6", { "panelFaces" : qUnion([qv1_query, qv2_query, qv3_query, qv4_query, qv5_query]), "buttGap" : { 'value' : try(-.03125 * inch), 'expression' : "-.03125 in" }.value, "panelExtends" : [], "dutchmen" : [] });
+                }
+            };
+        try(features.FOeATlPRQDmzXZk_6(id));
+        features.Fm0Ye0zRtSR9W6O_7 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.7.4.8.3.6$FjtS0YGyPGkGdpU_3throught2_0openMarkop1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.7.4.8.3.6$FjtS0YGyPGkGdpU_3throught2_1openMarkop1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    var qv3_query;
+                    qv3_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.8.3.6$FjtS0YGyPGkGdpU_3more0openMarkop1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    annotation { "Feature Name" : "#cabLabel Door / Drawer" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::cabinetDoorOrDrawer(context, id + "Fm0Ye0zRtSR9W6O_7", { "frontEdge" : qUnion([qv1_query, qv2_query, qv3_query]), "eachEdges" : qUnion([]), "eachOpening" : false, "frontStyle" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::OpeningFrontStyle.FLAT_PANEL, "glassPair" : false, "doorPairGap" : { 'value' : try(0.125 * inch), 'expression' : "0.125 in" }.value, "leftSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.LEFT, "rightSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.RIGHT, "swing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.NONE, "hingeAngle" : { 'value' : try(110 * degree), 'expression' : "110 deg" }.value, "drawerKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKind.UV, "drawerFront" : true, "heavyDutySlides" : false, "useOpeningFit" : true, "sideClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "bottomClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "boxHeight" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "boxDepth" : { 'value' : try(18 * inch), 'expression' : "18 in" }.value, "raiseSubfront" : false, "subfrontDrop" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "rolloutHeight" : { 'value' : try(4 * inch), 'expression' : "4 in" }.value, "rolloutCount" : 1, "rolloutGap" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "rolloutLift" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "gapFrom" : qUnion([]), "gapBelow" : false, "stylePick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorStylePick.JOB, "knobPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobPick.JOB, "knobFinishPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobFinish.JOB, "drawerKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKnobSpot.CENTER, "doorKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobSpot.AUTO, "knobOffsets" : false, "knobUp" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "knobIn" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "mount" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::FrontMount.JOB, "overrideOverlay" : false, "ovTop" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovBottom" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovLeft" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovRight" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorNotes" : "", "useJobFront" : true, "frontThickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "frontOverlay" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorStile" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value, "doorRail" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value });
+                }
+            };
+        try(features.Fm0Ye0zRtSR9W6O_7(id));
+        features.FehY3UNykKnI4Ev_8 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.7.4.8.3.6$FjtS0YGyPGkGdpU_3throught2_0openMarkop2wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSb$openingLeft",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.8.3.6$FjtS0YGyPGkGdpU_3more0openMarkop2wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$openingRight",id);
+                    annotation { "Feature Name" : "#cabLabel Door / Drawer" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::cabinetDoorOrDrawer(context, id + "FehY3UNykKnI4Ev_8", { "frontEdge" : qUnion([]), "eachEdges" : qUnion([qv1_query, qv2_query]), "eachOpening" : false, "frontStyle" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::OpeningFrontStyle.SINGLE, "glassPair" : false, "doorPairGap" : { 'value' : try(0.125 * inch), 'expression' : "0.125 in" }.value, "leftSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.LEFT, "rightSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.RIGHT, "swing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.NONE, "hingeAngle" : { 'value' : try(110 * degree), 'expression' : "110 deg" }.value, "drawerKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKind.UV, "drawerFront" : true, "heavyDutySlides" : false, "useOpeningFit" : true, "sideClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "bottomClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "boxHeight" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "boxDepth" : { 'value' : try(18 * inch), 'expression' : "18 in" }.value, "raiseSubfront" : false, "subfrontDrop" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "rolloutHeight" : { 'value' : try(4 * inch), 'expression' : "4 in" }.value, "rolloutCount" : 1, "rolloutGap" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "rolloutLift" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "gapFrom" : qUnion([]), "gapBelow" : false, "stylePick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorStylePick.JOB, "knobPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobPick.JOB, "knobFinishPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobFinish.JOB, "drawerKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKnobSpot.CENTER, "doorKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobSpot.AUTO, "knobOffsets" : false, "knobUp" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "knobIn" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "mount" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::FrontMount.JOB, "overrideOverlay" : false, "ovTop" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovBottom" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovLeft" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovRight" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorNotes" : "", "useJobFront" : true, "frontThickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "frontOverlay" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorStile" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value, "doorRail" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value });
+                }
+            };
+        try(features.FehY3UNykKnI4Ev_8(id));
+        features.FQUn3phv5Suaz25_9 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.2.8.3.6$FVuUT9hgr0MnqPs_4s0openMarkop2wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSa$openingTop",id);
+                    annotation { "Feature Name" : "#cabLabel Door / Drawer" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::cabinetDoorOrDrawer(context, id + "FQUn3phv5Suaz25_9", { "frontEdge" : qUnion([qv1_query]), "eachEdges" : qUnion([]), "eachOpening" : false, "frontStyle" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::OpeningFrontStyle.PAIR, "glassPair" : false, "doorPairGap" : { 'value' : try(0.125 * inch), 'expression' : "0.125 in" }.value, "leftSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.LEFT, "rightSwing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.RIGHT, "swing" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorSwing.TOP, "hingeAngle" : { 'value' : try(110 * degree), 'expression' : "110 deg" }.value, "drawerKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKind.UV, "drawerFront" : true, "heavyDutySlides" : false, "useOpeningFit" : true, "sideClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "bottomClearance" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "boxHeight" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value, "boxDepth" : { 'value' : try(18 * inch), 'expression' : "18 in" }.value, "raiseSubfront" : false, "subfrontDrop" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "rolloutHeight" : { 'value' : try(4 * inch), 'expression' : "4 in" }.value, "rolloutCount" : 1, "rolloutGap" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value, "rolloutLift" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "gapFrom" : qUnion([]), "gapBelow" : false, "stylePick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorStylePick.JOB, "knobPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobPick.JOB, "knobFinishPick" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobFinish.JOB, "drawerKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DrawerKnobSpot.CENTER, "doorKnobSpot" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::DoorKnobSpot.AUTO, "knobOffsets" : false, "knobUp" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "knobIn" : { 'value' : try(1.25 * inch), 'expression' : "1.25 in" }.value, "mount" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::FrontMount.JOB, "overrideOverlay" : false, "ovTop" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovBottom" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovLeft" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "ovRight" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorNotes" : "", "useJobFront" : true, "frontThickness" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "frontOverlay" : { 'value' : try(0.5 * inch), 'expression' : "0.5 in" }.value, "doorStile" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value, "doorRail" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value });
+                }
+            };
+        try(features.FQUn3phv5Suaz25_9(id));
+        features.FFrtPPr6K0iXzY0_10 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM6S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.2.6$FRb8xUm5dhcbgPB_1side2skwireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdS4.5$polyline2R4C6S4$FACER6R7S7$isStartFR8CbA1S11.6.9$FOeATlPRQDmzXZk_6panel0opExtrudeRbS8$CAP_FACE",id);
+                    annotation { "Feature Name" : "Sketch 2" }
+                    var sketch = newSketch(context, id + "FFrtPPr6K0iXzY0_10", { "sketchPlane" : qUnion([qv1_query]), "disableImprinting" : false });
+skRectangle(sketch, "iMjtR3ApsAvA", { "firstCorner" : vector(0.22358127019160412, 0.6119812499999933) * meter, "secondCorner" : vector(0.2870812701916041, 0.5183187499999933) * meter });
+skLineSegment(sketch, "s674MbMYENN7", { "construction" : true });
+skLineSegment(sketch, "S20Y03CxO3ja", { "construction" : true });
+skCircle(sketch, "5X0bGo0I4vvd", { "center" : vector(0.15214377, 0.56515) * meter, "radius" : 0.0174625 * meter });
+skPoint(sketch, "5X0bGo0I4vvd.centerSnap0", { "position" : vector(0.22358127, 0.56515) * meter });
+{
+skConstraint(sketch, "iMjtR3ApsAvA.perpendicular", { "constraintType" : ConstraintType.PERPENDICULAR, "index" : "1", "name" : "", "localFirst" : "iMjtR3ApsAvA.top", "localSecond" : "iMjtR3ApsAvA.left" });
+skConstraint(sketch, "iMjtR3ApsAvA.parallel.1", { "constraintType" : ConstraintType.PARALLEL, "index" : "2", "name" : "", "localFirst" : "iMjtR3ApsAvA.bottom", "localSecond" : "iMjtR3ApsAvA.top" });
+skConstraint(sketch, "iMjtR3ApsAvA.parallel.2", { "constraintType" : ConstraintType.PARALLEL, "index" : "3", "name" : "", "localFirst" : "iMjtR3ApsAvA.left", "localSecond" : "iMjtR3ApsAvA.right" });
+skConstraint(sketch, "iMjtR3ApsAvA.horizontal", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "4", "name" : "", "localFirst" : "iMjtR3ApsAvA.top" });
+skConstraint(sketch, "iMjtR3ApsAvA.corner0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "5", "name" : "", "localFirst" : "iMjtR3ApsAvA.bottom.start", "localSecond" : "iMjtR3ApsAvA.left.start" });
+skConstraint(sketch, "iMjtR3ApsAvA.corner1", { "constraintType" : ConstraintType.COINCIDENT, "index" : "6", "name" : "", "localFirst" : "iMjtR3ApsAvA.bottom.end", "localSecond" : "iMjtR3ApsAvA.right.start" });
+skConstraint(sketch, "iMjtR3ApsAvA.corner2", { "constraintType" : ConstraintType.COINCIDENT, "index" : "7", "name" : "", "localFirst" : "iMjtR3ApsAvA.top.start", "localSecond" : "iMjtR3ApsAvA.left.end" });
+skConstraint(sketch, "iMjtR3ApsAvA.corner3", { "constraintType" : ConstraintType.COINCIDENT, "index" : "8", "name" : "", "localFirst" : "iMjtR3ApsAvA.top.end", "localSecond" : "iMjtR3ApsAvA.right.end" });
+skConstraint(sketch, "G0QTmxGTJcvE", { "constraintType" : ConstraintType.LENGTH, "index" : "9", "name" : "", "localFirst" : "iMjtR3ApsAvA.top", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(2.5 * inch), 'expression' : "2.5 in" }.value });
+skConstraint(sketch, "bwm4vFCnzzf0", { "constraintType" : ConstraintType.LENGTH, "index" : "10", "name" : "", "localFirst" : "iMjtR3ApsAvA.right", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(3.6875 * inch), 'expression' : "3.6875 in" }.value });
+skConstraint(sketch, "5X0bGo0I4vvd.centerSnap0.positionSnap0", { "constraintType" : ConstraintType.MIDPOINT, "index" : "11", "name" : "", "localEntity1" : "5X0bGo0I4vvd.centerSnap0", "localEntity2" : "iMjtR3ApsAvA.left" });
+skConstraint(sketch, "5X0bGo0I4vvd.centerSnap1", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "12", "name" : "", "localFirst" : "5X0bGo0I4vvd.center", "localSecond" : "5X0bGo0I4vvd.centerSnap0" });
+skConstraint(sketch, "EsN0EidmPI4t", { "constraintType" : ConstraintType.DIAMETER, "index" : "13", "name" : "", "localFirst" : "5X0bGo0I4vvd", "length" : { 'value' : try(1.375 * inch), 'expression' : "1.375 in" }.value });
+skConstraint(sketch, "s674MbMYENN7.startSnap0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "14", "name" : "", "localFirst" : "s674MbMYENN7.start", "localSecond" : "5X0bGo0I4vvd" });
+skConstraint(sketch, "s674MbMYENN7.startSnap1", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "15", "name" : "", "localFirst" : "s674MbMYENN7.start", "localSecond" : "5X0bGo0I4vvd.center" });
+skConstraint(sketch, "s674MbMYENN7.endSnap0", { "constraintType" : ConstraintType.MIDPOINT, "index" : "16", "name" : "", "localEntity1" : "s674MbMYENN7.end", "localEntity2" : "iMjtR3ApsAvA.right" });
+skConstraint(sketch, "S20Y03CxO3ja.startSnap0", { "constraintType" : ConstraintType.MIDPOINT, "index" : "17", "name" : "", "localEntity1" : "S20Y03CxO3ja.start", "localEntity2" : "s674MbMYENN7" });
+skConstraint(sketch, "S20Y03CxO3ja.endSnap0", { "constraintType" : ConstraintType.MIDPOINT, "index" : "18", "name" : "", "localEntity1" : "S20Y03CxO3ja.end", "externalEntity2" : qUnion([qNothing()]) });
+skConstraint(sketch, "gHGFPkBe5Ily", { "constraintType" : ConstraintType.VERTICAL, "index" : "19", "name" : "", "localFirst" : "S20Y03CxO3ja" });
+skConstraint(sketch, "hMZNBcrp9jSx", { "constraintType" : ConstraintType.LENGTH, "index" : "20", "name" : "", "localFirst" : "s674MbMYENN7", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(6 * inch), 'expression' : "6 in" }.value });
+skConstraint(sketch, "1O8hclZ9WSyO", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "21", "name" : "", "localFirst" : "s674MbMYENN7" });
+skConstraint(sketch, "qpsM6IcYiKx3", { "constraintType" : ConstraintType.LENGTH, "index" : "22", "name" : "", "localFirst" : "S20Y03CxO3ja", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(4 * inch), 'expression' : "4 in" }.value });
+}
+const initialGuessFFrtPPr6K0iXzY0_10 = {"s674MbMYENN7" : [0.2189289696097374,0.5651499999999933,1,0,-0.0842476994181334,0.06815230058186672], "S20Y03CxO3ja" : [0.21088127019160408,0.6041672933818204,0,1,-0.039017293381827134,0.06258270661817289]};
+skSetInitialGuess(sketch, initialGuessFFrtPPr6K0iXzY0_10);
+skSolve(sketch);
+                }
+            };
+        try(features.FFrtPPr6K0iXzY0_10(id));
+        features.FuTPazfT7iUlKah_10 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qSketchRegion(id + "FFrtPPr6K0iXzY0_10", true);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.2.6$FRb8xUm5dhcbgPB_1side2skwireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdS4.5$polyline2R4C6S4$BODYR6R7R8CbA1S11.6.9$FOeATlPRQDmzXZk_6panel0opExtrudeRbSa$SWEPT_BODY",id);
+                    var qv3_query;
+                    qv3_query=qCompressed(1.0,"&1b7$eJyFkMtuwjAQRX9musTCeVBY5uFSqyWh41QVq8iOLbCAJE2MSv6+CUjddMFy5p6ZuXOf4hA+LqYbNqGgHmjby7Oy+4t0tqlT6WREN95/pRhaI6gPOfI1z6L3MmVblqUsS3ZiBU1n97aWpz4Kkvm4WIKpnXXDNBVLYH+FCIClayYUHGzvmu7eXEKCLCp4no1C05rudpLr2AOuIyooJSHxyAJeUC2vn+dQHyq138Yl7a02Xn/8sZ3J29HI9/TZbacG8caK5LVkWcGLnTDQH42rDncvXIuAhNA2p+FkazOfXGOAIS7wGZcoUWGFWszoRE0EfUh4Dwkfg2QxJhDn6e4OJWr8blaRmSY+WYG5uqZlV9ddtEE1pii+2LYoJ/4XX2SM0w==",id);
+                    annotation { "Feature Name" : "Extrude 1" }
+                    extrude(context, id + "FuTPazfT7iUlKah_10", { "domain" : OperationDomain.MODEL, "bodyType" : ExtendedToolBodyType.SOLID, "operationType" : NewBodyOperationType.REMOVE, "surfaceOperationType" : NewSurfaceOperationType.NEW, "flatOperationType" : FlatOperationType.REMOVE, "entities" : qUnion([qv1_query]), "surfaceEntities" : qUnion([]), "wallShape" : qUnion([]), "midplane" : false, "thickness1" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "flipWall" : false, "thickness2" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "thickness" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "endBound" : BoundingType.THROUGH_ALL, "oppositeDirection" : true, "depth" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "endBoundEntityFace" : qUnion([]), "endBoundEntityBody" : qUnion([]), "endBoundEntityVertex" : qUnion([]), "hasOffset" : false, "offsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "offsetOppositeDirection" : false, "hasExtrudeDirection" : false, "extrudeDirection" : qUnion([]), "startOffset" : false, "startOffsetBound" : StartOffsetType.BLIND, "startOffsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "startOffsetOppositeDirection" : false, "startOffsetEntity" : qUnion([]), "symmetric" : false, "hasDraft" : false, "draftAngle" : { 'value' : try(3 * degree), 'expression' : "3 deg" }.value, "draftPullDirection" : false, "hasSecondDirection" : false, "secondDirectionBound" : BoundingType.BLIND, "secondDirectionOppositeDirection" : true, "secondDirectionDepth" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "secondDirectionBoundEntityFace" : qUnion([]), "secondDirectionBoundEntityBody" : qUnion([]), "secondDirectionBoundEntityVertex" : qUnion([]), "hasSecondDirectionOffset" : false, "secondDirectionOffsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "secondDirectionOffsetOppositeDirection" : false, "hasSecondDirectionDraft" : false, "secondDirectionDraftAngle" : { 'value' : try(3 * degree), 'expression' : "3 deg" }.value, "secondDirectionDraftPullDirection" : false, "defaultScope" : false, "booleanScope" : qUnion([qv2_query, qv3_query]), "defaultSurfaceScope" : true, "booleanSurfaceScope" : qUnion([]) });
+                }
+            };
+        try(features.FuTPazfT7iUlKah_10(id));
+        features.FUXyW15it2mIYAz_10 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.5.2.6$FRb8xUm5dhcbgPB_1side2skwireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdS4.5$polyline0R4C6S4$FACER6R7R8CbA1S-c.-d.3.9$extopExtrudeRbSa$SWEPT_FACE",id);
+                    annotation { "Feature Name" : "Sketch 3" }
+                    var sketch = newSketch(context, id + "FUXyW15it2mIYAz_10", { "sketchPlane" : qUnion([qv1_query]), "disableImprinting" : false });
+skRectangle(sketch, "I08Vzat6LsLu", { "firstCorner" : vector(-0.6445669419264707, 1.0922) * meter, "secondCorner" : vector(-0.5937669419264707, 0) * meter });
+{
+skConstraint(sketch, "I08Vzat6LsLu.firstSnap0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "1", "name" : "", "localFirst" : "I08Vzat6LsLu.bottom.start", "externalSecond" : qUnion([qNothing()]) });
+skConstraint(sketch, "I08Vzat6LsLu.oppositeSnap0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "2", "name" : "", "localFirst" : "I08Vzat6LsLu.top.end", "externalSecond" : qUnion([qNothing()]) });
+skConstraint(sketch, "I08Vzat6LsLu.perpendicular", { "constraintType" : ConstraintType.PERPENDICULAR, "index" : "3", "name" : "", "localFirst" : "I08Vzat6LsLu.top", "localSecond" : "I08Vzat6LsLu.left" });
+skConstraint(sketch, "I08Vzat6LsLu.parallel.1", { "constraintType" : ConstraintType.PARALLEL, "index" : "4", "name" : "", "localFirst" : "I08Vzat6LsLu.bottom", "localSecond" : "I08Vzat6LsLu.top" });
+skConstraint(sketch, "I08Vzat6LsLu.parallel.2", { "constraintType" : ConstraintType.PARALLEL, "index" : "5", "name" : "", "localFirst" : "I08Vzat6LsLu.left", "localSecond" : "I08Vzat6LsLu.right" });
+skConstraint(sketch, "I08Vzat6LsLu.horizontal", { "constraintType" : ConstraintType.HORIZONTAL, "index" : "6", "name" : "", "localFirst" : "I08Vzat6LsLu.top" });
+skConstraint(sketch, "I08Vzat6LsLu.corner0", { "constraintType" : ConstraintType.COINCIDENT, "index" : "7", "name" : "", "localFirst" : "I08Vzat6LsLu.bottom.start", "localSecond" : "I08Vzat6LsLu.left.start" });
+skConstraint(sketch, "I08Vzat6LsLu.corner1", { "constraintType" : ConstraintType.COINCIDENT, "index" : "8", "name" : "", "localFirst" : "I08Vzat6LsLu.bottom.end", "localSecond" : "I08Vzat6LsLu.right.start" });
+skConstraint(sketch, "I08Vzat6LsLu.corner2", { "constraintType" : ConstraintType.COINCIDENT, "index" : "9", "name" : "", "localFirst" : "I08Vzat6LsLu.top.start", "localSecond" : "I08Vzat6LsLu.left.end" });
+skConstraint(sketch, "I08Vzat6LsLu.corner3", { "constraintType" : ConstraintType.COINCIDENT, "index" : "10", "name" : "", "localFirst" : "I08Vzat6LsLu.top.end", "localSecond" : "I08Vzat6LsLu.right.end" });
+skConstraint(sketch, "tf0M79PSDyyX", { "constraintType" : ConstraintType.DISTANCE, "index" : "11", "name" : "", "localFirst" : "I08Vzat6LsLu.left", "localSecond" : "I08Vzat6LsLu.right", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value });
+skConstraint(sketch, "BjbvcxZcCY0i", { "constraintType" : ConstraintType.DISTANCE, "index" : "12", "name" : "", "externalFirst" : qUnion([qNothing()]), "localSecond" : "I08Vzat6LsLu.left", "direction" : DimensionDirection.MINIMUM, "length" : { 'value' : try(2 * inch), 'expression' : "2 in" }.value });
+}
+const initialGuessFUXyW15it2mIYAz_10 = {};
+skSetInitialGuess(sketch, initialGuessFUXyW15it2mIYAz_10);
+skSolve(sketch);
+                }
+            };
+        try(features.FUXyW15it2mIYAz_10(id));
+        features.FRLvQEwVpAMLoK4_10 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qSketchRegion(id + "FUXyW15it2mIYAz_10", true);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&1b7$eJyFkMtuwjAQRX9musTCeVBY5uFSqyWh41QVq8iOLbCAJE2MSv6+CUjddMFy5p6ZuXOf4hA+LqYbNqGgHmjby7Oy+4t0tqlT6WREN95/pRhaI6gPOfI1z6L3MmVblqUsS3ZiBU1n97aWpz4Kkvm4WIKpnXXDNBVLYH+FCIClayYUHGzvmu7eXEKCLCp4no1C05rudpLr2AOuIyooJSHxyAJeUC2vn+dQHyq138Yl7a02Xn/8sZ3J29HI9/TZbacG8caK5LVkWcGLnTDQH42rDncvXIuAhNA2p+FkazOfXGOAIS7wGZcoUWGFWszoRE0EfUh4Dwkfg2QxJhDn6e4OJWr8blaRmSY+WYG5uqZlV9ddtEE1pii+2LYoJ/4XX2SM0w==",id);
+                    annotation { "Feature Name" : "Extrude 2" }
+                    extrude(context, id + "FRLvQEwVpAMLoK4_10", { "domain" : OperationDomain.MODEL, "bodyType" : ExtendedToolBodyType.SOLID, "operationType" : NewBodyOperationType.NEW, "surfaceOperationType" : NewSurfaceOperationType.NEW, "flatOperationType" : FlatOperationType.REMOVE, "entities" : qUnion([qv1_query]), "surfaceEntities" : qUnion([]), "wallShape" : qUnion([]), "midplane" : false, "thickness1" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "flipWall" : false, "thickness2" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "thickness" : { 'value' : try(0.25 * inch), 'expression' : "0.25 in" }.value, "endBound" : BoundingType.BLIND, "oppositeDirection" : false, "depth" : { 'value' : try(0.75 * inch), 'expression' : "0.75 in" }.value, "endBoundEntityFace" : qUnion([]), "endBoundEntityBody" : qUnion([]), "endBoundEntityVertex" : qUnion([]), "hasOffset" : false, "offsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "offsetOppositeDirection" : false, "hasExtrudeDirection" : false, "extrudeDirection" : qUnion([]), "startOffset" : false, "startOffsetBound" : StartOffsetType.BLIND, "startOffsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "startOffsetOppositeDirection" : false, "startOffsetEntity" : qUnion([]), "symmetric" : false, "hasDraft" : false, "draftAngle" : { 'value' : try(3 * degree), 'expression' : "3 deg" }.value, "draftPullDirection" : false, "hasSecondDirection" : false, "secondDirectionBound" : BoundingType.BLIND, "secondDirectionOppositeDirection" : true, "secondDirectionDepth" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "secondDirectionBoundEntityFace" : qUnion([]), "secondDirectionBoundEntityBody" : qUnion([]), "secondDirectionBoundEntityVertex" : qUnion([]), "hasSecondDirectionOffset" : false, "secondDirectionOffsetDistance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "secondDirectionOffsetOppositeDirection" : false, "hasSecondDirectionDraft" : false, "secondDirectionDraftAngle" : { 'value' : try(3 * degree), 'expression' : "3 deg" }.value, "secondDirectionDraftPullDirection" : false, "defaultScope" : false, "booleanScope" : qUnion([qv2_query]), "defaultSurfaceScope" : true, "booleanSurfaceScope" : qUnion([]) });
+                }
+            };
+        try(features.FRLvQEwVpAMLoK4_10(id));
+        features.FGxDr6fPUpUvq1O_11 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&1bd$eJx9UE1zgjAQ/TPbYzuCQPUYINqMCJpQLScmSKqZqqEQavHXG2Sml8543H1v38c++S6sW1F3S5dZNpSy4adC7luupTqHXHNkLe3/SNpVglljSCiZkxhFeYhXOA5xHGRsCqqWe3nmxwY5wcgIcxBnLXXXX/kc8N/AHMDhHLMCDrLRqh6WEwgoRilJYgOoStR3S1L6NpASWSbNiwez949ua7lS2yeSoWtujS6yFkll7L/7PnelEtgCp8FbjuOUpBkT0HwJvTsMCUjJdkaJjCabK9de1ERtobRWpz40dahLPfpKJ5TTgu5oyZ6N8Ri0qh7gDhzFp35AcME856CpE3imvZ+E2UAKiqHZFGY0+lnjy6ZCy0gtHNNMVfhX120paGF+ybZ4leb95Q3ig480",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&1b7$eJyFkMtuwjAQRX9musTCeVBY5uFSqyWh41QVq8iOLbCAJE2MSv6+CUjddMFy5p6ZuXOf4hA+LqYbNqGgHmjby7Oy+4t0tqlT6WREN95/pRhaI6gPOfI1z6L3MmVblqUsS3ZiBU1n97aWpz4Kkvm4WIKpnXXDNBVLYH+FCIClayYUHGzvmu7eXEKCLCp4no1C05rudpLr2AOuIyooJSHxyAJeUC2vn+dQHyq138Yl7a02Xn/8sZ3J29HI9/TZbacG8caK5LVkWcGLnTDQH42rDncvXIuAhNA2p+FkazOfXGOAIS7wGZcoUWGFWszoRE0EfUh4Dwkfg2QxJhDn6e4OJWr8blaRmSY+WYG5uqZlV9ddtEE1pii+2LYoJ/4XX2SM0w==",id);
+                    annotation { "Feature Name" : "#cabLabel #cpName" }
+                    d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::cabinetCustomPart(context, id + "FGxDr6fPUpUvq1O_11", { "customKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::CustomPartKind.CONVERT, "ipEdge" : qUnion([]), "ipInset" : false, "ipDepthIn" : { 'value' : try(2.75 * inch), 'expression' : "2.75 in" }.value, "ipDepth" : { 'value' : try(2.75 * inch), 'expression' : "2.75 in" }.value, "cvParts" : qUnion([qv1_query]), "cvCabinet" : qUnion([qv2_query]), "cvMat" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::CustomPartMat.UV_34, "cvGoodFace" : qUnion([]), "cvChangeFinish" : false, "cvSpecies" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::CustomSpecies.JOB, "cvOtherSpecies" : "", "cvNoFinish" : false, "cvFinishKind" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::FinishKind.STAIN, "cvPaintColor" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::PaintColor.WHITE, "cvOtherPaint" : "", "cvOtherPaintCode" : "", "cvStainColor" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::StainColor.ALDER_NATURAL, "cvOtherStain" : "", "cvOtherStainCode" : "", "cvSheen" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::Sheen.SATIN, "cvToSaw" : true, "cvToCnc" : true, "cabinet" : qUnion([]), "regions" : qUnion([]), "customMat" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::CustomPartMat.UV_34, "customToSaw" : false, "customToCnc" : true, "customFlip" : false, "apFace" : qUnion([]), "apSize" : d52b729297d7bedfdf422e4c7::vff5739410926518bb187cd6a::ec69226653dc3174e811b39ca::m496a65be373b02d87a799007::AccessPanelSize.S12X8, "apLength" : { 'value' : try(12 * inch), 'expression' : "12 in" }.value, "apWidth" : { 'value' : try(8 * inch), 'expression' : "8 in" }.value, "apRotRef" : qUnion([]), "apAngle" : { 'value' : try(0 * degree), 'expression' : "0 deg" }.value, "apOffsets" : [], "customName" : "Back Spacer" });
+                }
+            };
+        try(features.FGxDr6fPUpUvq1O_11(id));
+        features.Fz1XrYd5GDWCsOf_12 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                        features.FcQJOvbCDeoOw1c = function(id)
+                            {
+                                annotation { 'unused' : true }
+                                var features = features;
+                                if (true)
+                                {
+                                    {
+                                    }
+                                    var qv1_query;
+                                    qv1_query=qCompressed(1.0,"%B5$QueryM6Sb$derivedFromC0M5S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S12.6$FUXyW15it2mIYAz_10wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.6$I08Vzat6LsLubottomR5C7S4$FACER7R8R9CcA1S12.9$FRLvQEwVpAMLoK4_10opExtrudeRcSa$SWEPT_FACER5R14R7R8Sc$instanceNameS2$cvR9CcA1S12.7.9$FGxDr6fPUpUvq1O_11cvCopy1opPatternRcS4$COPY",id);
+                                    var qv2_query;
+                                    qv2_query=qCompressed(1.0,"%B5$QueryM6Sb$derivedFromC0M6S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S12.6$FUXyW15it2mIYAz_10wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.6$I08Vzat6LsLubottomR5R6R7R8S7$isStartTR9CcA1S12.9$FRLvQEwVpAMLoK4_10opExtrudeRcS8$CAP_EDGER5R6R7R8Sc$instanceNameS2$cvR9CcA1S12.7.9$FGxDr6fPUpUvq1O_11cvCopy1opPatternRcS4$COPY",id);
+                                    annotation { "Feature Name" : "Mate connector" }
+                                    mateConnector(context, id + "FcQJOvbCDeoOw1c", { "originType" : OriginCreationType.ON_ENTITY, "originQuery" : qUnion([qv1_query]), "entityInferenceType" : EntityInferenceType.MID_POINT, "secondaryOriginQuery" : qUnion([qv2_query]), "originAdditionalQuery" : qUnion([]), "realign" : false, "primaryAxisQuery" : qUnion([]), "secondaryAxisQuery" : qUnion([]), "transform" : true, "translationX" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationY" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationZ" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "rotationType" : RotationType.ABOUT_Z, "rotation" : { 'value' : try(0 * degree), 'expression' : "0 deg" }.value, "allowOwnerEntity" : false, "requireOwnerPart" : false, "ownerPart" : qUnion([]), "attachmentOption" : AttachmentOption.NONE, "attachTo" : qUnion([]), "specifyNormal" : false, "nx" : 0, "ny" : 0, "nz" : 0, "flipPrimary" : false, "secondaryAxisType" : MateConnectorAxisType.PLUS_X, "isForSubFeature" : true });
+                                }
+                            };
+                        try(features.FcQJOvbCDeoOw1c(id));
+                    }
+                    {
+                        features.FARGsfs7r5xMJgt = function(id)
+                            {
+                                annotation { 'unused' : true }
+                                var features = features;
+                                if (true)
+                                {
+                                    {
+                                    }
+                                    var qv1_query;
+                                    qv1_query=qCompressed(1.0,"%B5$QueryM6Sb$derivedFromC0M5S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S12.6$FUXyW15it2mIYAz_10wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.6$I08Vzat6LsLubottomR5C7S4$FACER7R8R9CcA1S12.9$FRLvQEwVpAMLoK4_10opExtrudeRcSa$SWEPT_FACER5R14R7R8Sc$instanceNameS2$cvR9CcA1S12.7.9$FGxDr6fPUpUvq1O_11cvCopy1opPatternRcS4$COPY",id);
+                                    var qv2_query;
+                                    qv2_query=qCompressed(1.0,"%B5$QueryM6Sb$derivedFromC0M6S12$disambiguationDataA1M2S12$disambiguationTypeS13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S12.6$FUXyW15it2mIYAz_10wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.6$I08Vzat6LsLubottomR5R6R7R8S7$isStartFR9CcA1S12.9$FRLvQEwVpAMLoK4_10opExtrudeRcS8$CAP_EDGER5R6R7R8Sc$instanceNameS2$cvR9CcA1S12.7.9$FGxDr6fPUpUvq1O_11cvCopy1opPatternRcS4$COPY",id);
+                                    annotation { "Feature Name" : "Mate connector" }
+                                    mateConnector(context, id + "FARGsfs7r5xMJgt", { "originType" : OriginCreationType.ON_ENTITY, "originQuery" : qUnion([qv1_query]), "entityInferenceType" : EntityInferenceType.MID_POINT, "secondaryOriginQuery" : qUnion([qv2_query]), "originAdditionalQuery" : qUnion([]), "realign" : false, "primaryAxisQuery" : qUnion([]), "secondaryAxisQuery" : qUnion([]), "transform" : true, "translationX" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationY" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationZ" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "rotationType" : RotationType.ABOUT_Z, "rotation" : { 'value' : try(0 * degree), 'expression' : "0 deg" }.value, "allowOwnerEntity" : false, "requireOwnerPart" : false, "ownerPart" : qUnion([]), "attachmentOption" : AttachmentOption.NONE, "attachTo" : qUnion([]), "specifyNormal" : false, "nx" : 0, "ny" : 0, "nz" : 0, "flipPrimary" : false, "secondaryAxisType" : MateConnectorAxisType.PLUS_X, "isForSubFeature" : true });
+                                }
+                            };
+                        try(features.FARGsfs7r5xMJgt(id));
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&225$eJx9kEFTqzAUhf/MfUudhgJtlxTSPkYKmFB9rJiURJvRkhhSFH+9aZnRxZtxmZx7vnvP+bMO4P4szLgL6QG4MHIQfGPUKZ7tAoo84LJnp4N8PjMrVZcwyyK08/5XqlELiuZQkHSb5lHWJLjEeYLzuKYrUEY+y4699pF/BTMQnZV2vLjWDPD3g/qAky12txxlb5WZPpcQExxVaZE7QWlhritTvvYg5RFy19yGsNn/Gx9RIK13Suvos0Gzd2lEod36t0vCK4kDvcNV/LfBeZVWNRXQvwjbHqcLUk5bR0pny4dPZsOsz84HZe3UBglISBZkSVbkQFrCiaA3aH47B6v0L7oPr+LJ/jIQgCvnaEkQL1z6dZHU01DcTslWsCHZcI/fH3S0y9Sd75IpjT+sOXNBWtclfcRl1VydAUHsYqctyK63rGtFzk6CetAOP8jFBbr9SEz4VO71fnhDRYNQO8RKj0jpklkrTOfYPsRFWX8B+1Cxfg==",id);
+                    var qv2_query;
+                    qv2_query=qBodyType(qCreatedBy(id + "FcQJOvbCDeoOw1c", EntityType.BODY), BodyType.MATE_CONNECTOR);
+                    var qv3_query;
+                    qv3_query=qBodyType(qCreatedBy(id + "FARGsfs7r5xMJgt", EntityType.BODY), BodyType.MATE_CONNECTOR);
+                    annotation { "Feature Name" : "Transform 1" }
+                    transform(context, id + "Fz1XrYd5GDWCsOf_12", { "entities" : qUnion([qv1_query]), "transformType" : TransformType.TRANSFORM_MATE_CONNECTORS, "oppositeDirectionEntity" : false, "transformLine" : qUnion([]), "transformAxis" : qUnion([]), "transformDirection" : qUnion([]), "distance" : { 'value' : try(1 * inch), 'expression' : "1 in" }.value, "uniform" : true, "scale" : 1, "scaleX" : 1, "scaleY" : 1, "scaleZ" : 1, "baseConnector" : qUnion([qv2_query]), "destinationConnector" : qUnion([qv3_query]), "oppositeDirectionMateAxis" : false, "secondaryAxisType" : MateConnectorAxisType.PLUS_X, "angle" : { 'value' : try(30 * degree), 'expression' : "30 deg" }.value, "oppositeDirection" : false, "dx" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "dy" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "dz" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "scalePoint" : qUnion([]), "makeCopy" : true });
+                }
+            };
+        try(features.Fz1XrYd5GDWCsOf_12(id));
+        features.FIUU7uBIfoSVGKI_13 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                        features.FaRtrgd5KuEggMj = function(id)
+                            {
+                                annotation { 'unused' : true }
+                                var features = features;
+                                if (true)
+                                {
+                                    {
+                                    }
+                                    var qv1_query;
+                                    qv1_query=qCompressed(1.0,"&277$eJyFkUGP2jAQhf/M9BgLmwTIMQlmG7UEOk5V7Qk5sResDXGamC38+9qgVmr3sAcf7PnmvTfjT3kC3y56vG0T0YDSo3nTajPac8aK2XYhKANlJnluzPEinbH9WjqZ0S17X6lvgxZ0Djssn8oq+3pY8z2v1rwqnkUKdjRH08tuymIvnAgJunfG3UJXLoH/vYgY+PqJ+zQnMzk7Ph5XUCDP6nJX+YId9Hi3LFXOoFQZFZSSJWFkARtsVtfv50Sd2ua4zw+0lZPm/dv0+suMejf4KD/DvHdVBeILr4vPB17VZf0sNEyv2rWnR5pSiZgkMNju1plez0JuTHCBS1xhig22qFCLiCaeCgT9kGAfEnNMiqXfwSYreIDEEswknBzdBtOi9aNGikSazEkK+urswK9uvCiNbdhRtj+ExrsLDd+EDOcYZ/8l+6OTkOiFRHQGk1GaPbLgi+eo/BeMWOzPzB8K3kmC+MH39d3rvWqAYx+v7cxgh9zaTsved6VQVjVHwYv6N76Fw78=",id);
+                                    annotation { "Feature Name" : "Mate connector" }
+                                    mateConnector(context, id + "FaRtrgd5KuEggMj", { "originType" : OriginCreationType.ON_ENTITY, "originQuery" : qUnion([qv1_query]), "entityInferenceType" : EntityInferenceType.MID_POINT, "secondaryOriginQuery" : qUnion([]), "originAdditionalQuery" : qUnion([]), "realign" : false, "primaryAxisQuery" : qUnion([]), "secondaryAxisQuery" : qUnion([]), "transform" : true, "translationX" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationY" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationZ" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "rotationType" : RotationType.ABOUT_Z, "rotation" : { 'value' : try(0 * degree), 'expression' : "0 deg" }.value, "allowOwnerEntity" : false, "requireOwnerPart" : false, "ownerPart" : qUnion([]), "attachmentOption" : AttachmentOption.NONE, "attachTo" : qUnion([]), "specifyNormal" : false, "nx" : 0, "ny" : 0, "nz" : 0, "flipPrimary" : false, "secondaryAxisType" : MateConnectorAxisType.PLUS_X, "isForSubFeature" : true });
+                                }
+                            };
+                        try(features.FaRtrgd5KuEggMj(id));
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"&225$eJx9kEFTqzAUhf/MfUudhgJtlxTSPkYKmFB9rJiURJvRkhhSFH+9aZnRxZtxmZx7vnvP+bMO4P4szLgL6QG4MHIQfGPUKZ7tAoo84LJnp4N8PjMrVZcwyyK08/5XqlELiuZQkHSb5lHWJLjEeYLzuKYrUEY+y4699pF/BTMQnZV2vLjWDPD3g/qAky12txxlb5WZPpcQExxVaZE7QWlhritTvvYg5RFy19yGsNn/Gx9RIK13Suvos0Gzd2lEod36t0vCK4kDvcNV/LfBeZVWNRXQvwjbHqcLUk5bR0pny4dPZsOsz84HZe3UBglISBZkSVbkQFrCiaA3aH47B6v0L7oPr+LJ/jIQgCvnaEkQL1z6dZHU01DcTslWsCHZcI/fH3S0y9Sd75IpjT+sOXNBWtclfcRl1VydAUHsYqctyK63rGtFzk6CetAOP8jFBbr9SEz4VO71fnhDRYNQO8RKj0jpklkrTOfYPsRFWX8B+1Cxfg==",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&260$eJx9kFFzqjAQhf/M9rEdg4D6iBC9TBFogrU8MZHEmmklNERa/PU34sz14c70JTOb3fPtnvOw9ODlLPSw8ekeuNCyF3yl1SmcbHwysa9HkQNcduy0l+9nZqRqImZYgDbO/51iaAVFU8hIvI7TIKkinOM0wmlY0gUoLd9lwz67wB3BDERjpBmuqiUD/K+gLuBoje1FR9kZpW+fcwgJDoo4S21DtUKPK2O+dCDmAbLXPPmw2r4NO+RJ45ziMrhUaPIttchau/7r6nMkcaDPuAj/VDgt4qKkAroPYerj7YKY09qS4sn89cKMn3TJea+MGTPxiEd8MiNzsiB7UhNOBH1E06cpGNX+0nfhUxzMLwMe2HCOhnjhzLpfZlF5Gwrrm7MFrEjSv+Dv1zbYJOrZtc5Ui3+MPnNBapsl3eG8qEalRxC7ymkNsukMa2qRspOgDtT9HTm7Qtc/kfYP+bbd9l8oqxCq+1C1A1JtzowRurFsF8Isv1MJOlAE6A56dDxYXdCbLrm3jnZhlx0q5FhzzvQvx6HBnQ==",id);
+                    var qv3_query;
+                    qv3_query=qBodyType(qCreatedBy(id + "FaRtrgd5KuEggMj", EntityType.BODY), BodyType.MATE_CONNECTOR);
+                    var qv4_query;
+                    qv4_query=qCompressed(1.0,"&1b7$eJyFkMtuwjAQRX9musTCeVBY5uFSqyWh41QVq8iOLbCAJE2MSv6+CUjddMFy5p6ZuXOf4hA+LqYbNqGgHmjby7Oy+4t0tqlT6WREN95/pRhaI6gPOfI1z6L3MmVblqUsS3ZiBU1n97aWpz4Kkvm4WIKpnXXDNBVLYH+FCIClayYUHGzvmu7eXEKCLCp4no1C05rudpLr2AOuIyooJSHxyAJeUC2vn+dQHyq138Yl7a02Xn/8sZ3J29HI9/TZbacG8caK5LVkWcGLnTDQH42rDncvXIuAhNA2p+FkazOfXGOAIS7wGZcoUWGFWszoRE0EfUh4Dwkfg2QxJhDn6e4OJWr8blaRmSY+WYG5uqZlV9ddtEE1pii+2LYoJ/4XX2SM0w==",id);
+                    annotation { "Feature Name" : "Mirror 1" }
+                    mirror(context, id + "FIUU7uBIfoSVGKI_13", { "patternType" : MirrorType.PART, "operationType" : NewBodyOperationType.NEW, "entities" : qUnion([qv1_query, qv2_query]), "faces" : qUnion([]), "mirrorPlane" : qUnion([qv3_query]), "defaultScope" : false, "booleanScope" : qUnion([qv4_query]), "fullFeaturePattern" : false });
+                }
+            };
+        try(features.FIUU7uBIfoSVGKI_13(id));
+        features.FuR2nE4PZH9zvXC_15 = function(id)
+            {
+                annotation { 'unused' : true }
+                var features = features;
+                if (true)
+                {
+                    {
+                    }
+                    var qv1_query;
+                    qv1_query=qCompressed(1.0,"%B5$QueryM5Sa$entityTypeBa$EntityTypeS6$VERTEXSb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6$F2B2Ygzk0DcSXZd_1wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.3$SAbWnpya1NViend",id);
+                    var qv2_query;
+                    qv2_query=qCompressed(1.0,"&1b7$eJyFkMtuwjAQRX9musTCeVBY5uFSqyWh41QVq8iOLbCAJE2MSv6+CUjddMFy5p6ZuXOf4hA+LqYbNqGgHmjby7Oy+4t0tqlT6WREN95/pRhaI6gPOfI1z6L3MmVblqUsS3ZiBU1n97aWpz4Kkvm4WIKpnXXDNBVLYH+FCIClayYUHGzvmu7eXEKCLCp4no1C05rudpLr2AOuIyooJSHxyAJeUC2vn+dQHyq138Yl7a02Xn/8sZ3J29HI9/TZbacG8caK5LVkWcGLnTDQH42rDncvXIuAhNA2p+FkazOfXGOAIS7wGZcoUWGFWszoRE0EfUh4Dwkfg2QxJhDn6e4OJWr8blaRmSY+WYG5uqZlV9ddtEE1pii+2LYoJ/4XX2SM0w==",id);
+                    annotation { "Feature Name" : "Front Left Corner" }
+                    mateConnector(context, id + "FuR2nE4PZH9zvXC_15", { "originType" : OriginCreationType.ON_ENTITY, "originQuery" : qUnion([qv1_query]), "entityInferenceType" : EntityInferenceType.POINT, "secondaryOriginQuery" : qUnion([]), "originAdditionalQuery" : qUnion([]), "realign" : false, "primaryAxisQuery" : qUnion([]), "secondaryAxisQuery" : qUnion([]), "transform" : false, "translationX" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationY" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "translationZ" : { 'value' : try(0 * inch), 'expression' : "0 in" }.value, "rotationType" : RotationType.ABOUT_Z, "rotation" : { 'value' : try(0 * degree), 'expression' : "0 deg" }.value, "allowOwnerEntity" : true, "requireOwnerPart" : true, "ownerPart" : qUnion([qv2_query]), "attachmentOption" : AttachmentOption.NONE, "attachTo" : qUnion([]), "specifyNormal" : false, "nx" : 0, "ny" : 0, "nz" : 0, "flipPrimary" : false, "secondaryAxisType" : MateConnectorAxisType.PLUS_X, "isForSubFeature" : false });
+                }
+            };
+        try(features.FuR2nE4PZH9zvXC_15(id));
+        return context;
+    }, inch, {});
