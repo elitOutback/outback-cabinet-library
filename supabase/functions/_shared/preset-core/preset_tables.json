@@ -3658,6 +3658,1516 @@
         "t": "str",
         "v": ""
       }
+    },
+    "bodyDraft": {
+      "angle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "bothSides": {
+        "t": "bool",
+        "v": false
+      },
+      "concaveRepair": {
+        "t": "enum",
+        "v": "NONE"
+      },
+      "concaveRepairRadius": {
+        "t": "len",
+        "v": 0.2
+      },
+      "cornerType": {
+        "t": "enum",
+        "v": "EXTEND"
+      },
+      "draftOnSelf": {
+        "t": "bool",
+        "v": false
+      },
+      "flipPullDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "keepMaterial": {
+        "t": "bool",
+        "v": false
+      },
+      "matchFaceType": {
+        "t": "enum",
+        "v": "TANGENT_TO_FACE"
+      },
+      "matchFacesAtParting": {
+        "t": "bool",
+        "v": true
+      },
+      "selectionType": {
+        "t": "enum",
+        "v": "PARTS"
+      }
+    },
+    "booleanBodies": {
+      "keepTools": {
+        "t": "bool",
+        "v": false
+      },
+      "offset": {
+        "t": "bool",
+        "v": false
+      },
+      "offsetAll": {
+        "t": "bool",
+        "v": false
+      },
+      "offsetDistance": {
+        "t": "len",
+        "v": 0.25
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "UNION"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "reFillet": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "cPlane": {
+      "angle": {
+        "t": "ang",
+        "v": 0.0
+      },
+      "cplaneType": {
+        "t": "enum",
+        "v": "OFFSET"
+      },
+      "flipAlignment": {
+        "t": "bool",
+        "v": false
+      },
+      "flipNormal": {
+        "t": "bool",
+        "v": false
+      },
+      "height": {
+        "t": "len",
+        "v": 6.0
+      },
+      "offset": {
+        "t": "len",
+        "v": 1.0
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "width": {
+        "t": "len",
+        "v": 6.0
+      }
+    },
+    "chamfer": {
+      "angle": {
+        "t": "ang",
+        "v": 45.0
+      },
+      "chamferMethod": {
+        "t": "enum",
+        "v": "FACE_OFFSET"
+      },
+      "chamferType": {
+        "t": "enum",
+        "v": "EQUAL_OFFSETS"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "tangentPropagation": {
+        "t": "bool",
+        "v": true
+      },
+      "width": {
+        "t": "len",
+        "v": 0.2
+      },
+      "width1": {
+        "t": "len",
+        "v": 0.2
+      },
+      "width2": {
+        "t": "len",
+        "v": 0.2
+      }
+    },
+    "circularPattern": {
+      "angle": {
+        "t": "ang",
+        "v": 360.0
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "equalSpace": {
+        "t": "bool",
+        "v": true
+      },
+      "fullFeaturePattern": {
+        "t": "bool",
+        "v": false
+      },
+      "instanceCount": {
+        "t": "int",
+        "v": 4.0
+      },
+      "isCentered": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "patternType": {
+        "t": "enum",
+        "v": "PART"
+      },
+      "skipInstances": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "compositePart": {
+      "closed": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "curvePattern": {
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "fullFeaturePattern": {
+        "t": "bool",
+        "v": false
+      },
+      "instanceCount": {
+        "t": "int",
+        "v": 2.0
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "orientationType": {
+        "t": "enum",
+        "v": "DEFAULT"
+      },
+      "patternType": {
+        "t": "enum",
+        "v": "PART"
+      },
+      "skipInstances": {
+        "t": "bool",
+        "v": false
+      },
+      "spacingType": {
+        "t": "enum",
+        "v": "EQUAL"
+      }
+    },
+    "deleteBodies": {
+      "compositePartOption": {
+        "t": "enum",
+        "v": "DELETE"
+      }
+    },
+    "deleteFace": {
+      "healType": {
+        "t": "enum",
+        "v": "HEAL"
+      },
+      "includeFillet": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "draft": {
+      "alongPull": {
+        "t": "bool",
+        "v": true
+      },
+      "angle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "draftFeatureType": {
+        "t": "enum",
+        "v": "NEUTRAL_PLANE"
+      },
+      "partingLineSides": {
+        "t": "enum",
+        "v": "ONE_SIDED"
+      },
+      "pullDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "reFillet": {
+        "t": "bool",
+        "v": false
+      },
+      "referenceEdgePropagation": {
+        "t": "bool",
+        "v": true
+      },
+      "secondAngle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "secondPullDirection": {
+        "t": "bool",
+        "v": true
+      },
+      "tangentPropagation": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "enclose": {
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "keepTools": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      }
+    },
+    "extendSurface": {
+      "endCondition": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "extendDistance": {
+        "t": "len",
+        "v": 1.0
+      },
+      "hasOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "maintainCurvature": {
+        "t": "bool",
+        "v": false
+      },
+      "offset": {
+        "t": "len",
+        "v": 1.0
+      },
+      "offsetOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "tangentPropagation": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "extrude": {
+      "bodyType": {
+        "t": "enum",
+        "v": "SOLID"
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultSurfaceScope": {
+        "t": "bool",
+        "v": true
+      },
+      "depth": {
+        "t": "len",
+        "v": 1.0
+      },
+      "domain": {
+        "t": "enum",
+        "v": "MODEL"
+      },
+      "draftAngle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "draftPullDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "endBound": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "flatOperationType": {
+        "t": "enum",
+        "v": "REMOVE"
+      },
+      "flipWall": {
+        "t": "bool",
+        "v": false
+      },
+      "hasDraft": {
+        "t": "bool",
+        "v": false
+      },
+      "hasExtrudeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "hasOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "hasSecondDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "hasSecondDirectionDraft": {
+        "t": "bool",
+        "v": false
+      },
+      "hasSecondDirectionOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "midplane": {
+        "t": "bool",
+        "v": false
+      },
+      "offsetDistance": {
+        "t": "len",
+        "v": 1.0
+      },
+      "offsetOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "secondDirectionBound": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "secondDirectionDepth": {
+        "t": "len",
+        "v": 1.0
+      },
+      "secondDirectionDraftAngle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "secondDirectionDraftPullDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "secondDirectionOffsetDistance": {
+        "t": "len",
+        "v": 1.0
+      },
+      "secondDirectionOffsetOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "secondDirectionOppositeDirection": {
+        "t": "bool",
+        "v": true
+      },
+      "startOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "startOffsetBound": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "startOffsetDistance": {
+        "t": "len",
+        "v": 1.0
+      },
+      "startOffsetOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "surfaceOperationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "symmetric": {
+        "t": "bool",
+        "v": false
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness1": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness2": {
+        "t": "len",
+        "v": 0.0
+      }
+    },
+    "fill": {
+      "constraintMode": {
+        "t": "enum",
+        "v": "PRECISE"
+      },
+      "curveCount": {
+        "t": "int",
+        "v": 10.0
+      },
+      "defaultSurfaceScope": {
+        "t": "bool",
+        "v": true
+      },
+      "sampleSize": {
+        "t": "int",
+        "v": 5.0
+      },
+      "showIsocurves": {
+        "t": "bool",
+        "v": false
+      },
+      "surfaceOperationType": {
+        "t": "enum",
+        "v": "NEW"
+      }
+    },
+    "fillet": {
+      "allowEdgeOverflow": {
+        "t": "bool",
+        "v": true
+      },
+      "blendControlType": {
+        "t": "enum",
+        "v": "RADIUS"
+      },
+      "crossSection": {
+        "t": "enum",
+        "v": "CIRCULAR"
+      },
+      "defaultsChanged": {
+        "t": "bool",
+        "v": false
+      },
+      "endPartialOffset": {
+        "t": "len",
+        "v": 0.2
+      },
+      "endPartialType": {
+        "t": "enum",
+        "v": "PERCENTAGE"
+      },
+      "filletType": {
+        "t": "enum",
+        "v": "EDGE"
+      },
+      "flipAsymmetric": {
+        "t": "bool",
+        "v": false
+      },
+      "isAsymmetric": {
+        "t": "bool",
+        "v": false
+      },
+      "isPartial": {
+        "t": "bool",
+        "v": false
+      },
+      "isVariable": {
+        "t": "bool",
+        "v": false
+      },
+      "magnitude": {
+        "t": "num",
+        "v": 0.5
+      },
+      "nonCircularRadius": {
+        "t": "len",
+        "v": 0.2
+      },
+      "otherRadius": {
+        "t": "len",
+        "v": 0.2
+      },
+      "partialOppositeParameter": {
+        "t": "bool",
+        "v": true
+      },
+      "radius": {
+        "t": "len",
+        "v": 0.2
+      },
+      "rho": {
+        "t": "num",
+        "v": 0.5
+      },
+      "secondBound": {
+        "t": "bool",
+        "v": false
+      },
+      "smoothCorners": {
+        "t": "bool",
+        "v": false
+      },
+      "startPartialOffset": {
+        "t": "len",
+        "v": 0.2
+      },
+      "startPartialType": {
+        "t": "enum",
+        "v": "PERCENTAGE"
+      },
+      "tangentPropagation": {
+        "t": "bool",
+        "v": true
+      },
+      "useTrimmedFirstBound": {
+        "t": "bool",
+        "v": false
+      },
+      "useTrimmedSecondBound": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "hole": {
+      "cBoreDepth": {
+        "t": "len",
+        "v": 0.25
+      },
+      "cBoreDepthV3": {
+        "t": "len",
+        "v": 0.25
+      },
+      "cBoreDiameter": {
+        "t": "len",
+        "v": 0.5
+      },
+      "cBoreDiameterV3": {
+        "t": "len",
+        "v": 0.5
+      },
+      "cSinkAngle": {
+        "t": "ang",
+        "v": 90.0
+      },
+      "cSinkAngleV3": {
+        "t": "ang",
+        "v": 90.0
+      },
+      "cSinkDiameter": {
+        "t": "len",
+        "v": 0.5
+      },
+      "cSinkDiameterV3": {
+        "t": "len",
+        "v": 0.5
+      },
+      "endStyle": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "endStyleV2": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "featureName": {
+        "t": "str",
+        "v": ""
+      },
+      "hasClearance": {
+        "t": "bool",
+        "v": false
+      },
+      "holeDepth": {
+        "t": "len",
+        "v": 0.5
+      },
+      "holeDepthComputed": {
+        "t": "len",
+        "v": 0.5
+      },
+      "holeDepthComputedV3": {
+        "t": "len",
+        "v": 0.5
+      },
+      "holeDepthMultiple": {
+        "t": "str",
+        "v": "Multiple"
+      },
+      "holeDepthV3": {
+        "t": "len",
+        "v": 0.5
+      },
+      "holeDiameter": {
+        "t": "len",
+        "v": 0.25
+      },
+      "holeDiameterV2": {
+        "t": "len",
+        "v": 0.25
+      },
+      "holeDiameterV3": {
+        "t": "len",
+        "v": 0.25
+      },
+      "holeVersion": {
+        "t": "enum",
+        "v": "V3"
+      },
+      "isMultiple": {
+        "t": "bool",
+        "v": false
+      },
+      "isTappedThrough": {
+        "t": "bool",
+        "v": true
+      },
+      "isV2": {
+        "t": "bool",
+        "v": true
+      },
+      "majorDiameter": {
+        "t": "len",
+        "v": 0.25
+      },
+      "offset": {
+        "t": "bool",
+        "v": false
+      },
+      "offsetDistance": {
+        "t": "len",
+        "v": 0.25
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeOffsetDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "showTappedDepth": {
+        "t": "bool",
+        "v": false
+      },
+      "showThreadClass": {
+        "t": "bool",
+        "v": false
+      },
+      "showThreadClassV2": {
+        "t": "bool",
+        "v": false
+      },
+      "startStyle": {
+        "t": "enum",
+        "v": "PART"
+      },
+      "style": {
+        "t": "enum",
+        "v": "SIMPLE"
+      },
+      "styleV2": {
+        "t": "enum",
+        "v": "SIMPLE"
+      },
+      "tapClearance": {
+        "t": "num",
+        "v": 3.0
+      },
+      "tapDrillDiameter": {
+        "t": "len",
+        "v": 0.25
+      },
+      "tapDrillDiameterV2": {
+        "t": "len",
+        "v": 0.25
+      },
+      "tapDrillDiameterV3": {
+        "t": "len",
+        "v": 0.25
+      },
+      "tappedDepth": {
+        "t": "len",
+        "v": 0.5
+      },
+      "tappedDepthV3": {
+        "t": "len",
+        "v": 0.5
+      },
+      "threadStandard": {
+        "t": "enum",
+        "v": "UNSET"
+      },
+      "tipAngle": {
+        "t": "ang",
+        "v": 118.0
+      },
+      "tipAngleStyle": {
+        "t": "enum",
+        "v": "DEGREE118"
+      },
+      "tipAngleV3": {
+        "t": "ang",
+        "v": 118.0
+      },
+      "unitsSystem": {
+        "t": "enum",
+        "v": "INCH"
+      }
+    },
+    "linearPattern": {
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "fullFeaturePattern": {
+        "t": "bool",
+        "v": false
+      },
+      "hasSecondDir": {
+        "t": "bool",
+        "v": false
+      },
+      "instanceCount": {
+        "t": "int",
+        "v": 2.0
+      },
+      "instanceCountTwo": {
+        "t": "int",
+        "v": 1.0
+      },
+      "isCentered": {
+        "t": "bool",
+        "v": false
+      },
+      "isCenteredTwo": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirectionTwo": {
+        "t": "bool",
+        "v": false
+      },
+      "patternType": {
+        "t": "enum",
+        "v": "PART"
+      },
+      "skipInstances": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "loft": {
+      "addGuides": {
+        "t": "bool",
+        "v": false
+      },
+      "addSections": {
+        "t": "bool",
+        "v": false
+      },
+      "bodyType": {
+        "t": "enum",
+        "v": "SOLID"
+      },
+      "curveCount": {
+        "t": "int",
+        "v": 10.0
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultSurfaceScope": {
+        "t": "bool",
+        "v": true
+      },
+      "endCondition": {
+        "t": "enum",
+        "v": "DEFAULT"
+      },
+      "endMagnitude": {
+        "t": "num",
+        "v": 1.0
+      },
+      "flipWall": {
+        "t": "bool",
+        "v": false
+      },
+      "makePeriodic": {
+        "t": "bool",
+        "v": false
+      },
+      "matchConnections": {
+        "t": "bool",
+        "v": false
+      },
+      "midplane": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "sectionCount": {
+        "t": "int",
+        "v": 5.0
+      },
+      "showIsocurves": {
+        "t": "bool",
+        "v": false
+      },
+      "startCondition": {
+        "t": "enum",
+        "v": "DEFAULT"
+      },
+      "startMagnitude": {
+        "t": "num",
+        "v": 1.0
+      },
+      "surfaceOperationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness1": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness2": {
+        "t": "len",
+        "v": 0.0
+      },
+      "trimEnds": {
+        "t": "bool",
+        "v": true
+      },
+      "trimProfiles": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "mateConnector": {
+      "allowOwnerEntity": {
+        "t": "bool",
+        "v": true
+      },
+      "entityInferenceType": {
+        "t": "enum",
+        "v": "PART_ORIGIN"
+      },
+      "flipPrimary": {
+        "t": "bool",
+        "v": false
+      },
+      "isForSubFeature": {
+        "t": "bool",
+        "v": false
+      },
+      "nx": {
+        "t": "num",
+        "v": 0.0
+      },
+      "ny": {
+        "t": "num",
+        "v": 0.0
+      },
+      "nz": {
+        "t": "num",
+        "v": 0.0
+      },
+      "originType": {
+        "t": "enum",
+        "v": "ON_ENTITY"
+      },
+      "realign": {
+        "t": "bool",
+        "v": false
+      },
+      "requireOwnerPart": {
+        "t": "bool",
+        "v": true
+      },
+      "rotation": {
+        "t": "ang",
+        "v": 0.0
+      },
+      "rotationType": {
+        "t": "enum",
+        "v": "ABOUT_Z"
+      },
+      "secondaryAxisType": {
+        "t": "enum",
+        "v": "PLUS_X"
+      },
+      "specifyNormal": {
+        "t": "bool",
+        "v": false
+      },
+      "transform": {
+        "t": "bool",
+        "v": false
+      },
+      "translationX": {
+        "t": "len",
+        "v": 0.0
+      },
+      "translationY": {
+        "t": "len",
+        "v": 0.0
+      },
+      "translationZ": {
+        "t": "len",
+        "v": 0.0
+      }
+    },
+    "mirror": {
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "fullFeaturePattern": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "patternType": {
+        "t": "enum",
+        "v": "PART"
+      }
+    },
+    "moveFace": {
+      "hasOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "limitType": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "moveFaceType": {
+        "t": "enum",
+        "v": "OFFSET"
+      },
+      "offset": {
+        "t": "len",
+        "v": 0.0
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeOffsetDirection": {
+        "t": "bool",
+        "v": true
+      },
+      "outputType": {
+        "t": "enum",
+        "v": "MOVE"
+      },
+      "reFillet": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "offsetSurface": {
+      "offset": {
+        "t": "len",
+        "v": 0.25
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "replaceFace": {
+      "offset": {
+        "t": "len",
+        "v": 0.0
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeSense": {
+        "t": "bool",
+        "v": false
+      },
+      "showFlip": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "revolve": {
+      "angle": {
+        "t": "ang",
+        "v": 30.0
+      },
+      "angleBack": {
+        "t": "ang",
+        "v": 330.0
+      },
+      "bodyType": {
+        "t": "enum",
+        "v": "SOLID"
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultSurfaceScope": {
+        "t": "bool",
+        "v": true
+      },
+      "endBound": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "endBoundHasOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "endBoundOffset": {
+        "t": "ang",
+        "v": 0.0
+      },
+      "endBoundOffsetFlip": {
+        "t": "bool",
+        "v": false
+      },
+      "flipWall": {
+        "t": "bool",
+        "v": false
+      },
+      "fullRevolve": {
+        "t": "bool",
+        "v": true
+      },
+      "hasStartBound": {
+        "t": "bool",
+        "v": false
+      },
+      "midplane": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "startBound": {
+        "t": "enum",
+        "v": "BLIND"
+      },
+      "startBoundHasOffset": {
+        "t": "bool",
+        "v": false
+      },
+      "startBoundOffset": {
+        "t": "ang",
+        "v": 0.0
+      },
+      "startBoundOffsetFlip": {
+        "t": "bool",
+        "v": false
+      },
+      "startOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "surfaceOperationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "symmetric": {
+        "t": "bool",
+        "v": false
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness1": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness2": {
+        "t": "len",
+        "v": 0.0
+      }
+    },
+    "rib": {
+      "draftAngle": {
+        "t": "ang",
+        "v": 3.0
+      },
+      "draftOpposite": {
+        "t": "bool",
+        "v": false
+      },
+      "extendProfilesUpToPart": {
+        "t": "bool",
+        "v": false
+      },
+      "hasDraft": {
+        "t": "bool",
+        "v": false
+      },
+      "mergeRibs": {
+        "t": "bool",
+        "v": true
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": true
+      },
+      "ribExtrusionDirection": {
+        "t": "enum",
+        "v": "PARALLEL_TO_SKETCH_PLANE"
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.1
+      }
+    },
+    "shell": {
+      "isHollow": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.1
+      }
+    },
+    "splitPart": {
+      "keepBothSides": {
+        "t": "bool",
+        "v": true
+      },
+      "keepFront": {
+        "t": "bool",
+        "v": true
+      },
+      "keepToolSurfaces": {
+        "t": "bool",
+        "v": true
+      },
+      "keepTools": {
+        "t": "bool",
+        "v": false
+      },
+      "projectionType": {
+        "t": "enum",
+        "v": "DIRECTION"
+      },
+      "splitType": {
+        "t": "enum",
+        "v": "PART"
+      },
+      "useSketchPlaneDirection": {
+        "t": "bool",
+        "v": true
+      },
+      "useTrimmed": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    "sweep": {
+      "bodyType": {
+        "t": "enum",
+        "v": "SOLID"
+      },
+      "ccw": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultSurfaceScope": {
+        "t": "bool",
+        "v": true
+      },
+      "flipWall": {
+        "t": "bool",
+        "v": false
+      },
+      "hasScale": {
+        "t": "bool",
+        "v": false
+      },
+      "hasTwist": {
+        "t": "bool",
+        "v": false
+      },
+      "midplane": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "pitch": {
+        "t": "len",
+        "v": 1.0
+      },
+      "profileControl": {
+        "t": "enum",
+        "v": "NONE"
+      },
+      "scaleFactor": {
+        "t": "num",
+        "v": 1.0
+      },
+      "surfaceOperationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness1": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness2": {
+        "t": "len",
+        "v": 0.0
+      },
+      "trimEnds": {
+        "t": "bool",
+        "v": true
+      },
+      "turns": {
+        "t": "num",
+        "v": 1.0
+      },
+      "twistType": {
+        "t": "enum",
+        "v": "TURNS"
+      }
+    },
+    "thicken": {
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "keepTools": {
+        "t": "bool",
+        "v": false
+      },
+      "midplane": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness1": {
+        "t": "len",
+        "v": 0.25
+      },
+      "thickness2": {
+        "t": "len",
+        "v": 0.0
+      }
+    },
+    "transform": {
+      "angle": {
+        "t": "ang",
+        "v": 30.0
+      },
+      "distance": {
+        "t": "len",
+        "v": 1.0
+      },
+      "dx": {
+        "t": "len",
+        "v": 0.0
+      },
+      "dy": {
+        "t": "len",
+        "v": 0.0
+      },
+      "dz": {
+        "t": "len",
+        "v": 0.0
+      },
+      "makeCopy": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirectionEntity": {
+        "t": "bool",
+        "v": false
+      },
+      "oppositeDirectionMateAxis": {
+        "t": "bool",
+        "v": false
+      },
+      "scale": {
+        "t": "num",
+        "v": 1.0
+      },
+      "scaleX": {
+        "t": "num",
+        "v": 1.0
+      },
+      "scaleY": {
+        "t": "num",
+        "v": 1.0
+      },
+      "scaleZ": {
+        "t": "num",
+        "v": 1.0
+      },
+      "secondaryAxisType": {
+        "t": "enum",
+        "v": "PLUS_X"
+      },
+      "transformType": {
+        "t": "enum",
+        "v": "TRANSLATION_ENTITY"
+      },
+      "uniform": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    "wrap": {
+      "angle": {
+        "t": "ang",
+        "v": 0.0
+      },
+      "angleOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "customAnchors": {
+        "t": "bool",
+        "v": false
+      },
+      "defaultScope": {
+        "t": "bool",
+        "v": false
+      },
+      "flipAlignment": {
+        "t": "bool",
+        "v": false
+      },
+      "operationType": {
+        "t": "enum",
+        "v": "NEW"
+      },
+      "oppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "resultType": {
+        "t": "enum",
+        "v": "SURFACE"
+      },
+      "thickness": {
+        "t": "len",
+        "v": 0.1
+      },
+      "trim": {
+        "t": "bool",
+        "v": false
+      },
+      "uShift": {
+        "t": "len",
+        "v": 0.0
+      },
+      "uShiftOppositeDirection": {
+        "t": "bool",
+        "v": false
+      },
+      "vShift": {
+        "t": "len",
+        "v": 0.0
+      },
+      "vShiftOppositeDirection": {
+        "t": "bool",
+        "v": false
+      }
     }
   },
   "toolStudio": {
@@ -3695,5 +5205,2527 @@
     "fd07c7ef60e74e42eafdda62": "8d93290c34fb96b30a6d2032",
     "08c9d78d2c7f27cd02908d96": "1453c1342086d63f00e335f6",
     "345038e1e5f6d290c85a006a": "1ff264b1f37b94a700a899cd"
+  },
+  "shownWhen": {
+    "bodyDraft": {
+      "bodies": [
+        [
+          "!(definition.selectionType == BodyDraftSelectionType.EDGES)",
+          "!(definition.selectionType == BodyDraftSelectionType.FACES)"
+        ]
+      ],
+      "bottomEdges": [
+        [
+          "definition.bothSides",
+          "definition.selectionType == BodyDraftSelectionType.EDGES"
+        ]
+      ],
+      "concaveRepair": [
+        [
+          "definition.bothSides",
+          "!definition.draftOnSelf",
+          "definition.matchFacesAtParting"
+        ]
+      ],
+      "concaveRepairRadius": [
+        [
+          "definition.bothSides",
+          "!definition.draftOnSelf",
+          "definition.matchFacesAtParting",
+          "definition.concaveRepair != BodyDraftConcaveRepairType.NONE"
+        ]
+      ],
+      "excludeFaces": [
+        [
+          "!(definition.selectionType == BodyDraftSelectionType.EDGES)",
+          "!(definition.selectionType == BodyDraftSelectionType.FACES)"
+        ]
+      ],
+      "faces": [
+        [
+          "!(definition.selectionType == BodyDraftSelectionType.EDGES)",
+          "definition.selectionType == BodyDraftSelectionType.FACES"
+        ]
+      ],
+      "matchFaceType": [
+        [
+          "definition.bothSides",
+          "!definition.draftOnSelf",
+          "definition.matchFacesAtParting"
+        ]
+      ],
+      "matchFacesAtParting": [
+        [
+          "definition.bothSides",
+          "!definition.draftOnSelf"
+        ]
+      ],
+      "partingObject": [
+        [
+          "!definition.draftOnSelf"
+        ]
+      ],
+      "topEdges": [
+        [
+          "definition.selectionType == BodyDraftSelectionType.EDGES"
+        ]
+      ]
+    },
+    "booleanBodies": {
+      "entitiesToOffset": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION",
+          "definition.offset",
+          "!definition.offsetAll"
+        ]
+      ],
+      "offset": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION"
+        ]
+      ],
+      "offsetAll": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION",
+          "definition.offset"
+        ]
+      ],
+      "offsetDistance": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION",
+          "definition.offset"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION",
+          "definition.offset"
+        ]
+      ],
+      "reFillet": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION",
+          "definition.offset"
+        ]
+      ],
+      "targets": [
+        [
+          "definition.operationType == BooleanOperationType.SUBTRACTION"
+        ]
+      ]
+    },
+    "cPlane": {
+      "angle": [
+        [
+          "definition.cplaneType == CPlaneType.LINE_ANGLE"
+        ]
+      ],
+      "flipAlignment": [
+        [
+          "definition.cplaneType == CPlaneType.MID_PLANE || definition.cplaneType == CPlaneType.TANGENT_PLANE"
+        ]
+      ],
+      "offset": [
+        [
+          "definition.cplaneType == CPlaneType.OFFSET"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.cplaneType == CPlaneType.OFFSET || definition.cplaneType == CPlaneType.LINE_ANGLE"
+        ]
+      ]
+    },
+    "chamfer": {
+      "angle": [
+        [
+          "!(definition.chamferType == ChamferType.TWO_OFFSETS)",
+          "definition.chamferType == ChamferType.OFFSET_ANGLE"
+        ]
+      ],
+      "chamferType": [
+        [
+          "definition.chamferType != undefined"
+        ]
+      ],
+      "directionOverrides": [
+        [
+          "definition.chamferType == ChamferType.OFFSET_ANGLE || definition.chamferType == ChamferType.TWO_OFFSETS"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.chamferType == ChamferType.OFFSET_ANGLE || definition.chamferType == ChamferType.TWO_OFFSETS"
+        ]
+      ],
+      "width": [
+        [
+          "definition.chamferType != ChamferType.TWO_OFFSETS"
+        ]
+      ],
+      "width1": [
+        [
+          "!(definition.chamferType != ChamferType.TWO_OFFSETS)"
+        ]
+      ],
+      "width2": [
+        [
+          "definition.chamferType == ChamferType.TWO_OFFSETS"
+        ]
+      ]
+    },
+    "circularPattern": {
+      "booleanScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "faces": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "definition.patternType == PatternType.FACE"
+        ]
+      ],
+      "fullFeaturePattern": [
+        [
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "instanceFunction": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "!(definition.patternType == PatternType.FACE)",
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "skippedInstances": [
+        [
+          "definition.skipInstances"
+        ]
+      ]
+    },
+    "compositePart": {},
+    "curvePattern": {
+      "booleanScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "distance": [
+        [
+          "definition.spacingType == CurvePatternSpacingType.DISTANCE"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "faces": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "definition.patternType == PatternType.FACE"
+        ]
+      ],
+      "fullFeaturePattern": [
+        [
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "instanceFunction": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "!(definition.patternType == PatternType.FACE)",
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "lockedFaces": [
+        [
+          "definition.orientationType == CurvePatternOrientationType.LOCK_FACES"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "skippedInstances": [
+        [
+          "definition.skipInstances"
+        ]
+      ]
+    },
+    "deleteBodies": {
+      "entities": [
+        [
+          "definition.compositePartOption != CompositePartDeleteOptions.IGNORE"
+        ]
+      ],
+      "nonCompositeEntities": [
+        [
+          "!(definition.compositePartOption != CompositePartDeleteOptions.IGNORE)"
+        ]
+      ]
+    },
+    "deleteFace": {},
+    "draft": {
+      "alongPull": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE",
+          "definition.partingLineSides == PartingLineSides.ONE_SIDED"
+        ]
+      ],
+      "draftFaces": [
+        [
+          "definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE"
+        ]
+      ],
+      "hintFaces": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE"
+        ]
+      ],
+      "neutralPlane": [
+        [
+          "definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE"
+        ]
+      ],
+      "partingEdges": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE"
+        ]
+      ],
+      "partingLineSides": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE"
+        ]
+      ],
+      "pullDirectionEntity": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE"
+        ]
+      ],
+      "referenceEdgePropagation": [
+        [
+          "!(definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE)",
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE"
+        ]
+      ],
+      "secondAngle": [
+        [
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE && definition.partingLineSides == PartingLineSides.TWO_SIDED"
+        ]
+      ],
+      "secondPullDirection": [
+        [
+          "definition.draftFeatureType == DraftFeatureType.PARTING_LINE && definition.partingLineSides == PartingLineSides.TWO_SIDED"
+        ]
+      ],
+      "tangentPropagation": [
+        [
+          "definition.draftFeatureType == DraftFeatureType.NEUTRAL_PLANE"
+        ]
+      ]
+    },
+    "enclose": {
+      "booleanScope": [
+        [
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ]
+    },
+    "extendSurface": {
+      "extendDistance": [
+        [
+          "definition.endCondition == ExtendBoundingType.BLIND"
+        ]
+      ],
+      "hasOffset": [
+        [
+          "definition.endCondition == ExtendBoundingType.UP_TO_VERTEX || definition.endCondition == ExtendBoundingType.UP_TO_FACE || definition.endCondition == ExtendBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "offset": [
+        [
+          "definition.endCondition == ExtendBoundingType.UP_TO_VERTEX || definition.endCondition == ExtendBoundingType.UP_TO_FACE || definition.endCondition == ExtendBoundingType.UP_TO_BODY",
+          "definition.hasOffset"
+        ]
+      ],
+      "offsetOppositeDirection": [
+        [
+          "definition.endCondition == ExtendBoundingType.UP_TO_VERTEX || definition.endCondition == ExtendBoundingType.UP_TO_FACE || definition.endCondition == ExtendBoundingType.UP_TO_BODY",
+          "definition.hasOffset"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.endCondition == ExtendBoundingType.BLIND"
+        ]
+      ],
+      "targetFace": [
+        [
+          "!(definition.endCondition == ExtendBoundingType.BLIND)",
+          "!(definition.endCondition == ExtendBoundingType.UP_TO_BODY)",
+          "definition.endCondition == ExtendBoundingType.UP_TO_FACE"
+        ]
+      ],
+      "targetPart": [
+        [
+          "!(definition.endCondition == ExtendBoundingType.BLIND)",
+          "definition.endCondition == ExtendBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "targetVertex": [
+        [
+          "!(definition.endCondition == ExtendBoundingType.BLIND)",
+          "!(definition.endCondition == ExtendBoundingType.UP_TO_BODY)",
+          "!(definition.endCondition == ExtendBoundingType.UP_TO_FACE)",
+          "definition.endCondition == ExtendBoundingType.UP_TO_VERTEX"
+        ]
+      ]
+    },
+    "extrude": {
+      "bodyType": [
+        [
+          "definition.domain != OperationDomain.FLAT"
+        ]
+      ],
+      "booleanScope": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.SURFACE",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "booleanSurfaceScope": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.bodyType != ExtendedToolBodyType.SURFACE)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined",
+          "definition.defaultSurfaceScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.SURFACE",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "defaultSurfaceScope": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.bodyType != ExtendedToolBodyType.SURFACE)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined"
+        ]
+      ],
+      "depth": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.endBound == BoundingType.BLIND || definition.endBound == SMExtrudeBoundingType.BLIND"
+        ]
+      ],
+      "draftAngle": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.hasDraft == true"
+        ]
+      ],
+      "draftPullDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.hasDraft == true"
+        ]
+      ],
+      "endBound": [
+        [
+          "definition.domain != OperationDomain.FLAT"
+        ]
+      ],
+      "endBoundEntityBody": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.endBound == BoundingType.BLIND || definition.endBound == SMExtrudeBoundingType.BLIND)",
+          "!(definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE)",
+          "definition.endBound == BoundingType.UP_TO_BODY || definition.endBound == SMExtrudeBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "endBoundEntityFace": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.endBound == BoundingType.BLIND || definition.endBound == SMExtrudeBoundingType.BLIND)",
+          "definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE"
+        ]
+      ],
+      "endBoundEntityVertex": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.endBound == BoundingType.BLIND || definition.endBound == SMExtrudeBoundingType.BLIND)",
+          "!(definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE)",
+          "!(definition.endBound == BoundingType.UP_TO_BODY || definition.endBound == SMExtrudeBoundingType.UP_TO_BODY)",
+          "definition.endBound == BoundingType.UP_TO_VERTEX || definition.endBound == SMExtrudeBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.bodyType != ExtendedToolBodyType.SURFACE || definition.domain == OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "extrudeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.THIN",
+          "definition.hasExtrudeDirection"
+        ]
+      ],
+      "flatOperationType": [
+        [
+          "!(definition.domain != OperationDomain.FLAT)"
+        ]
+      ],
+      "flipWall": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "hasDraft": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "hasExtrudeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "hasOffset": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.endBound == BoundingType.UP_TO_NEXT || definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == BoundingType.UP_TO_BODY || definition.endBound == BoundingType.UP_TO_VERTEX || definition.endBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_BODY || definition.endBound == SMExtrudeBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "hasSecondDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)"
+        ]
+      ],
+      "hasSecondDirectionDraft": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN) && ((definition.secondDirectionOppositeDirection && !definition.oppositeDirection) || (!definition.secondDirectionOppositeDirection && definition.oppositeDirection))"
+        ]
+      ],
+      "hasSecondDirectionOffset": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "definition.secondDirectionBound == BoundingType.UP_TO_NEXT || definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == BoundingType.UP_TO_BODY || definition.secondDirectionBound == BoundingType.UP_TO_VERTEX || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_BODY || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "midplane": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "offsetDistance": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.endBound == BoundingType.UP_TO_NEXT || definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == BoundingType.UP_TO_BODY || definition.endBound == BoundingType.UP_TO_VERTEX || definition.endBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_BODY || definition.endBound == SMExtrudeBoundingType.UP_TO_VERTEX",
+          "definition.hasOffset"
+        ]
+      ],
+      "offsetOppositeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.endBound == BoundingType.UP_TO_NEXT || definition.endBound == BoundingType.UP_TO_SURFACE || definition.endBound == BoundingType.UP_TO_BODY || definition.endBound == BoundingType.UP_TO_VERTEX || definition.endBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.endBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.endBound == SMExtrudeBoundingType.UP_TO_BODY || definition.endBound == SMExtrudeBoundingType.UP_TO_VERTEX",
+          "definition.hasOffset"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.bodyType != ExtendedToolBodyType.SURFACE"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT"
+        ]
+      ],
+      "secondDirectionBound": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection"
+        ]
+      ],
+      "secondDirectionBoundEntityBody": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "!(definition.secondDirectionBound == BoundingType.BLIND || definition.secondDirectionBound == SMExtrudeBoundingType.BLIND)",
+          "!(definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE)",
+          "definition.secondDirectionBound == BoundingType.UP_TO_BODY || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "secondDirectionBoundEntityFace": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "!(definition.secondDirectionBound == BoundingType.BLIND || definition.secondDirectionBound == SMExtrudeBoundingType.BLIND)",
+          "definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE"
+        ]
+      ],
+      "secondDirectionBoundEntityVertex": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "!(definition.secondDirectionBound == BoundingType.BLIND || definition.secondDirectionBound == SMExtrudeBoundingType.BLIND)",
+          "!(definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE)",
+          "!(definition.secondDirectionBound == BoundingType.UP_TO_BODY || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_BODY)",
+          "definition.secondDirectionBound == BoundingType.UP_TO_VERTEX || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "secondDirectionDepth": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "definition.secondDirectionBound == BoundingType.BLIND || definition.secondDirectionBound == SMExtrudeBoundingType.BLIND"
+        ]
+      ],
+      "secondDirectionDraftAngle": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN) && ((definition.secondDirectionOppositeDirection && !definition.oppositeDirection) || (!definition.secondDirectionOppositeDirection && definition.oppositeDirection))",
+          "definition.hasSecondDirectionDraft"
+        ]
+      ],
+      "secondDirectionDraftPullDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN) && ((definition.secondDirectionOppositeDirection && !definition.oppositeDirection) || (!definition.secondDirectionOppositeDirection && definition.oppositeDirection))",
+          "definition.hasSecondDirectionDraft"
+        ]
+      ],
+      "secondDirectionOffsetDistance": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "definition.secondDirectionBound == BoundingType.UP_TO_NEXT || definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == BoundingType.UP_TO_BODY || definition.secondDirectionBound == BoundingType.UP_TO_VERTEX || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_BODY || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_VERTEX",
+          "definition.hasSecondDirectionOffset"
+        ]
+      ],
+      "secondDirectionOffsetOppositeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection",
+          "definition.secondDirectionBound == BoundingType.UP_TO_NEXT || definition.secondDirectionBound == BoundingType.UP_TO_SURFACE || definition.secondDirectionBound == BoundingType.UP_TO_BODY || definition.secondDirectionBound == BoundingType.UP_TO_VERTEX || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_NEXT || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_SURFACE || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_BODY || definition.secondDirectionBound == SMExtrudeBoundingType.UP_TO_VERTEX",
+          "definition.hasSecondDirectionOffset"
+        ]
+      ],
+      "secondDirectionOppositeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!isSymmetricExtrude(definition)",
+          "definition.hasSecondDirection"
+        ]
+      ],
+      "startOffset": [
+        [
+          "definition.domain != OperationDomain.FLAT"
+        ]
+      ],
+      "startOffsetBound": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.startOffset"
+        ]
+      ],
+      "startOffsetDistance": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.startOffset",
+          "definition.startOffsetBound == StartOffsetType.BLIND"
+        ]
+      ],
+      "startOffsetEntity": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.startOffset",
+          "!(definition.startOffsetBound == StartOffsetType.BLIND)"
+        ]
+      ],
+      "startOffsetOppositeDirection": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.startOffset",
+          "definition.startOffsetBound == StartOffsetType.BLIND"
+        ]
+      ],
+      "surfaceEntities": [
+        [
+          "!(definition.bodyType != ExtendedToolBodyType.SURFACE || definition.domain == OperationDomain.FLAT)",
+          "definition.bodyType != ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "surfaceOperationType": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "!(definition.bodyType != ExtendedToolBodyType.SURFACE)"
+        ]
+      ],
+      "symmetric": [
+        [
+          "definition.domain != OperationDomain.FLAT",
+          "definition.endBound == BoundingType.BLIND || definition.endBound == BoundingType.THROUGH_ALL"
+        ]
+      ],
+      "thickness": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!(!definition.midplane)"
+        ]
+      ],
+      "thickness1": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "thickness2": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "wallShape": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ]
+    },
+    "fill": {
+      "booleanSurfaceScope": [
+        [
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined",
+          "definition.defaultSurfaceScope != true"
+        ]
+      ],
+      "constraintMode": [
+        [
+          "definition.addGuides"
+        ]
+      ],
+      "curveCount": [
+        [
+          "definition.showIsocurves"
+        ]
+      ],
+      "defaultSurfaceScope": [
+        [
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined"
+        ]
+      ],
+      "guideEntities": [
+        [
+          "definition.addGuides"
+        ]
+      ],
+      "sampleSize": [
+        [
+          "definition.addGuides",
+          "definition.constraintMode == FillConstraintMode.SAMPLED"
+        ]
+      ]
+    },
+    "fillet": {
+      "allowEdgeOverflow": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.crossSection != FilletCrossSection.CURVATURE"
+        ]
+      ],
+      "blendControlType": [
+        [
+          "definition.filletType == FilletType.EDGE"
+        ]
+      ],
+      "centerFaces": [
+        [
+          "!(definition.filletType == FilletType.EDGE)",
+          "definition.filletType == FilletType.FULL_ROUND"
+        ]
+      ],
+      "crossSection": [
+        [
+          "definition.filletType == FilletType.EDGE"
+        ]
+      ],
+      "defaultsChanged": [
+        [
+          "definition.filletType == FilletType.EDGE"
+        ]
+      ],
+      "endPartialEntity": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.secondBound",
+          "!(definition.endPartialType == EndTypePartialFillet.OFFSET)",
+          "definition.endPartialType == EndTypePartialFillet.ENTITY"
+        ]
+      ],
+      "endPartialOffset": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.secondBound",
+          "definition.endPartialType == EndTypePartialFillet.OFFSET"
+        ]
+      ],
+      "endPartialType": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.secondBound"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.filletType == FilletType.EDGE"
+        ]
+      ],
+      "flipAsymmetric": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isAsymmetric"
+        ]
+      ],
+      "isAsymmetric": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS"
+        ]
+      ],
+      "isPartial": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS"
+        ]
+      ],
+      "isVariable": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS"
+        ]
+      ],
+      "keepEdges": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.crossSection != FilletCrossSection.CURVATURE",
+          "definition.allowEdgeOverflow"
+        ]
+      ],
+      "magnitude": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "!(definition.crossSection == FilletCrossSection.CONIC)",
+          "definition.crossSection == FilletCrossSection.CURVATURE"
+        ]
+      ],
+      "nonCircularRadius": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "!(definition.crossSection == FilletCrossSection.CIRCULAR)"
+        ]
+      ],
+      "otherRadius": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isAsymmetric"
+        ]
+      ],
+      "partialFirstEdgeTotalParameter": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "!(definition.startPartialType == EndTypePartialFillet.OFFSET)",
+          "!(definition.startPartialType == EndTypePartialFillet.ENTITY)",
+          "definition.startPartialType == EndTypePartialFillet.PERCENTAGE"
+        ]
+      ],
+      "partialOppositeParameter": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial"
+        ]
+      ],
+      "partialSecondEdgeTotalParameter": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.secondBound",
+          "!(definition.endPartialType == EndTypePartialFillet.OFFSET)",
+          "!(definition.endPartialType == EndTypePartialFillet.ENTITY)",
+          "definition.endPartialType == EndTypePartialFillet.PERCENTAGE"
+        ]
+      ],
+      "radius": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.crossSection == FilletCrossSection.CIRCULAR"
+        ]
+      ],
+      "rho": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.crossSection == FilletCrossSection.CONIC"
+        ]
+      ],
+      "secondBound": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial"
+        ]
+      ],
+      "side1Face": [
+        [
+          "!(definition.filletType == FilletType.EDGE)",
+          "definition.filletType == FilletType.FULL_ROUND"
+        ]
+      ],
+      "side2Face": [
+        [
+          "!(definition.filletType == FilletType.EDGE)",
+          "definition.filletType == FilletType.FULL_ROUND"
+        ]
+      ],
+      "smoothCornerExceptions": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.crossSection != FilletCrossSection.CURVATURE",
+          "definition.smoothCorners"
+        ]
+      ],
+      "smoothCorners": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.crossSection != FilletCrossSection.CURVATURE"
+        ]
+      ],
+      "startPartialEntity": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "!(definition.startPartialType == EndTypePartialFillet.OFFSET)",
+          "definition.startPartialType == EndTypePartialFillet.ENTITY"
+        ]
+      ],
+      "startPartialOffset": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.startPartialType == EndTypePartialFillet.OFFSET"
+        ]
+      ],
+      "startPartialType": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial"
+        ]
+      ],
+      "useTrimmedFirstBound": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.startPartialType == EndTypePartialFillet.ENTITY"
+        ]
+      ],
+      "useTrimmedSecondBound": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isPartial",
+          "definition.secondBound",
+          "!(definition.endPartialType == EndTypePartialFillet.OFFSET)",
+          "definition.endPartialType == EndTypePartialFillet.ENTITY"
+        ]
+      ],
+      "vertexSettings": [
+        [
+          "definition.filletType == FilletType.EDGE",
+          "definition.blendControlType == BlendControlType.RADIUS",
+          "definition.isVariable"
+        ]
+      ]
+    },
+    "hole": {
+      "ansiHoleTable": [
+        [
+          "definition.isV2",
+          "definition.unitsSystem == UnitsSystem.INCH",
+          "!(definition.style == HoleStyle.SIMPLE)"
+        ]
+      ],
+      "ansiHoleTableEx": [
+        [
+          "definition.isV2",
+          "definition.unitsSystem == UnitsSystem.INCH",
+          "definition.style == HoleStyle.SIMPLE"
+        ]
+      ],
+      "ansiThreadClass": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && !definition.isV2",
+          "definition.showThreadClass",
+          "definition.threadStandard == ThreadStandard.ANSI"
+        ]
+      ],
+      "ansiThreadClassV2": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && definition.isV2",
+          "definition.showThreadClassV2",
+          "definition.threadStandard == ThreadStandard.ANSI"
+        ]
+      ],
+      "cBoreDepth": [
+        [
+          "definition.style == HoleStyle.C_BORE",
+          "!(isV3(definition))"
+        ]
+      ],
+      "cBoreDepthV3": [
+        [
+          "definition.style == HoleStyle.C_BORE",
+          "isV3(definition)"
+        ]
+      ],
+      "cBoreDiameter": [
+        [
+          "definition.style == HoleStyle.C_BORE",
+          "!(isV3(definition))"
+        ]
+      ],
+      "cBoreDiameterV3": [
+        [
+          "definition.style == HoleStyle.C_BORE",
+          "isV3(definition)"
+        ]
+      ],
+      "cSinkAngle": [
+        [
+          "!(definition.style == HoleStyle.C_BORE)",
+          "definition.style == HoleStyle.C_SINK",
+          "!(isV3(definition))"
+        ]
+      ],
+      "cSinkAngleV3": [
+        [
+          "!(definition.style == HoleStyle.C_BORE)",
+          "definition.style == HoleStyle.C_SINK",
+          "isV3(definition)"
+        ]
+      ],
+      "cSinkDiameter": [
+        [
+          "!(definition.style == HoleStyle.C_BORE)",
+          "definition.style == HoleStyle.C_SINK",
+          "!(isV3(definition))"
+        ]
+      ],
+      "cSinkDiameterV3": [
+        [
+          "!(definition.style == HoleStyle.C_BORE)",
+          "definition.style == HoleStyle.C_SINK",
+          "isV3(definition)"
+        ]
+      ],
+      "endBoundEntity": [
+        [
+          "(!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))",
+          "(!definition.isV2 && definition.endStyle == HoleEndStyle.UP_TO_ENTITY) || (definition.isV2 && definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY)"
+        ]
+      ],
+      "endStyle": [
+        [
+          "!(definition.isV2)"
+        ]
+      ],
+      "endStyleV2": [
+        [
+          "definition.isV2"
+        ]
+      ],
+      "holeDepth": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "!(definition.isMultiple && !isV3(definition))",
+          "!((definition.isMultiple && isV3(definition)) || (!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT)))",
+          "!(isV3(definition))"
+        ]
+      ],
+      "holeDepthComputed": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "!(definition.isMultiple && !isV3(definition))",
+          "(definition.isMultiple && isV3(definition)) || (!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))",
+          "!(isV3(definition))"
+        ]
+      ],
+      "holeDepthComputedV3": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "!(definition.isMultiple && !isV3(definition))",
+          "(definition.isMultiple && isV3(definition)) || (!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))",
+          "isV3(definition)"
+        ]
+      ],
+      "holeDepthMultiple": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "definition.isMultiple && !isV3(definition)"
+        ]
+      ],
+      "holeDepthV3": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "!(definition.isMultiple && !isV3(definition))",
+          "!((definition.isMultiple && isV3(definition)) || (!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT)))",
+          "isV3(definition)"
+        ]
+      ],
+      "holeDiameter": [
+        [
+          "!definition.isV2"
+        ]
+      ],
+      "holeDiameterV2": [
+        [
+          "definition.isV2",
+          "!(isV3(definition))"
+        ]
+      ],
+      "holeDiameterV3": [
+        [
+          "definition.isV2",
+          "isV3(definition)"
+        ]
+      ],
+      "isTappedThrough": [
+        [
+          "definition.showTappedDepth",
+          "(!definition.isV2 && definition.endStyle == HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 == HoleEndStyleV2.THROUGH)"
+        ]
+      ],
+      "isoHoleTable": [
+        [
+          "definition.isV2",
+          "!(definition.unitsSystem == UnitsSystem.INCH)",
+          "definition.unitsSystem == UnitsSystem.METRIC",
+          "!(definition.style == HoleStyle.SIMPLE)"
+        ]
+      ],
+      "isoHoleTableEx": [
+        [
+          "definition.isV2",
+          "!(definition.unitsSystem == UnitsSystem.INCH)",
+          "definition.unitsSystem == UnitsSystem.METRIC",
+          "definition.style == HoleStyle.SIMPLE"
+        ]
+      ],
+      "isoThreadClass": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && !definition.isV2",
+          "definition.showThreadClass",
+          "!(definition.threadStandard == ThreadStandard.ANSI)"
+        ]
+      ],
+      "isoThreadClassV2": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && definition.isV2",
+          "definition.showThreadClassV2",
+          "!(definition.threadStandard == ThreadStandard.ANSI)"
+        ]
+      ],
+      "majorDiameter": [
+        [
+          "definition.majorDiameter != undefined"
+        ]
+      ],
+      "offset": [
+        [
+          "(!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))"
+        ]
+      ],
+      "offsetDistance": [
+        [
+          "(!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))",
+          "definition.offset"
+        ]
+      ],
+      "oppositeOffsetDirection": [
+        [
+          "(!definition.isV2 && (definition.endStyle == HoleEndStyle.UP_TO_ENTITY || definition.endStyle == HoleEndStyle.UP_TO_NEXT)) || (definition.isV2 && (definition.endStyleV2 == HoleEndStyleV2.UP_TO_ENTITY || definition.endStyleV2 == HoleEndStyleV2.UP_TO_NEXT))",
+          "definition.offset"
+        ]
+      ],
+      "showThreadClass": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && !definition.isV2"
+        ]
+      ],
+      "showThreadClassV2": [
+        [
+          "definition.threadStandard != ThreadStandard.UNSET && definition.isV2"
+        ]
+      ],
+      "standardBlindInLast": [
+        [
+          "!definition.isV2",
+          "!(definition.endStyle != HoleEndStyle.BLIND_IN_LAST && definition.standardTappedOrClearance != undefined)",
+          "definition.endStyle == HoleEndStyle.BLIND_IN_LAST && definition.standardBlindInLast != undefined"
+        ]
+      ],
+      "standardTappedOrClearance": [
+        [
+          "!definition.isV2",
+          "definition.endStyle != HoleEndStyle.BLIND_IN_LAST && definition.standardTappedOrClearance != undefined"
+        ]
+      ],
+      "startBoundEntity": [
+        [
+          "definition.startStyle == HoleStartStyle.PLANE"
+        ]
+      ],
+      "style": [
+        [
+          "!(definition.isV2)"
+        ]
+      ],
+      "styleV2": [
+        [
+          "definition.isV2"
+        ]
+      ],
+      "tapClearance": [
+        [
+          "definition.showTappedDepth",
+          "(!definition.isV2 && (definition.endStyle == HoleEndStyle.BLIND || definition.endStyle == HoleEndStyle.BLIND_IN_LAST)) || (definition.isV2 && definition.endStyleV2 == HoleEndStyleV2.BLIND)"
+        ]
+      ],
+      "tapDrillDiameter": [
+        [
+          "definition.endStyle == HoleEndStyle.BLIND_IN_LAST",
+          "definition.tapDrillDiameter != undefined"
+        ]
+      ],
+      "tapDrillDiameterV2": [
+        [
+          "definition.isV2",
+          "!(isV3(definition))",
+          "definition.hasClearance"
+        ]
+      ],
+      "tapDrillDiameterV3": [
+        [
+          "definition.isV2",
+          "isV3(definition)",
+          "definition.hasClearance"
+        ]
+      ],
+      "tappedAngle": [
+        [
+          "definition.showTappedDepth",
+          "definition.endStyle != HoleEndStyle.BLIND_IN_LAST && definition.standardTappedOrClearance != undefined"
+        ]
+      ],
+      "tappedDepth": [
+        [
+          "definition.showTappedDepth",
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || !definition.isTappedThrough || (definition.isV2 && (definition.endStyleV2 != HoleEndStyleV2.THROUGH))",
+          "!(isV3(definition))"
+        ]
+      ],
+      "tappedDepthV3": [
+        [
+          "definition.showTappedDepth",
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || !definition.isTappedThrough || (definition.isV2 && (definition.endStyleV2 != HoleEndStyleV2.THROUGH))",
+          "isV3(definition)"
+        ]
+      ],
+      "tipAngle": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "definition.tipAngleStyle == TipAngleStyle.CUSTOM",
+          "!(isV3(definition))"
+        ]
+      ],
+      "tipAngleStyle": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)"
+        ]
+      ],
+      "tipAngleV3": [
+        [
+          "(!definition.isV2 && definition.endStyle != HoleEndStyle.THROUGH) || (definition.isV2 && definition.endStyleV2 != HoleEndStyleV2.THROUGH)",
+          "definition.tipAngleStyle == TipAngleStyle.CUSTOM",
+          "isV3(definition)"
+        ]
+      ],
+      "unitsSystem": [
+        [
+          "definition.isV2"
+        ]
+      ]
+    },
+    "linearPattern": {
+      "booleanScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.patternType == PatternType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "directionTwo": [
+        [
+          "definition.hasSecondDir"
+        ]
+      ],
+      "distanceTwo": [
+        [
+          "definition.hasSecondDir"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "faces": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "definition.patternType == PatternType.FACE"
+        ]
+      ],
+      "fullFeaturePattern": [
+        [
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "instanceCountTwo": [
+        [
+          "definition.hasSecondDir"
+        ]
+      ],
+      "instanceFunction": [
+        [
+          "!(definition.patternType == PatternType.PART)",
+          "!(definition.patternType == PatternType.FACE)",
+          "definition.patternType == PatternType.FEATURE"
+        ]
+      ],
+      "isCenteredTwo": [
+        [
+          "definition.hasSecondDir"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.patternType == PatternType.PART"
+        ]
+      ],
+      "oppositeDirectionTwo": [
+        [
+          "definition.hasSecondDir"
+        ]
+      ],
+      "skippedInstances": [
+        [
+          "definition.skipInstances"
+        ]
+      ]
+    },
+    "loft": {
+      "adjacentFacesEnd": [
+        [
+          "definition.endCondition == LoftEndDerivativeType.MATCH_TANGENT || definition.endCondition == LoftEndDerivativeType.MATCH_CURVATURE"
+        ]
+      ],
+      "adjacentFacesStart": [
+        [
+          "definition.startCondition == LoftEndDerivativeType.MATCH_TANGENT || definition.startCondition == LoftEndDerivativeType.MATCH_CURVATURE"
+        ]
+      ],
+      "booleanScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "booleanSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined",
+          "definition.defaultSurfaceScope != true"
+        ]
+      ],
+      "connections": [
+        [
+          "definition.matchConnections"
+        ]
+      ],
+      "curveCount": [
+        [
+          "definition.showIsocurves"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "defaultSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined"
+        ]
+      ],
+      "endDirection": [
+        [
+          "definition.endCondition == LoftEndDerivativeType.TANGENT_DIRECTION || definition.endCondition == LoftEndDerivativeType.NORMAL_DIRECTION"
+        ]
+      ],
+      "endMagnitude": [
+        [
+          "definition.endCondition != LoftEndDerivativeType.DEFAULT"
+        ]
+      ],
+      "flipWall": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "guidesArray": [
+        [
+          "definition.addGuides"
+        ]
+      ],
+      "midplane": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "sectionCount": [
+        [
+          "definition.addSections"
+        ]
+      ],
+      "sheetProfilesArray": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID"
+        ]
+      ],
+      "spine": [
+        [
+          "definition.addSections"
+        ]
+      ],
+      "startDirection": [
+        [
+          "definition.startCondition == LoftEndDerivativeType.TANGENT_DIRECTION || definition.startCondition == LoftEndDerivativeType.NORMAL_DIRECTION"
+        ]
+      ],
+      "startMagnitude": [
+        [
+          "definition.startCondition != LoftEndDerivativeType.DEFAULT"
+        ]
+      ],
+      "surfaceOperationType": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)"
+        ]
+      ],
+      "thickness": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!(!definition.midplane)"
+        ]
+      ],
+      "thickness1": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "thickness2": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "trimEnds": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "trimProfiles": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SURFACE || definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "wireProfilesArray": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)"
+        ]
+      ]
+    },
+    "mateConnector": {
+      "nx": [
+        [
+          "definition.specifyNormal"
+        ]
+      ],
+      "ny": [
+        [
+          "definition.specifyNormal"
+        ]
+      ],
+      "nz": [
+        [
+          "definition.specifyNormal"
+        ]
+      ],
+      "originAdditionalQuery": [
+        [
+          "definition.originType == OriginCreationType.BETWEEN_ENTITIES"
+        ]
+      ],
+      "ownerPart": [
+        [
+          "definition.allowOwnerEntity",
+          "definition.requireOwnerPart"
+        ]
+      ],
+      "primaryAxisQuery": [
+        [
+          "definition.realign"
+        ]
+      ],
+      "requireOwnerPart": [
+        [
+          "definition.allowOwnerEntity"
+        ]
+      ],
+      "rotation": [
+        [
+          "definition.transform"
+        ]
+      ],
+      "rotationType": [
+        [
+          "definition.transform"
+        ]
+      ],
+      "secondaryAxisQuery": [
+        [
+          "definition.realign"
+        ]
+      ],
+      "translationX": [
+        [
+          "definition.transform"
+        ]
+      ],
+      "translationY": [
+        [
+          "definition.transform"
+        ]
+      ],
+      "translationZ": [
+        [
+          "definition.transform"
+        ]
+      ]
+    },
+    "mirror": {
+      "booleanScope": [
+        [
+          "definition.patternType == MirrorType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.patternType == MirrorType.PART",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.patternType == MirrorType.PART"
+        ]
+      ],
+      "faces": [
+        [
+          "!(definition.patternType == MirrorType.PART)",
+          "definition.patternType == MirrorType.FACE"
+        ]
+      ],
+      "fullFeaturePattern": [
+        [
+          "definition.patternType == MirrorType.FEATURE"
+        ]
+      ],
+      "instanceFunction": [
+        [
+          "!(definition.patternType == MirrorType.PART)",
+          "!(definition.patternType == MirrorType.FACE)",
+          "definition.patternType == MirrorType.FEATURE"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.patternType == MirrorType.PART"
+        ]
+      ]
+    },
+    "moveFace": {
+      "angle": [
+        [
+          "definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE",
+          "!(definition.moveFaceType == MoveFaceType.TRANSLATE)",
+          "definition.moveFaceType == MoveFaceType.ROTATE"
+        ]
+      ],
+      "axis": [
+        [
+          "!(definition.moveFaceType == MoveFaceType.TRANSLATE)",
+          "definition.moveFaceType == MoveFaceType.ROTATE"
+        ]
+      ],
+      "direction": [
+        [
+          "definition.moveFaceType == MoveFaceType.TRANSLATE"
+        ]
+      ],
+      "hasOffset": [
+        [
+          "!(definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE)",
+          "definition.limitType == MoveFaceBoundingType.UP_TO_ENTITY"
+        ]
+      ],
+      "limitEntity": [
+        [
+          "!(definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE)",
+          "definition.moveFaceType == MoveFaceType.TRANSLATE"
+        ]
+      ],
+      "limitQuery": [
+        [
+          "!(definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE)",
+          "!(definition.moveFaceType == MoveFaceType.TRANSLATE)"
+        ]
+      ],
+      "limitType": [
+        [
+          "definition.moveFaceType != MoveFaceType.ROTATE"
+        ]
+      ],
+      "moveFaces": [
+        [
+          "definition.outputType == MoveFaceOutputType.MOVE"
+        ]
+      ],
+      "offset": [
+        [
+          "!(definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE)",
+          "definition.limitType == MoveFaceBoundingType.UP_TO_ENTITY",
+          "definition.hasOffset"
+        ]
+      ],
+      "offsetDistance": [
+        [
+          "definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE",
+          "!(definition.moveFaceType == MoveFaceType.TRANSLATE)",
+          "!(definition.moveFaceType == MoveFaceType.ROTATE)"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE"
+        ]
+      ],
+      "oppositeOffsetDirection": [
+        [
+          "!(definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE)",
+          "definition.limitType == MoveFaceBoundingType.UP_TO_ENTITY",
+          "definition.hasOffset"
+        ]
+      ],
+      "reFillet": [
+        [
+          "definition.outputType == MoveFaceOutputType.MOVE"
+        ]
+      ],
+      "surfacesAndFaces": [
+        [
+          "!(definition.outputType == MoveFaceOutputType.MOVE)"
+        ]
+      ],
+      "translationDistance": [
+        [
+          "definition.limitType == MoveFaceBoundingType.BLIND || definition.moveFaceType == MoveFaceType.ROTATE",
+          "definition.moveFaceType == MoveFaceType.TRANSLATE"
+        ]
+      ]
+    },
+    "offsetSurface": {},
+    "replaceFace": {
+      "oppositeSense": [
+        [
+          "definition.showFlip"
+        ]
+      ]
+    },
+    "revolve": {
+      "angle": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound == RevolveBoundingType.BLIND"
+        ]
+      ],
+      "angleBack": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "definition.startBound == RevolveBoundingType.BLIND"
+        ]
+      ],
+      "booleanScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "booleanSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined",
+          "definition.defaultSurfaceScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "defaultSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined"
+        ]
+      ],
+      "endBound": [
+        [
+          "!definition.fullRevolve"
+        ]
+      ],
+      "endBoundEntityBody": [
+        [
+          "!definition.fullRevolve",
+          "!(definition.endBound == RevolveBoundingType.BLIND)",
+          "!(definition.endBound == RevolveBoundingType.UP_TO_SURFACE)",
+          "definition.endBound == RevolveBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "endBoundEntityFace": [
+        [
+          "!definition.fullRevolve",
+          "!(definition.endBound == RevolveBoundingType.BLIND)",
+          "definition.endBound == RevolveBoundingType.UP_TO_SURFACE"
+        ]
+      ],
+      "endBoundEntityVertex": [
+        [
+          "!definition.fullRevolve",
+          "!(definition.endBound == RevolveBoundingType.BLIND)",
+          "!(definition.endBound == RevolveBoundingType.UP_TO_SURFACE)",
+          "!(definition.endBound == RevolveBoundingType.UP_TO_BODY)",
+          "definition.endBound == RevolveBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "endBoundHasOffset": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND"
+        ]
+      ],
+      "endBoundOffset": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND",
+          "definition.endBoundHasOffset"
+        ]
+      ],
+      "endBoundOffsetFlip": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND",
+          "definition.endBoundHasOffset"
+        ]
+      ],
+      "entities": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID"
+        ]
+      ],
+      "flipWall": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "!definition.midplane"
+        ]
+      ],
+      "hasStartBound": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric"
+        ]
+      ],
+      "midplane": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.bodyType != ExtendedToolBodyType.SURFACE"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "!definition.fullRevolve"
+        ]
+      ],
+      "startBound": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound"
+        ]
+      ],
+      "startBoundEntityBody": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)",
+          "!(definition.startBound == RevolveBoundingType.UP_TO_SURFACE)",
+          "definition.startBound == RevolveBoundingType.UP_TO_BODY"
+        ]
+      ],
+      "startBoundEntityFace": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)",
+          "definition.startBound == RevolveBoundingType.UP_TO_SURFACE"
+        ]
+      ],
+      "startBoundEntityVertex": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)",
+          "!(definition.startBound == RevolveBoundingType.UP_TO_SURFACE)",
+          "!(definition.startBound == RevolveBoundingType.UP_TO_BODY)",
+          "definition.startBound == RevolveBoundingType.UP_TO_VERTEX"
+        ]
+      ],
+      "startBoundHasOffset": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)"
+        ]
+      ],
+      "startBoundOffset": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)",
+          "definition.startBoundHasOffset"
+        ]
+      ],
+      "startBoundOffsetFlip": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)",
+          "definition.startBoundHasOffset"
+        ]
+      ],
+      "startOppositeDirection": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound != RevolveBoundingType.BLIND || !definition.symmetric",
+          "definition.hasStartBound",
+          "!(definition.startBound == RevolveBoundingType.BLIND)"
+        ]
+      ],
+      "surfaceEntities": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "definition.bodyType == ExtendedToolBodyType.SURFACE"
+        ]
+      ],
+      "surfaceOperationType": [
+        [
+          "!(definition.bodyType != ExtendedToolBodyType.SURFACE)"
+        ]
+      ],
+      "symmetric": [
+        [
+          "!definition.fullRevolve",
+          "definition.endBound == RevolveBoundingType.BLIND"
+        ]
+      ],
+      "thickness": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "!(!definition.midplane)"
+        ]
+      ],
+      "thickness1": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "!definition.midplane"
+        ]
+      ],
+      "thickness2": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "!definition.midplane"
+        ]
+      ],
+      "wallShape": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)"
+        ]
+      ]
+    },
+    "rib": {
+      "draftAngle": [
+        [
+          "definition.hasDraft"
+        ]
+      ],
+      "draftOpposite": [
+        [
+          "definition.hasDraft"
+        ]
+      ]
+    },
+    "shell": {
+      "entities": [
+        [
+          "!definition.isHollow"
+        ]
+      ],
+      "parts": [
+        [
+          "!(!definition.isHollow)"
+        ]
+      ]
+    },
+    "splitPart": {
+      "directionQuery": [
+        [
+          "!(definition.splitType == SplitType.PART)",
+          "definition.projectionType == ProjectionType.DIRECTION",
+          "!definition.useSketchPlaneDirection"
+        ]
+      ],
+      "faceTargets": [
+        [
+          "!(definition.splitType == SplitType.PART)"
+        ]
+      ],
+      "faceTools": [
+        [
+          "!(definition.splitType == SplitType.PART)"
+        ]
+      ],
+      "keepBothSides": [
+        [
+          "definition.splitType == SplitType.PART"
+        ]
+      ],
+      "keepFront": [
+        [
+          "definition.splitType == SplitType.PART",
+          "!definition.keepBothSides"
+        ]
+      ],
+      "keepToolSurfaces": [
+        [
+          "!(definition.splitType == SplitType.PART)"
+        ]
+      ],
+      "keepTools": [
+        [
+          "definition.splitType == SplitType.PART"
+        ]
+      ],
+      "projectionType": [
+        [
+          "!(definition.splitType == SplitType.PART)"
+        ]
+      ],
+      "targets": [
+        [
+          "definition.splitType == SplitType.PART"
+        ]
+      ],
+      "tool": [
+        [
+          "definition.splitType == SplitType.PART"
+        ]
+      ],
+      "useSketchPlaneDirection": [
+        [
+          "!(definition.splitType == SplitType.PART)",
+          "definition.projectionType == ProjectionType.DIRECTION"
+        ]
+      ],
+      "useTrimmed": [
+        [
+          "definition.splitType == SplitType.PART"
+        ]
+      ]
+    },
+    "sweep": {
+      "angle": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION",
+          "definition.hasTwist",
+          "definition.twistType == SweepTwistType.ANGLE"
+        ]
+      ],
+      "booleanScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "booleanSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined",
+          "definition.defaultSurfaceScope != true"
+        ]
+      ],
+      "ccw": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION",
+          "definition.hasTwist"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "defaultSurfaceScope": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)",
+          "definition.surfaceOperationType != NewSurfaceOperationType.NEW",
+          "definition.defaultSurfaceScope != undefined"
+        ]
+      ],
+      "flipWall": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "hasTwist": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION"
+        ]
+      ],
+      "lockDirectionQuery": [
+        [
+          "!(definition.profileControl == ProfileControlMode.LOCK_FACES)",
+          "definition.profileControl == ProfileControlMode.LOCK_DIRECTION"
+        ]
+      ],
+      "lockFaces": [
+        [
+          "definition.profileControl == ProfileControlMode.LOCK_FACES"
+        ]
+      ],
+      "midplane": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "pitch": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION",
+          "definition.hasTwist",
+          "definition.twistType == SweepTwistType.PITCH"
+        ]
+      ],
+      "profiles": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.SOLID"
+        ]
+      ],
+      "scaleFactor": [
+        [
+          "definition.hasScale == true"
+        ]
+      ],
+      "surfaceOperationType": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID || definition.bodyType == ExtendedToolBodyType.THIN)"
+        ]
+      ],
+      "surfaceProfiles": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "definition.bodyType == ExtendedToolBodyType.SURFACE"
+        ]
+      ],
+      "thickness": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!(!definition.midplane)"
+        ]
+      ],
+      "thickness1": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "thickness2": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN",
+          "!definition.midplane"
+        ]
+      ],
+      "trimEnds": [
+        [
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ],
+      "turns": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION",
+          "definition.hasTwist",
+          "definition.twistType == SweepTwistType.TURNS"
+        ]
+      ],
+      "twistType": [
+        [
+          "definition.profileControl != ProfileControlMode.LOCK_FACES && definition.profileControl != ProfileControlMode.LOCK_DIRECTION",
+          "definition.hasTwist"
+        ]
+      ],
+      "wallShape": [
+        [
+          "!(definition.bodyType == ExtendedToolBodyType.SOLID)",
+          "!(definition.bodyType == ExtendedToolBodyType.SURFACE)",
+          "definition.bodyType == ExtendedToolBodyType.THIN"
+        ]
+      ]
+    },
+    "thicken": {
+      "booleanScope": [
+        [
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "!definition.midplane"
+        ]
+      ],
+      "thickness": [
+        [
+          "!(!definition.midplane)"
+        ]
+      ],
+      "thickness1": [
+        [
+          "!definition.midplane"
+        ]
+      ],
+      "thickness2": [
+        [
+          "!definition.midplane"
+        ]
+      ]
+    },
+    "transform": {
+      "angle": [
+        [
+          "definition.transformType == TransformType.ROTATION"
+        ]
+      ],
+      "baseConnector": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "!(definition.transformType == TransformType.SCALE_UNIFORMLY)",
+          "definition.transformType == TransformType.TRANSFORM_MATE_CONNECTORS"
+        ]
+      ],
+      "destinationConnector": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "!(definition.transformType == TransformType.SCALE_UNIFORMLY)",
+          "definition.transformType == TransformType.TRANSFORM_MATE_CONNECTORS"
+        ]
+      ],
+      "distance": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "definition.transformType == TransformType.TRANSLATION_DISTANCE"
+        ]
+      ],
+      "dx": [
+        [
+          "definition.transformType == TransformType.TRANSLATION_3D"
+        ]
+      ],
+      "dy": [
+        [
+          "definition.transformType == TransformType.TRANSLATION_3D"
+        ]
+      ],
+      "dz": [
+        [
+          "definition.transformType == TransformType.TRANSLATION_3D"
+        ]
+      ],
+      "makeCopy": [
+        [
+          "definition.transformType != TransformType.COPY"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.transformType == TransformType.ROTATION || definition.transformType == TransformType.TRANSLATION_DISTANCE"
+        ]
+      ],
+      "oppositeDirectionEntity": [
+        [
+          "definition.transformType == TransformType.TRANSLATION_ENTITY"
+        ]
+      ],
+      "oppositeDirectionMateAxis": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "!(definition.transformType == TransformType.SCALE_UNIFORMLY)",
+          "definition.transformType == TransformType.TRANSFORM_MATE_CONNECTORS",
+          "definition.oppositeDirectionMateAxis != undefined"
+        ]
+      ],
+      "scale": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "definition.transformType == TransformType.SCALE_UNIFORMLY",
+          "definition.uniform"
+        ]
+      ],
+      "scalePoint": [
+        [
+          "definition.transformType == TransformType.SCALE_UNIFORMLY"
+        ]
+      ],
+      "scaleX": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "definition.transformType == TransformType.SCALE_UNIFORMLY",
+          "!(definition.uniform)"
+        ]
+      ],
+      "scaleY": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "definition.transformType == TransformType.SCALE_UNIFORMLY",
+          "!(definition.uniform)"
+        ]
+      ],
+      "scaleZ": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "definition.transformType == TransformType.SCALE_UNIFORMLY",
+          "!(definition.uniform)"
+        ]
+      ],
+      "secondaryAxisType": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "!(definition.transformType == TransformType.SCALE_UNIFORMLY)",
+          "definition.transformType == TransformType.TRANSFORM_MATE_CONNECTORS",
+          "definition.secondaryAxisType != undefined"
+        ]
+      ],
+      "transformAxis": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "definition.transformType == TransformType.ROTATION"
+        ]
+      ],
+      "transformDirection": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "definition.transformType == TransformType.TRANSLATION_DISTANCE"
+        ]
+      ],
+      "transformLine": [
+        [
+          "definition.transformType == TransformType.TRANSLATION_ENTITY"
+        ]
+      ],
+      "uniform": [
+        [
+          "!(definition.transformType == TransformType.TRANSLATION_ENTITY)",
+          "!(definition.transformType == TransformType.ROTATION)",
+          "!(definition.transformType == TransformType.TRANSLATION_DISTANCE)",
+          "definition.transformType == TransformType.SCALE_UNIFORMLY"
+        ]
+      ]
+    },
+    "wrap": {
+      "booleanScope": [
+        [
+          "definition.resultType == WrapResultType.SOLID",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined",
+          "definition.defaultScope != true"
+        ]
+      ],
+      "defaultScope": [
+        [
+          "definition.resultType == WrapResultType.SOLID",
+          "definition.operationType != NewBodyOperationType.NEW",
+          "definition.defaultScope != undefined"
+        ]
+      ],
+      "destinationAnchor": [
+        [
+          "definition.customAnchors"
+        ]
+      ],
+      "operationType": [
+        [
+          "definition.resultType == WrapResultType.SOLID"
+        ]
+      ],
+      "oppositeDirection": [
+        [
+          "definition.resultType == WrapResultType.SOLID"
+        ]
+      ],
+      "sourceAnchor": [
+        [
+          "definition.customAnchors"
+        ]
+      ],
+      "thickness": [
+        [
+          "definition.resultType == WrapResultType.SOLID"
+        ]
+      ],
+      "trim": [
+        [
+          "definition.resultType != WrapResultType.IMPRINT"
+        ]
+      ]
+    }
+  },
+  "shownPreds": {
+    "isSymmetricExtrude": "(definition.symmetric) && (definition.endBound == BoundingType.BLIND || definition.endBound == BoundingType.THROUGH_ALL || definition.endBound == SMExtrudeBoundingType.BLIND)"
   }
 }

@@ -14,12 +14,14 @@ These were run by Bubba in the cabinet-tests document. This pull request did not
 
 ## The shop generator
 
-`preset_core.js` (`58a496d2cb941159c2d5db9ce6de8414a4d8ea42b6aff2f1600fc1110b9782bc`) and `preset_tables.json` (`61cf5f3d43de3a52fbfc00229311f5777e7592d39f71a4c14dc8671cd781aa33`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
+`preset_core.js` (`dd3d315d2cd3a44c010ee5e57822f55bbdc33f48563f9d578eaef9b7ce94055a`) and `preset_tables.json` (`d2c36c77330a2013d48d330e2933b464b50dcc1530d164ab1b21ab00590e04ff`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
 
 `scripts/json_to_showcode.py` is the reference converter. The panel adapter matches it on the 15-cabinet features JSON. `test/fixtures/presets/` holds that JSON, the old grouping file, the 21-cabinet merged Show code, and the plain-feature Show code. The 21-cabinet test checks that each cabinet's preset from the whole Part Studio equals the preset of that cabinet alone. Of the 15 reference cabinets, 13 match that grouping file feature for feature. Storage Console and the next cabinet also take sketch `FX4sWObroM8fu1e_1`, which the older grouping left out and the new grouper draws for both.
 
 ## Other choices
 
+- Round 56: the converter writes the solved place of arcs, circles and sketch points (not only lines), and one `// preset-sketch-ties [...]` comment per sketch with the constraints that tie an arc or circle (its radius, what its center is dimensioned to). The core reads it for the size plan: an arc keeps its ends on the sizes and its bulge (or bends to its own fixed radius), a hole keeps its size and its distance from the line it is dimensioned to. No other sketch constraint is written.
+- Round 56: `preset_tables.json` carries Onshape's own defaults for plain features (extrude, fillet, chamfer, transform, mirror, move face, shell, draft, boolean, patterns and more, read from the std library) and the conditions under which each dialog value is shown. They only change which values the page lists as changed; the panel's generated code for plain features is unchanged.
 - Feature Studio writes send `serializationVersion: "1.1.8"` and `rejectMicroversionSkew: false`. If Onshape rejects that version string, the save message quotes what Onshape said and nothing is recorded.
 - Tool imports are pinned with `toolImports` to the current tools version. The tab is the studio id in `preset_tables.json` when that id is in the tools document, otherwise the tab whose name matches the studio (`cabinet case`, and the rest). A missing tab stops the save after the features read.
 - The first time the presets document's workspace is not cached and `PRESETS_WORKSPACE_ID` is unset, Save spends one extra call to read the workspace. After that it is cached.
