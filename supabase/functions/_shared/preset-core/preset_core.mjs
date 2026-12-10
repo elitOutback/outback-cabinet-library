@@ -1,6 +1,6 @@
 /* OUTBACK-PRESET-CORE
 source-file: preset_core.js
-source-sha256: dd3d315d2cd3a44c010ee5e57822f55bbdc33f48563f9d578eaef9b7ce94055a
+source-sha256: 458d51acd1f251246e87025deb09b40df41d41fc04acfbf89d946a24c420cd4e
 tables-sha256: d2c36c77330a2013d48d330e2933b464b50dcc1530d164ab1b21ab00590e04ff
 Do not hand-edit. Re-run scripts/sync-preset-core.mjs.
 */
@@ -267,7 +267,10 @@ function keepSolverGuess(body, guesses) {
   var names = guessNamesIn(body), decls = [], missing = [];
   if (!names.length) return { body: body, decls: decls, missing: missing };
   names.forEach(function (n) { if (guesses && guesses[n] !== undefined) decls.push({ name: n, text: guesses[n] }); else missing.push(n); });
-  var kept = splitStatements(body).map(function (st) {
+  var kept = splitStatements(body).map(function one(st) {
+    // round 56: Show code puts the guess right after the "{ constraints }" block, so the block and the declaration come as one piece; look past the block
+    var lead = /^\s*\{/.exec(st);
+    if (lead) { var bc = matchClose(st, lead[0].length - 1); if (bc > 0 && st.slice(bc + 1).trim()) return st.slice(0, bc + 1) + one(st.slice(bc + 1)); }
     // a declaration of a found guess inside the body: the local copy replaces it (one declaration only)
     var dm = /^\s*(?:(?:var|const)\s+)?([A-Za-z_]*[iI]nitialGuess\w*)\s*(?:is\s+map\s*)?=/.exec(st);
     if (dm) return '';
@@ -1141,7 +1144,7 @@ function sizeEntities(sk) {
       ents.push({ id: id, fn: c.fn, pts: {}, circle: { center: cc, r: rr, rText: rt }, construction: /"construction"\s*:\s*true/.test(map) });
     } else why = 'it has a ' + c.fn.replace(/^sk/, '').toLowerCase() + ' (only lines, arcs, circles, rectangles and points can follow size variables)';
   });
-  if (!why && !ents.some(function (en) { return Object.keys(en.pts).length; })) why = ents.length ? 'it has only circles (nothing for the sizes to move)' : 'it has no lines';
+  if (!why && !ents.length) why = 'it has no lines';
   return { ok: !why, why: why, ents: ents };
 }
 function levelsOf(vals) { // distinct positions (1/1000 mm), the anchor (end nearest 0) and the distances from it
@@ -1587,6 +1590,7 @@ function planSizeVars(planX, profX) {
   }
   function prep(x) {
     var se = sizeEntities(x.f.sketch);
+    if (se.ok && !se.ents.some(function (en) { return Object.keys(en.pts).length; })) se = { ok: false, why: 'it has only circles (nothing for the sizes to move)' };
     if (!se.ok) { res.notes.push(x.f.name + ': it is drawn as in the Part Studio, the size variables do not change it (' + se.why + ').'); return null; }
     var us = [], vs = [];
     se.ents.forEach(function (en) { Object.keys(en.pts).forEach(function (k) { us.push(en.pts[k][0]); vs.push(en.pts[k][1]); }); });
