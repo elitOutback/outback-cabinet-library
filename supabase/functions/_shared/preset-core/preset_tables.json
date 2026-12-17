@@ -75,6 +75,10 @@
 "cjSwitch": {
 "t": "bool",
 "v": false
+},
+"cjSwitchFace": {
+"t": "bool",
+"v": false
 }
 }
 },
@@ -426,6 +430,17 @@
 "stopOffset": {
 "t": "len",
 "v": 0.0
+},
+"shelfCleats": {
+"t": "bool",
+"v": false
+},
+"shelfCleatsAbove": {
+"t": "bool",
+"v": false
+},
+"shelfCleatSkip": {
+"t": "query"
 }
 }
 },
@@ -446,6 +461,15 @@
 "wcSwitchFace": {
 "t": "bool",
 "v": false
+}
+},
+"edgeOffsets": {
+"eoPicks": {
+"t": "query"
+},
+"eoAmount": {
+"t": "len",
+"v": 0.25
 }
 }
 },
@@ -930,6 +954,11 @@
 {
 "id": "ANGLE_BUTT",
 "label": "Angle cut on one part, the other butts in square",
+"hidden": false
+},
+{
+"id": "MITER",
+"label": "Even miter",
 "hidden": false
 }
 ],
@@ -2025,6 +2054,7 @@
 "cjCorner": "EntityType.VERTEX",
 "trimEdges": "EntityType.EDGE && GeometryType.LINE",
 "trimStops": "(EntityType.FACE && GeometryType.PLANE) || BodyType.MATE_CONNECTOR",
+"skipCleatEdges": "EntityType.EDGE && GeometryType.LINE",
 "extraScribeEdges": "EntityType.EDGE && GeometryType.LINE",
 "face": "EntityType.FACE && GeometryType.PLANE",
 "angEdge": "EntityType.EDGE && GeometryType.LINE",
@@ -2036,12 +2066,14 @@
 "mSkip": "EntityType.EDGE || EntityType.FACE || EntityType.VERTEX",
 "resizeMembers": "EntityType.BODY && BodyType.SOLID",
 "ref": "(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE) || (EntityType.EDGE && GeometryType.LINE)",
+"shelfCleatSkip": "(EntityType.EDGE && GeometryType.LINE) || (EntityType.FACE && GeometryType.PLANE)",
 "dadoInto": "EntityType.FACE && GeometryType.PLANE",
 "extraRefs": "(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE)",
 "stopAt": "(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE)",
 "cabinet": "EntityType.BODY && BodyType.SOLID",
 "obstacle": "(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO)",
 "wrapStop": "(EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE) || BodyType.MATE_CONNECTOR",
+"eoPicks": "(EntityType.EDGE && GeometryType.LINE) || (EntityType.FACE && GeometryType.PLANE)",
 "skipDadoFaces": "EntityType.FACE || (EntityType.BODY && BodyType.SOLID)",
 "noWrapEdges": "(EntityType.EDGE && GeometryType.LINE) || (EntityType.FACE && GeometryType.PLANE)",
 "wcCorner": "EntityType.VERTEX || (EntityType.EDGE && GeometryType.LINE)",
@@ -5168,6 +5200,63 @@
 "t": "bool",
 "v": false
 }
+},
+"cabinetPocketHole": {
+"endOffset": {
+"t": "len",
+"v": 2.0
+},
+"phByCount": {
+"t": "bool",
+"v": false
+},
+"count": {
+"t": "int",
+"v": 2
+},
+"phSpacing": {
+"t": "len",
+"v": 8.0
+},
+"endOffset1": {
+"t": "len",
+"v": 2.0
+},
+"endOffset2": {
+"t": "len",
+"v": 2.0
+},
+"pocketDia": {
+"t": "len",
+"v": 0.375
+},
+"pilotDia": {
+"t": "len",
+"v": 0.140625
+},
+"angle": {
+"t": "ang",
+"v": 15.0
+},
+"pilotLength": {
+"t": "len",
+"v": 0.5
+}
+},
+"cabinetDxfToOrigin": {
+"squareUp": {
+"t": "bool",
+"v": false
+},
+"squareTo": {
+"t": "enum",
+"v": "X",
+"e": "DxfSquareTo"
+},
+"hideOriginal": {
+"t": "bool",
+"v": true
+}
 }
 },
 "toolStudio": {
@@ -5196,6 +5285,1762 @@
 "05_pocket_hole.fs": "a9493b0fe94c196a7eb0623f",
 "07_dxf_origin.fs": "345038e1e5f6d290c85a006a"
 },
+"boxes": {
+"cabinetShape": {
+"cabinetName": {
+"t": "str",
+"v": ""
+},
+"roomRef": {
+"t": "query"
+},
+"roomTyped": {
+"t": "str",
+"v": ""
+},
+"overrideNumber": {
+"t": "bool",
+"v": false
+},
+"cabinetNumber": {
+"t": "str",
+"v": ""
+},
+"cabinetType": {
+"t": "enum",
+"v": "BASE",
+"e": "CabinetType"
+},
+"shapeFrom": {
+"t": "enum",
+"v": "TOP",
+"e": "CabShapeFrom"
+},
+"plan": {
+"t": "query"
+},
+"faces": {
+"t": "query"
+},
+"ends": {
+"t": "query"
+},
+"finishedEnds": {
+"t": "query"
+},
+"backs": {
+"t": "query"
+},
+"finishedBacks": {
+"t": "query"
+},
+"appliedPanels": {
+"t": "query"
+},
+"noneEdges": {
+"t": "query"
+},
+"endSketch": {
+"t": "query"
+},
+"faceSketch": {
+"t": "query"
+},
+"cabWidth": {
+"t": "len",
+"v": 24.0
+},
+"endWidthTo": {
+"t": "query"
+},
+"endWidthOffset": {
+"t": "len",
+"v": 0.0
+},
+"endSketchSide": {
+"t": "enum",
+"v": "END",
+"e": "CabSideKind"
+},
+"endFarSide": {
+"t": "enum",
+"v": "END",
+"e": "CabSideKind"
+},
+"endFace": {
+"t": "query"
+},
+"endTop": {
+"t": "query"
+},
+"endBottom": {
+"t": "query"
+},
+"endBack": {
+"t": "query"
+},
+"endFinBack": {
+"t": "query"
+},
+"endApplied": {
+"t": "query"
+},
+"endNone": {
+"t": "query"
+},
+"faceOnBack": {
+"t": "bool",
+"v": false
+},
+"cabDepth": {
+"t": "len",
+"v": 24.0
+},
+"faceSketchSide": {
+"t": "enum",
+"v": "FACE",
+"e": "CabSideKind"
+},
+"faceFarSide": {
+"t": "enum",
+"v": "BACK",
+"e": "CabSideKind"
+},
+"faceEnd": {
+"t": "query"
+},
+"faceTop": {
+"t": "query"
+},
+"faceBottom": {
+"t": "query"
+},
+"faceFinEnd": {
+"t": "query"
+},
+"faceApplied": {
+"t": "query"
+},
+"faceNone": {
+"t": "query"
+},
+"flipBuild": {
+"t": "bool",
+"v": false
+},
+"unassigned": {
+"t": "enum",
+"v": "AUTO",
+"e": "CabUnassigned"
+},
+"obstacleWalls": {
+"t": "bool",
+"v": true
+},
+"wrapCapJoint": {
+"t": "enum",
+"v": "DADO",
+"e": "CabStopJoint"
+},
+"faceMiter": {
+"t": "bool",
+"v": true
+},
+"overrideCorner": {
+"t": "bool",
+"v": false
+},
+"cornerOrder": {
+"t": "query"
+},
+"useJobSize": {
+"t": "bool",
+"v": true
+},
+"baseHeight": {
+"t": "len",
+"v": 35.0
+},
+"fullOwnHeight": {
+"t": "len",
+"v": 78.5
+},
+"customBottomBy": {
+"t": "enum",
+"v": "GAP",
+"e": "CabCustomBottom"
+},
+"bottomElevation": {
+"t": "len",
+"v": 54.0
+},
+"customTopBy": {
+"t": "enum",
+"v": "HEIGHT",
+"e": "CabCustomTop"
+},
+"height": {
+"t": "len",
+"v": 24.0
+},
+"customCeilGap": {
+"t": "len",
+"v": 0.0
+},
+"gapReadout": {
+"t": "len",
+"v": 0.0
+},
+"ceilReadout": {
+"t": "len",
+"v": 0.0
+},
+"heightReadout": {
+"t": "len",
+"v": 0.0
+},
+"changeHeights": {
+"t": "bool",
+"v": false
+},
+"standoff": {
+"t": "len",
+"v": 5.0
+},
+"ceilingGap": {
+"t": "len",
+"v": 1.0
+},
+"upperCeilingGap": {
+"t": "len",
+"v": 0.0
+},
+"cabFloor": {
+"t": "len",
+"v": 0.0
+},
+"cabCeiling": {
+"t": "len",
+"v": 0.0
+},
+"roomHeight": {
+"t": "len",
+"v": 84.5
+},
+"topMode": {
+"t": "enum",
+"v": "AUTO",
+"e": "CabTopMode"
+},
+"trimEdges": {
+"t": "query"
+},
+"trimStyle": {
+"t": "enum",
+"v": "FLUSH",
+"e": "CabTrimStyle"
+},
+"trimThick": {
+"t": "len",
+"v": 0.75
+},
+"trimTrayDown": {
+"t": "len",
+"v": 1.0
+},
+"trimUp": {
+"t": "len",
+"v": 2.0
+},
+"trimDown": {
+"t": "len",
+"v": 1.0
+},
+"useTrimStop": {
+"t": "bool",
+"v": false
+},
+"trimStops": {
+"t": "query"
+},
+"trimStopOffset": {
+"t": "len",
+"v": 0.0
+},
+"omitBottom": {
+"t": "bool",
+"v": false
+},
+"bottomJoint": {
+"t": "enum",
+"v": "DADO",
+"e": "CabBottomJoint"
+},
+"bottomCleats": {
+"t": "bool",
+"v": true
+},
+"skipCleatEdges": {
+"t": "query"
+},
+"cleatScribe": {
+"t": "len",
+"v": 0.0
+},
+"insetBottom": {
+"t": "bool",
+"v": true
+},
+"insetThickness": {
+"t": "len",
+"v": 0.25
+},
+"insetGap": {
+"t": "len",
+"v": 2.8125
+},
+"backVents": {
+"t": "bool",
+"v": true
+},
+"bhOver": {
+"t": "bool",
+"v": false
+},
+"bhQty": {
+"t": "int",
+"v": 3.0
+},
+"bhGap": {
+"t": "len",
+"v": 12.0
+},
+"bhEnd": {
+"t": "len",
+"v": 12.0
+},
+"wireOver": {
+"t": "bool",
+"v": false
+},
+"wireHOff": {
+"t": "len",
+"v": 0.375
+},
+"wireMinGap": {
+"t": "len",
+"v": 1.0
+},
+"wireW": {
+"t": "len",
+"v": 6.0
+},
+"dutchman": {
+"t": "bool",
+"v": true
+},
+"dutchmanWidth": {
+"t": "len",
+"v": 0.75
+},
+"dutchmanHeight": {
+"t": "len",
+"v": 0.75
+},
+"cabDoorStyle": {
+"t": "enum",
+"v": "JOB",
+"e": "CabFrontStyle"
+},
+"cabMount": {
+"t": "enum",
+"v": "JOB",
+"e": "CabMount"
+},
+"cabKnob": {
+"t": "enum",
+"v": "JOB",
+"e": "CabKnob"
+},
+"cabKnobFinish": {
+"t": "enum",
+"v": "JOB",
+"e": "CabKnobFinish"
+},
+"overrideFinish": {
+"t": "bool",
+"v": false
+},
+"finishedInterior": {
+"t": "bool",
+"v": false
+},
+"overrideScribes": {
+"t": "bool",
+"v": false
+},
+"scribeEnd": {
+"t": "len",
+"v": 0.25
+},
+"scribeBackUpper": {
+"t": "len",
+"v": 0.75
+},
+"scribeBack": {
+"t": "len",
+"v": 0.0
+},
+"scribeTopBase": {
+"t": "len",
+"v": 0.0
+},
+"scribeBottomBase": {
+"t": "len",
+"v": 3.75
+},
+"scribeTopFull": {
+"t": "len",
+"v": 0.0
+},
+"scribeBottomFull": {
+"t": "len",
+"v": 0.0
+},
+"scribeTop": {
+"t": "len",
+"v": 0.75
+},
+"scribeBottomUpper": {
+"t": "len",
+"v": 0.0
+},
+"scribeBottom": {
+"t": "len",
+"v": 0.75
+},
+"noneScribe": {
+"t": "len",
+"v": 0.0
+},
+"extraScribe": {
+"t": "bool",
+"v": false
+},
+"extraScribeEdges": {
+"t": "query"
+},
+"extraScribeAmount": {
+"t": "len",
+"v": 0.25
+},
+"overrideThick": {
+"t": "bool",
+"v": false
+},
+"topThickness": {
+"t": "len",
+"v": 0.75
+},
+"bottomThickness": {
+"t": "len",
+"v": 0.75
+},
+"upperBottomThickness": {
+"t": "len",
+"v": 0.25
+},
+"changeTopMat": {
+"t": "bool",
+"v": false
+},
+"cbtType": {
+"t": "enum",
+"v": "LAMINATE",
+"e": "JobTopType"
+},
+"cabTopMat": {
+"t": "str",
+"v": ""
+},
+"cbtOverhang": {
+"t": "len",
+"v": 1.25
+},
+"cbtBandH": {
+"t": "len",
+"v": 2.0
+},
+"cbtStoneThick": {
+"t": "enum",
+"v": "CM3",
+"e": "JobStoneThick"
+},
+"cbtStoneCustom": {
+"t": "len",
+"v": 1.181
+},
+"cbtStoneDrop": {
+"t": "enum",
+"v": "AUTO",
+"e": "JobStoneDrop"
+},
+"cbtWfFloor": {
+"t": "bool",
+"v": false
+},
+"cbtWfHeight": {
+"t": "len",
+"v": 2.0
+}
+},
+"cabinetJobSettings": {
+"jobName": {
+"t": "str",
+"v": ""
+},
+"doorConstruction": {
+"t": "enum",
+"v": "RAISED",
+"e": "DoorConstruction"
+},
+"frontMount": {
+"t": "enum",
+"v": "OVERLAY",
+"e": "JobFrontMount"
+},
+"drawerDefault": {
+"t": "enum",
+"v": "UV",
+"e": "JobDrawerDefault"
+},
+"jobStandoff": {
+"t": "len",
+"v": 5.0
+},
+"jobFullGap": {
+"t": "len",
+"v": 1.0
+},
+"jobFullReadout": {
+"t": "len",
+"v": 0.0
+},
+"showSizes": {
+"t": "bool",
+"v": false
+},
+"baseHeight": {
+"t": "len",
+"v": 35.0
+},
+"baseDepth": {
+"t": "len",
+"v": 24.0
+},
+"upperHeight": {
+"t": "len",
+"v": 24.0
+},
+"upperBottom": {
+"t": "len",
+"v": 54.0
+},
+"upperDepth": {
+"t": "len",
+"v": 13.0
+},
+"jobFloor": {
+"t": "len",
+"v": 0.0
+},
+"fullDepth": {
+"t": "len",
+"v": 24.0
+},
+"showFrame": {
+"t": "bool",
+"v": false
+},
+"baseTopRail": {
+"t": "len",
+"v": 5.5
+},
+"baseBottomRail": {
+"t": "len",
+"v": 5.5
+},
+"baseStile": {
+"t": "len",
+"v": 2.0
+},
+"upperTopRail": {
+"t": "len",
+"v": 3.0
+},
+"upperBottomRail": {
+"t": "len",
+"v": 3.5
+},
+"upperStile": {
+"t": "len",
+"v": 2.0
+},
+"fullTopRail": {
+"t": "len",
+"v": 2.0
+},
+"fullBottomRail": {
+"t": "len",
+"v": 2.0
+},
+"fullStile": {
+"t": "len",
+"v": 2.0
+},
+"midWidth": {
+"t": "len",
+"v": 2.0
+},
+"showFronts": {
+"t": "bool",
+"v": false
+},
+"frontThickness": {
+"t": "len",
+"v": 0.75
+},
+"frontOverlay": {
+"t": "len",
+"v": 0.5
+},
+"doorStile": {
+"t": "len",
+"v": 2.5
+},
+"doorRail": {
+"t": "len",
+"v": 2.5
+},
+"drawerSide": {
+"t": "len",
+"v": 0.75
+},
+"drawerEnd": {
+"t": "len",
+"v": 0.75
+},
+"slideClearance": {
+"t": "len",
+"v": 0.5
+},
+"showTops": {
+"t": "bool",
+"v": false
+},
+"topType": {
+"t": "enum",
+"v": "LAMINATE",
+"e": "JobTopType"
+},
+"topMatName": {
+"t": "str",
+"v": ""
+},
+"topOverhang": {
+"t": "len",
+"v": 1.25
+},
+"topBandH": {
+"t": "len",
+"v": 2.0
+},
+"topStoneThick": {
+"t": "enum",
+"v": "CM3",
+"e": "JobStoneThick"
+},
+"topStoneCustom": {
+"t": "len",
+"v": 1.181
+},
+"topStoneDrop": {
+"t": "enum",
+"v": "AUTO",
+"e": "JobStoneDrop"
+},
+"topWfFloor": {
+"t": "bool",
+"v": false
+},
+"topWfHeight": {
+"t": "len",
+"v": 2.0
+},
+"knobKind": {
+"t": "enum",
+"v": "NONE",
+"e": "JobKnob"
+},
+"knobFinish": {
+"t": "enum",
+"v": "SATIN_NICKEL",
+"e": "KnobFinish"
+},
+"useEarlier": {
+"t": "bool",
+"v": false
+},
+"cabStart": {
+"t": "int",
+"v": 1.0
+},
+"roomStart": {
+"t": "int",
+"v": 1.0
+}
+},
+"cabinetFaceFrame": {
+"face": {
+"t": "query"
+},
+"defaults": {
+"t": "enum",
+"v": "FROM_CABINET",
+"e": "FFDefaults"
+},
+"overrideSizes": {
+"t": "bool",
+"v": false
+},
+"topRail": {
+"t": "len",
+"v": 2.0
+},
+"bottomRail": {
+"t": "len",
+"v": 2.0
+},
+"leftStile": {
+"t": "len",
+"v": 2.0
+},
+"rightStile": {
+"t": "len",
+"v": 2.0
+},
+"openingSize": {
+"t": "bool",
+"v": false
+},
+"openW": {
+"t": "len",
+"v": 24.0
+},
+"openH": {
+"t": "len",
+"v": 24.0
+},
+"openShiftX": {
+"t": "len",
+"v": 0.0
+},
+"openShiftY": {
+"t": "len",
+"v": 0.0
+},
+"roLeftStile": {
+"t": "len",
+"v": 0.0
+},
+"roRightStile": {
+"t": "len",
+"v": 0.0
+},
+"roTopRail": {
+"t": "len",
+"v": 0.0
+},
+"roBottomRail": {
+"t": "len",
+"v": 0.0
+},
+"notchJoint": {
+"t": "enum",
+"v": "STILE_INTO_RAIL",
+"e": "FFNotchJoint"
+},
+"notchStileW": {
+"t": "len",
+"v": 2.0
+},
+"notchRailW": {
+"t": "len",
+"v": 2.0
+},
+"angledJoint": {
+"t": "enum",
+"v": "AUTO",
+"e": "FFAngledJoint"
+},
+"maxMiter": {
+"t": "ang",
+"v": 60.0
+},
+"overrideFinish": {
+"t": "bool",
+"v": false
+}
+},
+"cabinetMidSplit": {
+"splitEdges": {
+"t": "query"
+},
+"splitIsRail": {
+"t": "bool",
+"v": false
+},
+"splitCount": {
+"t": "int",
+"v": 1.0
+},
+"splitMulti": {
+"t": "bool",
+"v": false
+},
+"splitTwo": {
+"t": "bool",
+"v": false
+},
+"splitCanTop": {
+"t": "bool",
+"v": false
+},
+"splitCanBot": {
+"t": "bool",
+"v": false
+},
+"splitCanLeft": {
+"t": "bool",
+"v": false
+},
+"splitCanRight": {
+"t": "bool",
+"v": false
+},
+"splitOpenR": {
+"t": "bool",
+"v": false
+},
+"splitOpenRH": {
+"t": "len",
+"v": 12.0
+},
+"splitOpenRShift": {
+"t": "len",
+"v": 0.0
+},
+"splitFillBot": {
+"t": "len",
+"v": 0.0
+},
+"splitFillTop": {
+"t": "len",
+"v": 0.0
+},
+"splitOpenS": {
+"t": "bool",
+"v": false
+},
+"splitOpenSW": {
+"t": "len",
+"v": 12.0
+},
+"splitOpenSShift": {
+"t": "len",
+"v": 0.0
+},
+"splitFillLeft": {
+"t": "len",
+"v": 0.0
+},
+"splitFillRight": {
+"t": "len",
+"v": 0.0
+},
+"splitCustom": {
+"t": "bool",
+"v": false
+},
+"splitRailFrom": {
+"t": "enum",
+"v": "FROM_BOTTOM",
+"e": "MidRailFrom"
+},
+"splitStileFrom": {
+"t": "enum",
+"v": "FROM_LEFT",
+"e": "MidStileFrom"
+},
+"splitFirst": {
+"t": "len",
+"v": 12.0
+},
+"splitGap": {
+"t": "len",
+"v": 12.0
+},
+"splitMatch": {
+"t": "bool",
+"v": false
+},
+"splitMatchTo": {
+"t": "query"
+},
+"splitMatchSide": {
+"t": "enum",
+"v": "LOW",
+"e": "FFMatchSide"
+},
+"splitMatchOffset": {
+"t": "len",
+"v": 0.0
+},
+"railPlace": {
+"t": "enum",
+"v": "CENTER",
+"e": "MidRailPlace"
+},
+"railOffset": {
+"t": "len",
+"v": 0.0
+},
+"railDistance": {
+"t": "len",
+"v": 12.0
+},
+"stilePlace": {
+"t": "enum",
+"v": "CENTER",
+"e": "MidStilePlace"
+},
+"stileOffset": {
+"t": "len",
+"v": 0.0
+},
+"stileDistance": {
+"t": "len",
+"v": 12.0
+},
+"splitTopOn": {
+"t": "bool",
+"v": false
+},
+"splitBotOn": {
+"t": "bool",
+"v": false
+},
+"splitSideOpen": {
+"t": "bool",
+"v": false
+},
+"splitOpenHL": {
+"t": "len",
+"v": 12.0
+},
+"splitOffL": {
+"t": "len",
+"v": 0.0
+},
+"splitOpenHR": {
+"t": "len",
+"v": 12.0
+},
+"splitOffR": {
+"t": "len",
+"v": 0.0
+},
+"splitRailTL": {
+"t": "len",
+"v": 1.5
+},
+"splitRailTR": {
+"t": "len",
+"v": 1.5
+},
+"splitRailBL": {
+"t": "len",
+"v": 1.5
+},
+"splitRailBR": {
+"t": "len",
+"v": 1.5
+},
+"splitLeftOn": {
+"t": "bool",
+"v": false
+},
+"splitRightOn": {
+"t": "bool",
+"v": false
+},
+"splitSideOpenS": {
+"t": "bool",
+"v": false
+},
+"splitOpenWD": {
+"t": "len",
+"v": 12.0
+},
+"splitOffD": {
+"t": "len",
+"v": 0.0
+},
+"splitOpenWU": {
+"t": "len",
+"v": 12.0
+},
+"splitOffU": {
+"t": "len",
+"v": 0.0
+},
+"splitStileLL": {
+"t": "len",
+"v": 1.5
+},
+"splitStileLU": {
+"t": "len",
+"v": 1.5
+},
+"splitStileRL": {
+"t": "len",
+"v": 1.5
+},
+"splitStileRU": {
+"t": "len",
+"v": 1.5
+},
+"splitOverrideWidth": {
+"t": "bool",
+"v": false
+},
+"splitWidth": {
+"t": "len",
+"v": 2.0
+},
+"splitThrough": {
+"t": "bool",
+"v": false
+},
+"splitSkip": {
+"t": "query"
+},
+"resizeOn": {
+"t": "bool",
+"v": false
+},
+"resizeMembers": {
+"t": "query"
+},
+"resizeWidth": {
+"t": "len",
+"v": 2.0
+}
+},
+"cabinetInterior": {
+"gap": {
+"t": "len",
+"v": 0.0625
+},
+"gapFrontBack": {
+"t": "len",
+"v": 0.0625
+},
+"pinCount": {
+"t": "int",
+"v": 5.0
+},
+"pinSpacing": {
+"t": "len",
+"v": 1.25984252
+},
+"pinDiameter": {
+"t": "len",
+"v": 0.25
+},
+"pinDepth": {
+"t": "len",
+"v": 0.375
+},
+"frontSetback": {
+"t": "len",
+"v": 3.0
+},
+"backSetback": {
+"t": "len",
+"v": 3.0
+},
+"pinLineSpacing": {
+"t": "len",
+"v": 0.0
+},
+"pinsOnBacks": {
+"t": "bool",
+"v": false
+}
+},
+"cabinetObstacle": {
+"cabinet": {
+"t": "query"
+},
+"obstacle": {
+"t": "query"
+},
+"obstacleFlip": {
+"t": "bool",
+"v": false
+},
+"useWrapStop": {
+"t": "bool",
+"v": false
+},
+"wrapStop": {
+"t": "query"
+},
+"wrapStopOffset": {
+"t": "len",
+"v": 0.0
+},
+"mode": {
+"t": "enum",
+"v": "SHAPE",
+"e": "CabObstacleMode"
+},
+"caseWrapT": {
+"t": "bool",
+"v": true
+},
+"wrapThickness": {
+"t": "len",
+"v": 0.75
+},
+"wrapCapJoint": {
+"t": "enum",
+"v": "DADO",
+"e": "CabStopJoint"
+},
+"skipDadoFaces": {
+"t": "query"
+},
+"wrapCorner": {
+"t": "enum",
+"v": "MITER",
+"e": "CabWrapCorner"
+},
+"wrapFrontThrough": {
+"t": "bool",
+"v": false
+},
+"wrapSwitchFace": {
+"t": "bool",
+"v": false
+},
+"noWrapEdges": {
+"t": "query"
+},
+"prettyFlip": {
+"t": "bool",
+"v": false
+},
+"wrapScribe": {
+"t": "bool",
+"v": false
+},
+"wrapScribeEdges": {
+"t": "query"
+},
+"wrapScribeAmount": {
+"t": "len",
+"v": 0.25
+},
+"wrapEndPiece": {
+"t": "bool",
+"v": true
+}
+},
+"cabinetRemoveParts": {
+"parts": {
+"t": "query"
+},
+"splitParts": {
+"t": "bool",
+"v": false
+},
+"splitTargets": {
+"t": "query"
+},
+"splitAt": {
+"t": "query"
+},
+"splitRemove": {
+"t": "bool",
+"v": false
+},
+"splitSide": {
+"t": "query"
+},
+"fillDados": {
+"t": "bool",
+"v": true
+},
+"healSplit": {
+"t": "bool",
+"v": true
+}
+},
+"cabinetDoorOrDrawer": {
+"frontEdge": {
+"t": "query"
+},
+"eachEdges": {
+"t": "query"
+},
+"eachOpening": {
+"t": "bool",
+"v": false
+},
+"frontStyle": {
+"t": "enum",
+"v": "SINGLE",
+"e": "OpeningFrontStyle"
+},
+"glassPair": {
+"t": "bool",
+"v": false
+},
+"doorPairGap": {
+"t": "len",
+"v": 0.125
+},
+"leftSwing": {
+"t": "enum",
+"v": "LEFT",
+"e": "DoorSwing"
+},
+"rightSwing": {
+"t": "enum",
+"v": "RIGHT",
+"e": "DoorSwing"
+},
+"swing": {
+"t": "enum",
+"v": "NONE",
+"e": "DoorSwing"
+},
+"hingeAngle": {
+"t": "ang",
+"v": 110.0
+},
+"drawerKind": {
+"t": "enum",
+"v": "UV",
+"e": "DrawerKind"
+},
+"drawerFront": {
+"t": "bool",
+"v": true
+},
+"heavyDutySlides": {
+"t": "bool",
+"v": false
+},
+"useOpeningFit": {
+"t": "bool",
+"v": true
+},
+"sideClearance": {
+"t": "len",
+"v": 0.5
+},
+"bottomClearance": {
+"t": "len",
+"v": 0.5
+},
+"boxHeight": {
+"t": "len",
+"v": 6.0
+},
+"boxDepth": {
+"t": "len",
+"v": 18.0
+},
+"raiseSubfront": {
+"t": "bool",
+"v": false
+},
+"subfrontDrop": {
+"t": "len",
+"v": 1.0
+},
+"rolloutHeight": {
+"t": "len",
+"v": 4.0
+},
+"rolloutCount": {
+"t": "int",
+"v": 1.0
+},
+"rolloutGap": {
+"t": "len",
+"v": 2.0
+},
+"rolloutLift": {
+"t": "len",
+"v": 0.5
+},
+"gapFrom": {
+"t": "query"
+},
+"gapBelow": {
+"t": "bool",
+"v": false
+},
+"stylePick": {
+"t": "enum",
+"v": "JOB",
+"e": "DoorStylePick"
+},
+"knobPick": {
+"t": "enum",
+"v": "JOB",
+"e": "DoorKnobPick"
+},
+"knobFinishPick": {
+"t": "enum",
+"v": "JOB",
+"e": "DoorKnobFinish"
+},
+"drawerKnobSpot": {
+"t": "enum",
+"v": "CENTER",
+"e": "DrawerKnobSpot"
+},
+"doorKnobSpot": {
+"t": "enum",
+"v": "AUTO",
+"e": "DoorKnobSpot"
+},
+"knobOffsets": {
+"t": "bool",
+"v": false
+},
+"knobUp": {
+"t": "len",
+"v": 1.25
+},
+"knobIn": {
+"t": "len",
+"v": 1.25
+},
+"mount": {
+"t": "enum",
+"v": "JOB",
+"e": "FrontMount"
+},
+"overrideOverlay": {
+"t": "bool",
+"v": false
+},
+"ovTop": {
+"t": "len",
+"v": 0.5
+},
+"ovBottom": {
+"t": "len",
+"v": 0.5
+},
+"ovLeft": {
+"t": "len",
+"v": 0.5
+},
+"ovRight": {
+"t": "len",
+"v": 0.5
+},
+"doorNotes": {
+"t": "str",
+"v": ""
+},
+"useJobFront": {
+"t": "bool",
+"v": true
+},
+"frontThickness": {
+"t": "len",
+"v": 0.75
+},
+"frontOverlay": {
+"t": "len",
+"v": 0.5
+},
+"doorStile": {
+"t": "len",
+"v": 2.5
+},
+"doorRail": {
+"t": "len",
+"v": 2.5
+}
+},
+"cabinetPanelTool": {
+"panelFaces": {
+"t": "query"
+},
+"buttGap": {
+"t": "len",
+"v": 0.0
+}
+},
+"cabinetCustomPart": {
+"customKind": {
+"t": "enum",
+"v": "SKETCH",
+"e": "CustomPartKind"
+},
+"ipEdge": {
+"t": "query"
+},
+"ipInset": {
+"t": "bool",
+"v": false
+},
+"ipDepthIn": {
+"t": "len",
+"v": 2.75
+},
+"ipDepth": {
+"t": "len",
+"v": 2.75
+},
+"cvParts": {
+"t": "query"
+},
+"cvCabinet": {
+"t": "query"
+},
+"cvMat": {
+"t": "enum",
+"v": "UV_34",
+"e": "CustomPartMat"
+},
+"cvGoodFace": {
+"t": "query"
+},
+"cvChangeFinish": {
+"t": "bool",
+"v": false
+},
+"cvSpecies": {
+"t": "enum",
+"v": "JOB",
+"e": "CustomSpecies"
+},
+"cvOtherSpecies": {
+"t": "str",
+"v": ""
+},
+"cvNoFinish": {
+"t": "bool",
+"v": false
+},
+"cvFinishKind": {
+"t": "enum",
+"v": "STAIN",
+"e": "FinishKind"
+},
+"cvOtherPaint": {
+"t": "str",
+"v": ""
+},
+"cvOtherPaintCode": {
+"t": "str",
+"v": ""
+},
+"cvOtherStain": {
+"t": "str",
+"v": ""
+},
+"cvOtherStainCode": {
+"t": "str",
+"v": ""
+},
+"cvSheen": {
+"t": "enum",
+"v": "SATIN",
+"e": "Sheen"
+},
+"cvToSaw": {
+"t": "bool",
+"v": true
+},
+"cvToCnc": {
+"t": "bool",
+"v": true
+},
+"cabinet": {
+"t": "query"
+},
+"regions": {
+"t": "query"
+},
+"customMat": {
+"t": "enum",
+"v": "UV_34",
+"e": "CustomPartMat"
+},
+"customToSaw": {
+"t": "bool",
+"v": false
+},
+"customToCnc": {
+"t": "bool",
+"v": true
+},
+"customFlip": {
+"t": "bool",
+"v": false
+},
+"apFace": {
+"t": "query"
+},
+"apSize": {
+"t": "enum",
+"v": "S12X8",
+"e": "AccessPanelSize"
+},
+"apLength": {
+"t": "len",
+"v": 12.0
+},
+"apWidth": {
+"t": "len",
+"v": 8.0
+},
+"apRotRef": {
+"t": "query"
+},
+"apAngle": {
+"t": "ang",
+"v": 0.0
+},
+"customName": {
+"t": "str",
+"v": "Custom Part"
+}
+},
+"cabinetCountertop": {
+"ctSource": {
+"t": "enum",
+"v": "CABINETS",
+"e": "CounterSource"
+},
+"ctCabinets": {
+"t": "query"
+},
+"ctRegion": {
+"t": "query"
+},
+"ctElevMode": {
+"t": "enum",
+"v": "BOTTOM",
+"e": "CounterElev"
+},
+"ctElev": {
+"t": "len",
+"v": 0.0
+},
+"ctFlipUp": {
+"t": "bool",
+"v": false
+},
+"ctLink": {
+"t": "query"
+},
+"ctMatName": {
+"t": "str",
+"v": ""
+},
+"ctType": {
+"t": "enum",
+"v": "JOB",
+"e": "CounterTopType"
+},
+"ctOverOn": {
+"t": "bool",
+"v": false
+},
+"ctOverhang": {
+"t": "len",
+"v": 1.25
+},
+"ctStoneThick": {
+"t": "enum",
+"v": "JOB",
+"e": "CounterStoneThick"
+},
+"ctStoneCustom": {
+"t": "len",
+"v": 1.181
+},
+"ctDrop": {
+"t": "enum",
+"v": "JOB",
+"e": "CounterDrop"
+},
+"ctWfTo": {
+"t": "enum",
+"v": "JOB",
+"e": "CounterWfTo"
+},
+"ctWfHeight": {
+"t": "len",
+"v": 2.0
+},
+"ctWfUpTo": {
+"t": "query"
+},
+"ctWfOffset": {
+"t": "len",
+"v": 0.0
+},
+"ctBandOn": {
+"t": "bool",
+"v": false
+},
+"ctBandH": {
+"t": "len",
+"v": 2.0
+},
+"ctTemplates": {
+"t": "bool",
+"v": true
+},
+"ctTplOn": {
+"t": "bool",
+"v": false
+},
+"ctTplT": {
+"t": "len",
+"v": 0.5
+},
+"ctTplLam": {
+"t": "bool",
+"v": false
+},
+"ctTplLamOn": {
+"t": "bool",
+"v": false
+},
+"ctTplLamT": {
+"t": "len",
+"v": 0.5
+},
+"ctSeams": {
+"t": "query"
+},
+"ctDropSeam": {
+"t": "bool",
+"v": false
+}
+},
+"cabinetCncLayout": {
+"showPartLabels": {
+"t": "bool",
+"v": true
+},
+"camOverrides": {
+"t": "query"
+}
+},
+"cabinetPocketHole": {
+"pocketFace": {
+"t": "query"
+},
+"exitEdge": {
+"t": "query"
+},
+"exitFace": {
+"t": "query"
+},
+"endOffset": {
+"t": "len",
+"v": 2.0
+},
+"phByCount": {
+"t": "bool",
+"v": false
+},
+"count": {
+"t": "int",
+"v": 2
+},
+"phSpacing": {
+"t": "len",
+"v": 8.0
+},
+"endOffset1": {
+"t": "len",
+"v": 2.0
+},
+"endOffset2": {
+"t": "len",
+"v": 2.0
+},
+"pocketDia": {
+"t": "len",
+"v": 0.375
+},
+"pilotDia": {
+"t": "len",
+"v": 0.140625
+},
+"angle": {
+"t": "ang",
+"v": 15.0
+},
+"pilotLength": {
+"t": "len",
+"v": 0.5
+}
+},
+"cabinetDxfToOrigin": {
+"dxf": {
+"t": "query"
+},
+"originPoint": {
+"t": "query"
+},
+"squareUp": {
+"t": "bool",
+"v": false
+},
+"squareEdge": {
+"t": "query"
+},
+"squareTo": {
+"t": "enum",
+"v": "X",
+"e": "DxfSquareTo"
+},
+"hideOriginal": {
+"t": "bool",
+"v": true
+}
+}
+},
+"boxesToolsVersions": [
+"0f04228d84f2745b42a28bce"
+],
 "studioVersions": {
 "fe69c4a464aa738d9c37f58f": "66ececaddb3caca748b21add",
 "c69226653dc3174e811b39ca": "a9cc1f2c1bd12869b98cb01c",
@@ -8560,27 +10405,7 @@
 "definition.showSizes"
 ]
 ],
-"fullHeight": [
-[
-"definition.showSizes"
-]
-],
 "jobFloor": [
-[
-"definition.showSizes"
-]
-],
-"jobStandoff": [
-[
-"definition.showSizes"
-]
-],
-"jobFullGap": [
-[
-"definition.showSizes"
-]
-],
-"jobFullReadout": [
 [
 "definition.showSizes"
 ]
@@ -9571,6 +11396,13 @@
 "definition.bottomJoint == CabBottomJoint.NONE"
 ]
 ],
+"skipCleatEdges": [
+[
+"definition.omitBottom != true",
+"definition.bottomJoint == CabBottomJoint.NONE",
+"definition.bottomCleats"
+]
+],
 "cleatScribe": [
 [
 "definition.omitBottom != true",
@@ -10428,7 +12260,7 @@
 },
 "cabinetJobSettings": {
 "jobName": {
-"n": "Job name (e.g. ELI23831)"
+"n": "Job name (e.g. ELI23831, or #JOB_NAME from the trailer)"
 },
 "species": {
 "n": "Wood species"
@@ -10469,6 +12301,19 @@
 "sheenChoice": {
 "n": "Sheen"
 },
+"fullHeight": {
+"n": "Finished ceiling height"
+},
+"jobStandoff": {
+"n": "Full height cabinets: standoff off the floor"
+},
+"jobFullGap": {
+"n": "Full height cabinets: gap under the ceiling"
+},
+"jobFullReadout": {
+"n": "Full height cabinet height (calculated, read only)",
+"r": 1
+},
 "showSizes": {
 "n": "Default cabinet sizes"
 },
@@ -10487,21 +12332,8 @@
 "upperDepth": {
 "n": "Upper depth"
 },
-"fullHeight": {
-"n": "Ceiling height"
-},
 "jobFloor": {
 "n": "Floor height (raises every cabinet)"
-},
-"jobStandoff": {
-"n": "Full height cabinets: standoff off the floor"
-},
-"jobFullGap": {
-"n": "Full height cabinets: gap under the ceiling"
-},
-"jobFullReadout": {
-"n": "Full height cabinet height (read only)",
-"r": 1
 },
 "fullDepth": {
 "n": "Full height cabinet depth"
@@ -10841,6 +12673,9 @@
 "wrapStopOffset": {
 "n": "Stop offset (sketch: moves the stop along its normal, + or -; solid: + stops short)"
 },
+"edgeOffsets": {
+"n": "Edge / face offsets"
+},
 "mode": {
 "n": "Mode"
 },
@@ -11122,7 +12957,7 @@
 "n": "Corner priority (pick face / applied panel edges; first runs through)"
 },
 "cornerJoints": {
-"n": "Mitered corner overrides"
+"n": "Mitered corner overrides (any plan corner, face frames included)"
 },
 "useJobSize": {
 "n": "Use job default size"
@@ -11220,6 +13055,9 @@
 },
 "bottomCleats": {
 "n": "Bottom cleats (3/4\" x 3/4\" solid maple under the bottom)"
+},
+"skipCleatEdges": {
+"n": "Skip cleats on these edges"
 },
 "cleatScribe": {
 "n": "Cleat scribe (bottom raised above unfinished ends / backs)"
@@ -11527,6 +13365,15 @@
 "kind": {
 "n": "Type"
 },
+"shelfCleats": {
+"n": "Shelf cleats (3/4\" x 3/4\" solid maple along the ends / backs / partitions)"
+},
+"shelfCleatsAbove": {
+"n": "Cleats above the shelf (off = under the shelf)"
+},
+"shelfCleatSkip": {
+"n": "Skip cleats on these edges"
+},
 "partPos": {
 "n": "Position"
 },
@@ -11759,6 +13606,18 @@
 }
 },
 "cabinetObstacle": {
+"edgeOffsets": {
+"n": "Edge / face offsets",
+"i": "offset",
+"p": {
+"eoPicks": {
+"n": "Edges or faces (lines of the obstacle sketch, or faces of the obstacle part)"
+},
+"eoAmount": {
+"n": "Offset (+ moves the cut out from the obstacle, - in)"
+}
+}
+},
 "wrapCornerRows": {
 "n": "Wrap corner overrides",
 "i": "corner",
@@ -11882,7 +13741,7 @@
 }
 },
 "cornerJoints": {
-"n": "Mitered corner overrides",
+"n": "Mitered corner overrides (any plan corner, face frames included)",
 "i": "corner",
 "p": {
 "cjCorner": {
@@ -11893,6 +13752,9 @@
 },
 "cjSwitch": {
 "n": "Switch which part"
+},
+"cjSwitchFace": {
+"n": "Switch face (the parts meet flush on the other face)"
 }
 }
 }
@@ -11941,6 +13803,23 @@
 "boxSpace": [
 [
 "definition.refIsBox"
+]
+],
+"shelfCleats": [
+[
+"definition.kind == CabInteriorKind.SHELF"
+]
+],
+"shelfCleatsAbove": [
+[
+"definition.kind == CabInteriorKind.SHELF",
+"definition.shelfCleats"
+]
+],
+"shelfCleatSkip": [
+[
+"definition.kind == CabInteriorKind.SHELF",
+"definition.shelfCleats"
 ]
 ],
 "partPos": [
@@ -12274,6 +14153,13 @@
 "pFinBack": [
 [
 "definition.pFrom != CabShapeFrom.FACE"
+]
+]
+},
+"cornerJoints": {
+"cjSwitchFace": [
+[
+"definition.cjJoint == CabMiterJoint.ANGLE_BUTT"
 ]
 ]
 }
