@@ -147,6 +147,16 @@ function sketchCalls(feature, worked) {
     ties.push([constraint.constraintType, refs, length]);
   }
   if (ties.length) out.push(`// preset-sketch-ties ${JSON.stringify(ties)}`);
+  const dimVals = [];
+  for (const constraint of feature.constraints || []) {
+    if (constraint.constraintType !== "LENGTH" && constraint.constraintType !== "DISTANCE") continue;
+    for (const parameter of constraint.parameters || []) {
+      if (parameter.parameterId === "length" && parameter.expression) dimVals.push(parameter.expression);
+    }
+  }
+  if (dimVals.length) out.push(`// preset-sketch-dims ${JSON.stringify(dimVals)}`);
+  const hasExtSpan = (feature.constraints || []).some((c) => (c.parameters || []).some((p) => (p.parameterId === "externalFirst" || p.parameterId === "externalSecond") && (p.queries || []).length > 0));
+  if (hasExtSpan) out.push("// preset-sketch-ext-span");
   out.push("skSolve(sketch);");
   return out.join("\n");
 }
@@ -235,6 +245,11 @@ export function featuresToShow(features, { featureStates = null } = {}) {
     if (ns && !namespaces.includes(ns)) namespaces.push(ns);
   }
   for (const ns of namespaces) {
+    const cross = /^d([0-9a-f]+)::v([0-9a-f]+)::e([0-9a-f]+)::m([0-9a-f]+)/i.exec(ns);
+    if (cross) {
+      out.push(`${ns}::import(path : "${cross[1]}/${cross[2]}/${cross[3]}", version : "${cross[4]}");`);
+      continue;
+    }
     const match = /^e([0-9a-f]+)::m([0-9a-f]+)/i.exec(ns);
     if (match) out.push(`${ns}::import(path : "${match[1]}", version : "${match[2]}");`);
   }
@@ -273,6 +288,8 @@ export function featuresToShow(features, { featureStates = null } = {}) {
     out.push("            {");
     out.push("                annotation { 'unused' : true }");
     out.push("                var features = features;");
+    const dynExpr = feature.suppressionState && (feature.suppressionState.expression || feature.suppressionState.suppressionExpression || feature.suppressionState.predicate);
+    if (dynExpr) out.push(`                // DYNAMIC-SUPPRESSION: ${JSON.stringify(String(dynExpr))}`);
     out.push(`                if (${feature.suppressed ? "false" : "true"})`);
     out.push("                {");
     if (subs.length) out.push(...subs);

@@ -14,6 +14,7 @@ const state = {
   cabinets: [],
   sourceMicroversion: "",
   chosen: {},
+  saveOptions: {},
   category: "Cabinets",
   folder: "",
   vertex: null,
@@ -588,13 +589,99 @@ function renderSave() {
   names.className = "insert-form";
   for (const cabinet of state.cabinets) {
     if (!state.chosen[cabinet.id]) continue;
+    const box = document.createElement("div");
+    box.className = "save-card";
     const input = document.createElement("input");
     input.value = state.chosen[cabinet.id] === true ? cabinet.name : state.chosen[cabinet.id];
     input.addEventListener("input", () => { state.chosen[cabinet.id] = input.value; });
     const lab = document.createElement("label");
     lab.textContent = `Name for ${cabinet.name}`;
     lab.append(input);
-    names.append(lab);
+    box.append(lab);
+
+    if (!state.saveOptions[cabinet.id]) {
+      state.saveOptions[cabinet.id] = {
+        exposedKeys: new Set((cabinet.inputs || []).filter((i) => i.exposed).map((i) => i.key)),
+        dynamicExpressions: Object.fromEntries((cabinet.suppressions || []).filter((s) => s.dynamicSuppression).map((s) => [s.fid, s.dynamicSuppression])),
+        excludeFids: new Set(),
+      };
+    }
+    const opt = state.saveOptions[cabinet.id];
+    const inputs = cabinet.inputs || [];
+    const supps = cabinet.suppressions || [];
+    if (inputs.length || supps.length) {
+      const det = document.createElement("details");
+      det.className = "save-options";
+      const sum = document.createElement("summary");
+      sum.textContent = `Adjustable inputs & suppressions (${opt.exposedKeys.size} adjustable${supps.length ? `, ${supps.length} suppressed` : ""})`;
+      det.append(sum);
+
+      if (supps.length) {
+        const sg = document.createElement("div");
+        sg.className = "opt-group";
+        const st = document.createElement("div");
+        st.className = "opt-group-title";
+        st.textContent = "Suppressed & Dynamic Suppression";
+        sg.append(st);
+        for (const s of supps) {
+          const sr = document.createElement("div");
+          sr.className = "supp-row";
+          const head = document.createElement("label");
+          head.className = "inline-check";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !opt.excludeFids.has(s.fid);
+          cb.addEventListener("change", () => {
+            if (cb.checked) opt.excludeFids.delete(s.fid);
+            else opt.excludeFids.add(s.fid);
+          });
+          const sp = document.createElement("span");
+          sp.textContent = s.dynamicSuppression
+            ? `${s.featureName} — dynamic suppression (Auto / On / Off on preset)`
+            : `${s.featureName} — keep in preset (default OFF)`;
+          head.append(cb, sp);
+          sr.append(head);
+          if (s.dynamicSuppression) {
+            const ex = document.createElement("input");
+            ex.type = "text";
+            ex.value = opt.dynamicExpressions[s.fid] ?? s.dynamicSuppression;
+            ex.placeholder = "Dynamic suppression expression";
+            ex.addEventListener("input", () => { opt.dynamicExpressions[s.fid] = ex.value; });
+            sr.append(ex);
+          }
+          sg.append(sr);
+        }
+        det.append(sg);
+      }
+
+      if (inputs.length) {
+        const ig = document.createElement("div");
+        ig.className = "opt-group";
+        const it = document.createElement("div");
+        it.className = "opt-group-title";
+        it.textContent = "Make adjustable on the preset dialog";
+        ig.append(it);
+        for (const item of inputs) {
+          const r = document.createElement("label");
+          r.className = "opt-row";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = opt.exposedKeys.has(item.key);
+          cb.addEventListener("change", () => {
+            if (cb.checked) opt.exposedKeys.add(item.key);
+            else opt.exposedKeys.delete(item.key);
+            sum.textContent = `Adjustable inputs & suppressions (${opt.exposedKeys.size} adjustable${supps.length ? `, ${supps.length} suppressed` : ""})`;
+          });
+          const text = document.createElement("span");
+          text.innerHTML = `<strong>${item.featureName}</strong> — ${item.label} <span class="opt-val">(${item.value})</span>`;
+          r.append(cb, text);
+          ig.append(r);
+        }
+        det.append(ig);
+      }
+      box.append(det);
+    }
+    names.append(box);
   }
   const category = document.createElement("input");
   category.placeholder = "Category";
@@ -639,10 +726,21 @@ async function saveChosen(button, status) {
   const names = {};
   for (const id of ids) names[id] = state.chosen[id];
   try {
+    const options = {};
+    for (const id of ids) {
+      const o = state.saveOptions[id];
+      if (!o) continue;
+      options[id] = {
+        exposedKeys: Array.from(o.exposedKeys || []),
+        dynamicExpressions: o.dynamicExpressions || {},
+        excludeFids: Array.from(o.excludeFids || []),
+      };
+    }
     const result = await api.save({
       source: target(),
       cabinetIds: ids,
       names,
+      options,
       category: state.category || "Cabinets",
       folderPath: state.folder.split("/").map((part) => part.trim()).filter(Boolean),
       sourceMicroversion: state.sourceMicroversion,

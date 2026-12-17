@@ -685,56 +685,192 @@ function presetCTEST_jobNow(context is Context) returns map
     return { "exists" : exists, "rooms" : names };
 }
 
+// round 54k_l: the saved plan turned about its placed point (about the plane's normal), and mirrored left / right about that point
+function presetCTEST_turnPlane(base is Plane, ref is Vector, ang is ValueWithUnits) returns Plane
+{
+    const y = cross(base.normal, base.x);
+    const r = base.origin + ref[0] * base.x + ref[1] * y;
+    const x2 = cos(ang) * base.x + sin(ang) * y;
+    const y2 = cross(base.normal, x2);
+    return plane(r - ref[0] * x2 - ref[1] * y2, base.normal, x2);
+}
+
+function presetCTEST_mir(v is Vector, on is boolean, mu is ValueWithUnits) returns Vector
+{
+    if (!on)
+        return v;
+    return vector(2 * mu - v[0], v[1]);
+}
+
+// round 54k_j: a saved sketch placed by a point. ref = the point of the saved sketch you chose (in the sketch's own x / y), target = the point you
+// picked in the Part Studio (a sketch point, a corner or a mate connector). The sketch keeps the plane's directions; with a plane picked the
+// target is first moved straight onto that plane, with no plane picked the sketch goes through the target, facing the same way as before.
+function presetCTEST_placePlane(context is Context, base is Plane, target is Query, ref is Vector, onPlane is boolean, who is string, faulty is array) returns Plane
+{
+    var t;
+    try silent
+    {
+        t = evVertexPoint(context, { "vertex" : qNthElement(qEntityFilter(target, EntityType.VERTEX), 0) });
+    }
+    if (t == undefined)
+    {
+        try silent
+        {
+            t = evMateConnector(context, { "mateConnector" : qNthElement(target, 0) }).origin;
+        }
+    }
+    if (t == undefined)
+        throw regenError(who ~ ": pick a point to put it on (a sketch point, a corner, or a mate connector).", faulty);
+    if (onPlane)
+        t = t - dot(t - base.origin, base.normal) * base.normal;
+    const y = cross(base.normal, base.x);
+    return plane(t - ref[0] * base.x - ref[1] * y, base.normal, base.x);
+}
+
+// the plane of a picked face or mate connector (or the default plane query)
+function presetCTEST_basePlane(context is Context, q is Query) returns Plane
+{
+    var pl;
+    try silent
+    {
+        pl = evPlane(context, { "face" : q });
+    }
+    if (pl is Plane)
+        return pl;
+    return plane(evMateConnector(context, { "mateConnector" : q }));
+}
+
+function presetCTEST_pickRoles(context is Context, roles is map, picks is map) returns map
+{
+    var all = [];
+    for (var k in keys(picks))
+        all = append(all, picks[k]);
+    const allQ = qUnion(all);
+    if (isQueryEmpty(context, allQ))
+        return roles;
+    var out = {};
+    for (var k, q in roles)
+    {
+        var keep = [];
+        for (var e in evaluateQuery(context, q))
+        {
+            var hit = false;
+            try silent
+            {
+                const m = evEdgeTangentLine(context, { "edge" : e, "parameter" : 0.5 }).origin;
+                hit = evDistance(context, { "side0" : allQ, "side1" : m }).distance < 1e-5 * meter;
+            }
+            if (!hit)
+                keep = append(keep, e);
+        }
+        out[k] = qUnion(keep);
+    }
+    for (var k, q in picks)
+        out[k] = qUnion([out[k] == undefined ? qNothing() : out[k], q]);
+    return out;
+}
+
+export enum presetCTESTSketchUse
+{
+    annotation { "Name" : "Saved sketch" }
+    SAVED,
+    annotation { "Name" : "My own sketch" }
+    OWN
+}
+
+export enum presetCTESTRefPoint
+{
+    annotation { "Name" : "Front left corner" }
+    P0,
+    annotation { "Name" : "Front right corner" }
+    P1,
+    annotation { "Name" : "Back left corner" }
+    P2,
+    annotation { "Name" : "Back right corner" }
+    P3
+}
+
+
 annotation { "Feature Type Name" : "poo", "Feature Type Description" : "Preset cabinet: runs 6 tools with their values already set." }
 export const presetCTEST = defineFeature(function(context is Context, id is Id, definition is map)
     precondition
     {
-        annotation { "Name" : "Use saved sketches (yes = the preset draws the Part Studio's plan and side sketches, you only pick a plane for each; no = you draw your own plan and side-profile sketches and pick them below)", "Default" : true }
-        definition.useSavedSketch is boolean;
         annotation { "Name" : "Size variables - names start with (poo_ reads #poo_width, #poo_height ...; give each cabinet its own)", "Default" : "poo_" }
         definition.sizePrefix is string;
         annotation { "Name" : "Room marker (leave empty: the room is found by name in the Job Settings, \"Bunk\"; pick a room marker only if no room there has that name)", "Filter" : (EntityType.EDGE && SketchObject.YES) || (EntityType.FACE && SketchObject.YES) || (EntityType.BODY && SketchObject.YES) || (EntityType.BODY && BodyType.WIRE) || (EntityType.FACE && BodyType.SOLID) || (EntityType.BODY && BodyType.SOLID) }
         definition.p2_roomBox is Query;
-        if (definition.useSavedSketch)
+        annotation { "Name" : "Plan (Sketch 1)", "Default" : presetCTESTSketchUse.SAVED }
+        definition.planUse is presetCTESTSketchUse;
+        if (definition.planUse == presetCTESTSketchUse.OWN)
         {
-            annotation { "Name" : "Sketch 1 - plane to draw it on (leave empty: the Top plane, as in the Part Studio)", "Filter" : (EntityType.FACE && GeometryType.PLANE) || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }
-            definition.p1_plane is Query;
-            annotation { "Name" : "Sketch 2 - plane to draw it on (leave empty: the same face as in the Part Studio, made by Cabinet Shape)", "Filter" : (EntityType.FACE && GeometryType.PLANE) || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }
-            definition.p3_plane is Query;
-        }
-        if (!definition.useSavedSketch)
-        {
-            annotation { "Name" : "Your plan outline - pick the closed face of your plan sketch (the cabinet seen from above)", "Filter" : EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO }
+            annotation { "Name" : "Your plan sketch - pick its closed face (the cabinet seen from above); the cabinet is built where it is", "Filter" : EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO }
             definition.p2_planBox is Query;
             annotation { "Name" : "Front line (optional) - the line of your plan outline that is the front of the cabinet", "Filter" : EntityType.EDGE, "MaxNumberOfPicks" : 1 }
             definition.p2_planFront is Query;
-            annotation { "Name" : "Obstacle - Obstacle sketch (normally leave empty: the closed shape of the sketch Sketch 2 is used)", "Filter" : (EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO) }
-            definition.p4_obstacleBox is Query;
         }
+        else
+        {
+            annotation { "Name" : "Point of the saved plan that gets placed (it shows as a sketch point)", "Default" : presetCTESTRefPoint.P0 }
+            definition.planRef is presetCTESTRefPoint;
+            annotation { "Name" : "Put that point on (pick a sketch point, a corner or a mate connector; leave empty: the saved spot)", "Filter" : EntityType.VERTEX || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }
+            definition.planTarget is Query;
+            annotation { "Name" : "Plane to draw it on (leave empty: the Top plane, or the plane of the point you pick)", "Filter" : (EntityType.FACE && GeometryType.PLANE) || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }
+            definition.p1_plane is Query;
+            annotation { "Name" : "Turn it (degrees, around the placed point; 90, 180, 270 or any angle)" }
+            isAngle(definition.planAngle, { (degree) : [-360, 0, 360] } as AngleBoundSpec);
+            annotation { "Name" : "Mirror it (the other hand: left and right swap, about the placed point)", "Default" : false }
+            definition.planMirror is boolean;
+        }
+        annotation { "Name" : "Change plan edges (ends, finished ends, backs, extra faces...)", "Default" : false }
+        definition.planEdges is boolean;
+        if (definition.planEdges)
+        {
+            annotation { "Name" : "Face (front) lines", "Filter" : EntityType.EDGE }
+            definition.planPick_faces is Query;
+            annotation { "Name" : "End lines", "Filter" : EntityType.EDGE }
+            definition.planPick_ends is Query;
+            annotation { "Name" : "Finished end lines", "Filter" : EntityType.EDGE }
+            definition.planPick_finishedEnds is Query;
+            annotation { "Name" : "Back lines", "Filter" : EntityType.EDGE }
+            definition.planPick_backs is Query;
+            annotation { "Name" : "Finished back lines", "Filter" : EntityType.EDGE }
+            definition.planPick_finishedBacks is Query;
+            annotation { "Name" : "Applied panel lines", "Filter" : EntityType.EDGE }
+            definition.planPick_appliedPanels is Query;
+            annotation { "Name" : "No-part lines", "Filter" : EntityType.EDGE }
+            definition.planPick_noneEdges is Query;
+        }
+        annotation { "Name" : "Sketch 2 - plane to draw it on (leave empty: the same face as in the Part Studio, made by Cabinet Shape)", "Filter" : (EntityType.FACE && GeometryType.PLANE) || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }
+        definition.p3_plane is Query;
+        annotation { "Name" : "Obstacle - Obstacle sketch (normally leave empty: the closed shape of the sketch Sketch 2 is used)", "Filter" : (EntityType.BODY && BodyType.SOLID) || (EntityType.FACE && GeometryType.PLANE && ConstructionObject.NO) }
+        definition.p4_obstacleBox is Query;
     }
     {
-        if (!definition.useSavedSketch && isQueryEmpty(context, definition.p2_planBox))
-            throw regenError("Your plan outline: pick the closed face of your sketch in that box (or set Use saved sketches to Yes).", ["p2_planBox"]);
+        if (definition.planUse == presetCTESTSketchUse.OWN && isQueryEmpty(context, definition.p2_planBox))
+            throw regenError("Plan (Sketch 1) is set to My own sketch: pick the closed face of your plan sketch (or choose Saved sketch).", ["p2_planBox"]);
         var presetStage = "starting";
         var presetStageId = undefined;
         try
         {
         presetCTEST_noteReset(context);
         setVariable(context, "presetFrontDir", 0);
-        if (definition.useSavedSketch)
+        if (definition.planUse == presetCTESTSketchUse.SAVED)
         {
             definition.p2_planBox = qNothing();
             definition.p2_planFront = qNothing();
-            definition.p4_obstacleBox = qNothing();
         }
         else
         {
             definition.p1_plane = qNothing();
-            definition.p3_plane = qNothing();
+            definition.planTarget = qNothing();
+            definition.planAngle = 0 * degree;
+            definition.planMirror = false;
         }
         // size variables (round 54k): each size is read from the variable <prefix><name>; one that is not there keeps the drawn size
         presetStage = "size variables";
         const presetSizes = presetCTEST_sizes(context, definition.sizePrefix, [{ "names" : ["width"], "base" : [24 * inch] }, { "names" : ["depth"], "base" : [20 * inch] }], {});
+        const p1_mirUOn = definition.planUse == presetCTESTSketchUse.SAVED && definition.planMirror;
+        const p1_mirU = p1_mirUOn ? ((definition.planRef == presetCTESTRefPoint.P0 ? vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P1 ? vector(0 * inch, (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P2 ? vector((0 * inch - presetSizes["width"]), 0 * inch) : vector(0 * inch, 0 * inch)))))[0] : 0 * inch;
         // Sketch 1 (drawn again on the plane you pick)
         presetStage = "Sketch 1 (step 1 of 6)";
         presetStageId = id + "Fa8OidWcVCZLvrN_1";
@@ -742,11 +878,19 @@ export const presetCTEST = defineFeature(function(context is Context, id is Id, 
         if (isQueryEmpty(context, p1_planeQ))
             p1_planeQ = qCreatedBy(makeId("Top"), EntityType.FACE);
         {
-            var sketch = newSketch(context, id + "Fa8OidWcVCZLvrN_1", { "sketchPlane" : p1_planeQ, "disableImprinting" : false });
-            skLineSegment(sketch, "Cqg3g3nSDryk.bottom", { "start" : vector(0 * inch, 0 * inch), "end" : vector((0 * inch - presetSizes["width"]), 0 * inch) });
-            skLineSegment(sketch, "Cqg3g3nSDryk.right", { "start" : vector((0 * inch - presetSizes["width"]), 0 * inch), "end" : vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) });
-            skLineSegment(sketch, "Cqg3g3nSDryk.top", { "start" : vector(0 * inch, (0 * inch - presetSizes["depth"])), "end" : vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) });
-            skLineSegment(sketch, "Cqg3g3nSDryk.left", { "start" : vector(0 * inch, 0 * inch), "end" : vector(0 * inch, (0 * inch - presetSizes["depth"])) });
+            var p1_planePlace = undefined;
+            if (definition.planUse == presetCTESTSketchUse.SAVED && !isQueryEmpty(context, definition.planTarget))
+                p1_planePlace = presetCTEST_placePlane(context, presetCTEST_basePlane(context, p1_planeQ), definition.planTarget, (definition.planRef == presetCTESTRefPoint.P0 ? vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P1 ? vector(0 * inch, (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P2 ? vector((0 * inch - presetSizes["width"]), 0 * inch) : vector(0 * inch, 0 * inch)))), !isQueryEmpty(context, definition.p1_plane), "Sketch 1", ["planTarget"]);
+            if (definition.planUse == presetCTESTSketchUse.SAVED && abs(definition.planAngle) > 1e-6 * degree)
+                p1_planePlace = presetCTEST_turnPlane(p1_planePlace is Plane ? p1_planePlace : presetCTEST_basePlane(context, p1_planeQ), (definition.planRef == presetCTESTRefPoint.P0 ? vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P1 ? vector(0 * inch, (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P2 ? vector((0 * inch - presetSizes["width"]), 0 * inch) : vector(0 * inch, 0 * inch)))), definition.planAngle);
+            var sketch = p1_planePlace is Plane ? newSketchOnPlane(context, id + "Fa8OidWcVCZLvrN_1", { "sketchPlane" : p1_planePlace }) : newSketch(context, id + "Fa8OidWcVCZLvrN_1", { "sketchPlane" : p1_planeQ, "disableImprinting" : false });
+            skLineSegment(sketch, "Cqg3g3nSDryk.bottom", { "start" : presetCTEST_mir(vector(0 * inch, 0 * inch), p1_mirUOn, p1_mirU), "end" : presetCTEST_mir(vector((0 * inch - presetSizes["width"]), 0 * inch), p1_mirUOn, p1_mirU) });
+            skLineSegment(sketch, "Cqg3g3nSDryk.right", { "start" : presetCTEST_mir(vector((0 * inch - presetSizes["width"]), 0 * inch), p1_mirUOn, p1_mirU), "end" : presetCTEST_mir(vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])), p1_mirUOn, p1_mirU) });
+            skLineSegment(sketch, "Cqg3g3nSDryk.top", { "start" : presetCTEST_mir(vector(0 * inch, (0 * inch - presetSizes["depth"])), p1_mirUOn, p1_mirU), "end" : presetCTEST_mir(vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])), p1_mirUOn, p1_mirU) });
+            skLineSegment(sketch, "Cqg3g3nSDryk.left", { "start" : presetCTEST_mir(vector(0 * inch, 0 * inch), p1_mirUOn, p1_mirU), "end" : presetCTEST_mir(vector(0 * inch, (0 * inch - presetSizes["depth"])), p1_mirUOn, p1_mirU) });
+            // preset-sketch-dims ["24 in","20 in"]
+            // preset-sketch-ext-span
+            if (definition.planUse == presetCTESTSketchUse.SAVED) { skPoint(sketch, "presetRefPoint", { "position" : (definition.planRef == presetCTESTRefPoint.P0 ? vector((0 * inch - presetSizes["width"]), (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P1 ? vector(0 * inch, (0 * inch - presetSizes["depth"])) : (definition.planRef == presetCTESTRefPoint.P2 ? vector((0 * inch - presetSizes["width"]), 0 * inch) : vector(0 * inch, 0 * inch)))) }); }
             skSolve(sketch);
         }
         // Cabinet Shape
@@ -775,6 +919,11 @@ export const presetCTEST = defineFeature(function(context is Context, id is Id, 
             throw regenError("Cabinet Shape: no side of the plan outline you picked could take the front line, so there would be no front. Pick the Front line (the side of your outline that is the front).", []);
         presetStage = "Cabinet Shape (step 2 of 6)";
         presetStageId = id + "F1et0kTQIGofYt6_1";
+        var presetPlanEdges = { "faces" : p2_facesQ, "ends" : qNothing(), "finishedEnds" : qNothing(), "backs" : qNothing(), "finishedBacks" : qNothing(), "appliedPanels" : qNothing(), "noneEdges" : qNothing() };
+        if (definition.planEdges)
+        {
+            presetPlanEdges = presetCTEST_pickRoles(context, presetPlanEdges, { "faces" : definition.planPick_faces, "ends" : definition.planPick_ends, "finishedEnds" : definition.planPick_finishedEnds, "backs" : definition.planPick_backs, "finishedBacks" : definition.planPick_finishedBacks, "appliedPanels" : definition.planPick_appliedPanels, "noneEdges" : definition.planPick_noneEdges });
+        }
         cabinetShape(context, id + "F1et0kTQIGofYt6_1", {
             "cabinetName" : "poo",
             "cabTopMat" : "",
@@ -792,13 +941,13 @@ export const presetCTEST = defineFeature(function(context is Context, id is Id, 
             "cabinetType" : CabinetType.BASE,
             "shapeFrom" : CabShapeFrom.TOP,
             "plan" : p2_planQ,
-            "faces" : p2_facesQ,
-            "ends" : qNothing(),
-            "finishedEnds" : qNothing(),
-            "backs" : qNothing(),
-            "finishedBacks" : qNothing(),
-            "appliedPanels" : qNothing(),
-            "noneEdges" : qNothing(),
+            "faces" : presetPlanEdges["faces"],
+            "ends" : presetPlanEdges["ends"],
+            "finishedEnds" : presetPlanEdges["finishedEnds"],
+            "backs" : presetPlanEdges["backs"],
+            "finishedBacks" : presetPlanEdges["finishedBacks"],
+            "appliedPanels" : presetPlanEdges["appliedPanels"],
+            "noneEdges" : presetPlanEdges["noneEdges"],
             "endSketch" : qNothing(),
             "faceSketch" : qNothing(),
             "cabWidth" : 24 * inch,
@@ -1077,12 +1226,10 @@ export const presetCTEST = defineFeature(function(context is Context, id is Id, 
             "resizeMembers" : qNothing(),
             "resizeWidth" : 2 * inch });
         presetCTEST_collect(context, id + "FmO1Ce06c9KsfcA_3", "Mid Stile / Rail");
-        if (!definition.useSavedSketch)
+        try silent
         {
-            try silent
-            {
-                opDeleteBodies(context, id + "presetRefSketches", { "entities" : qUnion([qCreatedBy(id + "Fa8OidWcVCZLvrN_1", EntityType.BODY)]) });
-            }
+            if (definition.planUse == presetCTESTSketchUse.OWN)
+                opDeleteBodies(context, id + "presetRefPlan", { "entities" : qCreatedBy(id + "Fa8OidWcVCZLvrN_1", EntityType.BODY) });
         }
         presetCTEST_noteFlush(context, id);
         }
@@ -1096,4 +1243,4 @@ export const presetCTEST = defineFeature(function(context is Context, id is Id, 
             throw regenError("Preset stopped at " ~ presetStage ~ ": " ~ presetCTEST_why(context, presetError, presetStageId), []);
         }
     });
-// PRESET-MANIFEST v1 {"manifestVersion":1,"featureType":"presetCTEST","typeName":"poo","stdVersion":3132,"imports":[{"path":"52b729297d7bedfdf422e4c7/e93a0d40855c25c1df8d3e3e/fe69c4a464aa738d9c37f58f","documentId":"52b729297d7bedfdf422e4c7","versionId":"e93a0d40855c25c1df8d3e3e","elementId":"fe69c4a464aa738d9c37f58f","microversion":"b2f0801fd7630df554adeba0","crossDocument":true}],"toolsFromVersion":true,"canLiveInAnotherDocument":true,"enums":{},"params":[{"id":"useSavedSketch","type":"boolean","default":true,"label":"Use saved sketches (yes = the preset draws the Part Studio's plan and side sketches, you only pick a plane for each; no = you draw your own plan and side-profile sketches and pick them below)"},{"id":"sizePrefix","type":"string","default":"poo_","label":"Size variables - names start with (poo_ reads #poo_width, #poo_height ...; give each cabinet its own)"},{"id":"p2_roomBox","type":"query","default":[],"label":"Room marker (leave empty: the room is found by name in the Job Settings, \"Bunk\"; pick a room marker only if no room there has that name)"},{"id":"p1_plane","type":"query","default":[],"maxPicks":1,"label":"Sketch 1 - plane to draw it on (leave empty: the Top plane, as in the Part Studio)","shownWhen":["definition.useSavedSketch"]},{"id":"p3_plane","type":"query","default":[],"maxPicks":1,"label":"Sketch 2 - plane to draw it on (leave empty: the same face as in the Part Studio, made by Cabinet Shape)","shownWhen":["definition.useSavedSketch"]},{"id":"p2_planBox","type":"query","default":[],"label":"Your plan outline - pick the closed face of your plan sketch (the cabinet seen from above)","shownWhen":["!definition.useSavedSketch"]},{"id":"p2_planFront","type":"query","default":[],"maxPicks":1,"label":"Front line (optional) - the line of your plan outline that is the front of the cabinet","shownWhen":["!definition.useSavedSketch"]},{"id":"p4_obstacleBox","type":"query","default":[],"label":"Obstacle - Obstacle sketch (normally leave empty: the closed shape of the sketch Sketch 2 is used)","shownWhen":["!definition.useSavedSketch"]}],"problems":[],"madeBy":"Outback Preset Maker","sizeVars":[["width"],["depth"]],"rooms":["Bunk","Main"]}
+// PRESET-MANIFEST v1 {"manifestVersion":1,"featureType":"presetCTEST","typeName":"poo","stdVersion":3132,"imports":[{"path":"52b729297d7bedfdf422e4c7/e93a0d40855c25c1df8d3e3e/fe69c4a464aa738d9c37f58f","documentId":"52b729297d7bedfdf422e4c7","versionId":"e93a0d40855c25c1df8d3e3e","elementId":"fe69c4a464aa738d9c37f58f","microversion":"b2f0801fd7630df554adeba0","crossDocument":true}],"toolsFromVersion":true,"canLiveInAnotherDocument":true,"enums":{"presetCTESTSketchUse":["SAVED","OWN"],"presetCTESTRefPoint":["P0","P1","P2","P3"]},"params":[{"id":"sizePrefix","type":"string","default":"poo_","label":"Size variables - names start with (poo_ reads #poo_width, #poo_height ...; give each cabinet its own)"},{"id":"p2_roomBox","type":"query","default":[],"label":"Room marker (leave empty: the room is found by name in the Job Settings, \"Bunk\"; pick a room marker only if no room there has that name)"},{"id":"planUse","type":"enum","enumName":"presetCTESTSketchUse","values":["SAVED","OWN"],"default":"SAVED","label":"Plan (Sketch 1)"},{"id":"p2_planBox","type":"query","default":[],"label":"Your plan sketch - pick its closed face (the cabinet seen from above); the cabinet is built where it is","shownWhen":["definition.planUse == presetCTESTSketchUse.OWN"]},{"id":"p2_planFront","type":"query","default":[],"maxPicks":1,"label":"Front line (optional) - the line of your plan outline that is the front of the cabinet","shownWhen":["definition.planUse == presetCTESTSketchUse.OWN"]},{"id":"planRef","type":"enum","enumName":"presetCTESTRefPoint","values":["P0","P1","P2","P3"],"default":"P0","label":"Point of the saved plan that gets placed (it shows as a sketch point)","shownWhen":["NOT (definition.planUse == presetCTESTSketchUse.OWN)"]},{"id":"planTarget","type":"query","default":[],"maxPicks":1,"label":"Put that point on (pick a sketch point, a corner or a mate connector; leave empty: the saved spot)","shownWhen":["NOT (definition.planUse == presetCTESTSketchUse.OWN)"]},{"id":"p1_plane","type":"query","default":[],"maxPicks":1,"label":"Plane to draw it on (leave empty: the Top plane, or the plane of the point you pick)","shownWhen":["NOT (definition.planUse == presetCTESTSketchUse.OWN)"]},{"id":"planAngle","type":"angle","default":0,"unit":"degree","expression":"0 deg","min":-360,"max":360,"label":"Turn it (degrees, around the placed point; 90, 180, 270 or any angle)","shownWhen":["NOT (definition.planUse == presetCTESTSketchUse.OWN)"]},{"id":"planMirror","type":"boolean","default":false,"label":"Mirror it (the other hand: left and right swap, about the placed point)","shownWhen":["NOT (definition.planUse == presetCTESTSketchUse.OWN)"]},{"id":"planEdges","type":"boolean","default":false,"label":"Change plan edges (ends, finished ends, backs, extra faces...)"},{"id":"planPick_faces","type":"query","default":[],"label":"Face (front) lines","shownWhen":["definition.planEdges"]},{"id":"planPick_ends","type":"query","default":[],"label":"End lines","shownWhen":["definition.planEdges"]},{"id":"planPick_finishedEnds","type":"query","default":[],"label":"Finished end lines","shownWhen":["definition.planEdges"]},{"id":"planPick_backs","type":"query","default":[],"label":"Back lines","shownWhen":["definition.planEdges"]},{"id":"planPick_finishedBacks","type":"query","default":[],"label":"Finished back lines","shownWhen":["definition.planEdges"]},{"id":"planPick_appliedPanels","type":"query","default":[],"label":"Applied panel lines","shownWhen":["definition.planEdges"]},{"id":"planPick_noneEdges","type":"query","default":[],"label":"No-part lines","shownWhen":["definition.planEdges"]},{"id":"p3_plane","type":"query","default":[],"maxPicks":1,"label":"Sketch 2 - plane to draw it on (leave empty: the same face as in the Part Studio, made by Cabinet Shape)"},{"id":"p4_obstacleBox","type":"query","default":[],"label":"Obstacle - Obstacle sketch (normally leave empty: the closed shape of the sketch Sketch 2 is used)"}],"problems":[],"madeBy":"Outback Preset Maker","sizeVars":[["width"],["depth"]],"rooms":["Bunk","Main"]}

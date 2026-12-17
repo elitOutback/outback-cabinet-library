@@ -217,12 +217,37 @@ async function createPack(ctx, tools, workspaceId, stdVersion) {
   });
 }
 
+function isNotFoundError(error) {
+  if (!error) return false;
+  if (Number(error.status) === 404 || Number(error.code) === 404) return true;
+  const msg = String(error.message || error);
+  return /\b404\b|not found|resource does not exist|element.*deleted/i.test(msg);
+}
+
+async function recreatePackTab(ctx, pack, workspaceId) {
+  const documentId = ctx.presetsDocumentId();
+  const index = (await ctx.db.packCount()) + 1;
+  const created = await ctx.onshapeJson(`/featurestudios/d/${documentId}/w/${workspaceId}`, {
+    method: "POST",
+    body: { name: packTabName(index) },
+  });
+  const elementId = created?.id || created?.elementId;
+  if (!isOnshapeId(elementId || "")) throw new HttpError(502, "Onshape did not return the replacement preset tab.");
+  const updated = await ctx.db.packUpdate({
+    ...pack,
+    workspace_id: workspaceId,
+    element_id: elementId,
+    current_microversion: null,
+  });
+  return updated || { ...pack, workspace_id: workspaceId, element_id: elementId, current_microversion: null };
+}
+
 async function writePack(ctx, pack, workspaceId, codes) {
   const packed = core.packPresets(codes);
   if (packed.problems.length) throw new HttpError(400, say.problem(packed.problems));
   const documentId = ctx.presetsDocumentId();
-  try {
-    await ctx.onshapeJson(`/featurestudios/d/${documentId}/w/${workspaceId}/e/${pack.element_id}`, {
+  const postTab = async (elementId) => {
+    await ctx.onshapeJson(`/featurestudios/d/${documentId}/w/${workspaceId}/e/${elementId}`, {
       method: "POST",
       body: {
         contents: packed.code,
@@ -230,7 +255,23 @@ async function writePack(ctx, pack, workspaceId, codes) {
         rejectMicroversionSkew: false,
       },
     });
+  };
+  try {
+    await postTab(pack.element_id);
   } catch (error) {
+    if (isNotFoundError(error)) {
+      const recovered = await recreatePackTab(ctx, pack, workspaceId);
+      pack.element_id = recovered.element_id;
+      pack.workspace_id = recovered.workspace_id;
+      pack.current_microversion = null;
+      try {
+        await postTab(pack.element_id);
+      } catch (retryError) {
+        if (retryError instanceof HttpError && retryError.message.startsWith("The preset tab")) throw retryError;
+        throw new HttpError(502, say.writeFailed(retryError));
+      }
+      return packed;
+    }
     if (error instanceof HttpError && error.message.startsWith("The preset tab")) throw error;
     throw new HttpError(502, say.writeFailed(error));
   }
@@ -342,11 +383,46 @@ export async function handleSave(ctx, body) {
   const grouped = core.groupCabinets(parsed);
   const byFeature = new Map((read.features || []).map((feature) => [feature.featureId, feature]));
   const cabinetIds = Array.isArray(body.cabinetIds) ? body.cabinetIds.filter(Boolean) : [];
+  function cabinetOptions(cabinet) {
+    const rows = featureRows(parsed);
+    core.includeFor(rows, grouped, cabinet.id);
+    const inputs = [];
+    const suppressions = [];
+    for (const fx of rows) {
+      if (!fx.include) continue;
+      if (fx.f.suppressed || fx.f.dynamicSuppression) {
+        suppressions.push({
+          fid: fx.f.fid,
+          featureName: fx.f.name,
+          suppressed: !!fx.f.suppressed,
+          dynamicSuppression: fx.f.dynamicSuppression || null,
+        });
+      }
+      for (const row of fx.rows || []) {
+        if (!core.isScalarRow || !core.isScalarRow(row)) continue;
+        if (row.hidden || row.readOnly) continue;
+        const caption = core.niceCaption ? core.niceCaption(fx.f, row) : (row.label || row.key);
+        const valText = core.displayValue ? core.displayValue(fx.f, row) : String(row.value ?? "");
+        inputs.push({
+          key: `${fx.f.fid}:${row.key}`,
+          fid: fx.f.fid,
+          featureName: fx.f.name,
+          paramKey: row.key,
+          label: caption,
+          value: valText,
+          changed: core.isChangedFromDefault ? !!core.isChangedFromDefault(fx.f, row) : false,
+          exposed: !!row.exposed,
+        });
+      }
+    }
+    return { inputs, suppressions };
+  }
+
   if (!cabinetIds.length) {
     return {
       ok: true,
       sourceMicroversion: read.microversion,
-      cabinets: grouped.cabinets.map(cabinetSummary),
+      cabinets: grouped.cabinets.map((cabinet) => ({ ...cabinetSummary(cabinet), ...cabinetOptions(cabinet) })),
       warnings: grouped.notes || [],
     };
   }
@@ -364,6 +440,29 @@ export async function handleSave(ctx, body) {
     const cabinet = grouped.cabinets.find((item) => item.id === id);
     const rows = featureRows(parsed);
     core.includeFor(rows, grouped, id);
+    const opt = body.options?.[id];
+    if (opt && typeof opt === "object") {
+      if (Array.isArray(opt.excludeFids) && opt.excludeFids.length) {
+        const drop = new Set(opt.excludeFids);
+        for (const fx of rows) if (drop.has(fx.f.fid)) fx.include = false;
+      }
+      if (Array.isArray(opt.exposedKeys)) {
+        const keep = new Set(opt.exposedKeys);
+        for (const fx of rows) {
+          if (!fx.include) continue;
+          for (const row of fx.rows || []) {
+            if (core.isScalarRow && core.isScalarRow(row)) row.exposed = keep.has(`${fx.f.fid}:${row.key}`);
+          }
+        }
+      }
+      if (opt.dynamicExpressions && typeof opt.dynamicExpressions === "object") {
+        for (const fx of rows) {
+          if (Object.prototype.hasOwnProperty.call(opt.dynamicExpressions, fx.f.fid)) {
+            fx.dynamicSuppressionExpr = String(opt.dynamicExpressions[fx.f.fid] ?? "");
+          }
+        }
+      }
+    }
     const shortId = newShortId();
     const shopName = String(body.names?.[id] || cabinet.name || "Cabinet").trim() || "Cabinet";
     const result = generatePreset({

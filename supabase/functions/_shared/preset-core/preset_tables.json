@@ -3441,6 +3441,14 @@
 "doorRail": {
 "t": "len",
 "v": 2.5
+},
+"flatOnBack": {
+"t": "bool",
+"v": false
+},
+"flatOverhang": {
+"t": "len",
+"v": 0.5
 }
 },
 "cabinetPanelTool": {
@@ -6604,6 +6612,14 @@
 "gapBelow": {
 "t": "bool",
 "v": false
+},
+"flatOnBack": {
+"t": "bool",
+"v": false
+},
+"flatOverhang": {
+"t": "len",
+"v": 0.5
 },
 "stylePick": {
 "t": "enum",

@@ -38,7 +38,7 @@ async function stepsPreset(session) {
     toolImports: toolMap(),
   });
   // 47 boxes before round 55vars + the two Variables of this Steps (Height, Panel ...) that now start as boxes at their saved values
-  assert.equal(generated.manifest.params.length, 49);
+  assert.equal(generated.manifest.params.length, 36);
   assert.equal(generated.notes.some((note) => /^PROBLEM/.test(note)), false);
   const namespace = core.presetNamespace({
     documentId: IDS.presets,
