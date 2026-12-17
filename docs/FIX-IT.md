@@ -16,7 +16,9 @@
 | "The preset tab didn't take the code" | Nothing changed. Read the Onshape sentence in the message. Save again after it is fixed. |
 | A feature says NOT COPIED | That feature was left out on purpose (a derived part, or something only a Part Studio can do). The cabinet can still be saved. The card keeps the note. |
 | A countertop or orphan is named and not in a cabinet | It is tied to two cabinets, or to none. It is not put in a preset. Tick it by hand in the Preset Maker page if you want it. |
-| Older tools | Someone on the shop list presses **Update presets**. Cabinets already in jobs stay as they are. |
+| "Tools are newer – update presets?" | The cabinet tools have a newer version than the presets. Someone on the shop list presses **Update presets** (about 3 to 5 Onshape calls; it writes the presets document). **Not now** leaves the presets as they are. Cabinets already in jobs stay as they are. |
+| A preset went red after an update | Press **Use previous version** on its card (no Onshape call). It goes back to the version it pointed at before, or the last one that went in without an error. Then tell Eli which preset. |
+| The panel was fixed, presets already match the tools | **Rebuild presets** rebuilds every preset with the current tools even when the version matches (about 3 to 5 calls). |
 | Supabase project is paused | Run the GitHub **Keep alive** workflow, or restore the project in the Supabase dashboard. |
 | Pages shows an old panel | `main` deploys the live site. `test` deploys `/test/` only. |
 

@@ -14,7 +14,7 @@ import {
   documentPath,
   refreshTokenBody,
 } from "./onshape-url.mjs";
-import { handleInsert, handleLibrary, handlePublish, handleRegenerate, handleSave, handleWhy } from "./presets.mjs";
+import { handleInsert, handleLibrary, handlePublish, handleRegenerate, handleRevert, handleSave, handleWhy } from "./presets.mjs";
 
 const STATE_TTL_MS = 10 * 60 * 1000;
 const VERSION_LIST_TTL_MINUTES = 60;
@@ -440,6 +440,11 @@ export async function handleRequest(request, deps) {
       const session = await requireSession(request, deps);
       const body = await readJson(request);
       return json(withCalls(deps, await handleRegenerate(makeCtx(session, deps), body)), 200, cors);
+    }
+    if (request.method === "POST" && route === "/preset/revert") {
+      const session = await requireSession(request, deps);
+      const body = await readJson(request);
+      return json(withCalls(deps, await handleRevert(makeCtx(session, deps), body)), 200, cors);
     }
     if (request.method === "POST" && route === "/preset/why") {
       const session = await requireSession(request, deps);

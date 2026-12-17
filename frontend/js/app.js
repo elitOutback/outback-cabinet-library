@@ -21,6 +21,7 @@ const state = {
   picking: null,
   callsNote: "",
   error: "",
+  toolsPrompt: null,
 };
 
 const app = document.querySelector("#app");
@@ -233,14 +234,21 @@ function renderBrowse() {
     update.className = "secondary";
     update.textContent = "Update presets";
     update.addEventListener("click", () => updatePresets(update));
-    controls.append(update);
+    const rebuild = document.createElement("button");
+    rebuild.className = "secondary";
+    rebuild.textContent = "Rebuild presets";
+    rebuild.title = "Rebuild every preset with the current tools, even when they already match (after a panel fix)";
+    rebuild.addEventListener("click", () => updatePresets(rebuild, { force: true }));
+    controls.append(update, rebuild);
   }
   const pickers = document.createElement("div");
   pickers.id = "folder-pickers";
   pickers.className = "folder-pickers";
   const cards = document.createElement("div");
   cards.id = "cards";
-  app.append(controls, pickers, cards);
+  app.append(controls);
+  if (state.canEdit && state.toolsPrompt) app.append(toolsPromptBox());
+  app.append(pickers, cards);
   if (!state.library) {
     loadLibrary(refresh);
     return;
@@ -256,10 +264,9 @@ async function loadLibrary(button) {
     state.error = "";
     state.callsNote = callsLine(state.library.calls);
     if (state.canEdit) {
-      const regen = await api.regenerate({}).catch((error) => ({ error: error.message, calls: error.payload?.calls }));
-      if (regen?.error) state.error = regen.error;
-      else if (regen?.message) state.callsNote = `${regen.message}. ${callsLine(regen.calls)}`;
-      if (!regen?.error) state.library = await api.library();
+      // only ask: the presets are rebuilt when someone presses Update presets (it writes to the presets document)
+      const check = await api.regenerate({ check: true }).catch(() => null);
+      state.toolsPrompt = check?.newer ? { toolsVersion: check.toolsVersion, count: check.count } : null;
     }
   } catch (error) {
     state.error = error.message;
@@ -269,12 +276,52 @@ async function loadLibrary(button) {
   }
 }
 
-async function updatePresets(button) {
+function toolsPromptBox() {
+  const box = document.createElement("div");
+  box.className = "note tools-prompt";
+  const text = document.createElement("div");
+  const n = state.toolsPrompt.count;
+  text.textContent = `Tools are newer (${state.toolsPrompt.toolsVersion}) – update presets? ${n} preset${n === 1 ? "" : "s"} still on older tools.`;
+  const row = document.createElement("div");
+  row.className = "row";
+  const yes = document.createElement("button");
+  yes.textContent = "Update presets";
+  yes.addEventListener("click", () => updatePresets(yes));
+  const no = document.createElement("button");
+  no.className = "secondary";
+  no.textContent = "Not now";
+  no.addEventListener("click", () => {
+    state.toolsPrompt = null;
+    render();
+  });
+  row.append(yes, no);
+  box.append(text, row);
+  return box;
+}
+
+async function revertPreset(cabinet, button) {
   button.disabled = true;
-  state.callsNote = "Updating presets…";
+  try {
+    const result = await api.revert({ presetId: cabinet.id });
+    state.callsNote = result.message || "Back on the earlier version.";
+    state.error = "";
+    state.library = await api.library();
+  } catch (error) {
+    state.error = error.message;
+  } finally {
+    button.disabled = false;
+    render();
+  }
+}
+
+async function updatePresets(button, { force = false } = {}) {
+  if (force && !confirm("Rebuild every preset with the current tools, even ones already on them? This writes the presets document (about 3 to 5 Onshape calls).")) return;
+  button.disabled = true;
+  state.callsNote = force ? "Rebuilding presets…" : "Updating presets…";
+  state.toolsPrompt = null;
   render();
   try {
-    const result = await api.regenerate({});
+    const result = await api.regenerate(force ? { force: true } : {});
     state.callsNote = `${result.message || "Presets checked."} ${callsLine(result.calls)}`;
     state.error = (result.warnings || []).join(" ");
     state.library = await api.library();
@@ -359,6 +406,14 @@ function card(cabinet) {
     publish.textContent = "Publish";
     publish.addEventListener("click", () => publishPreset(publish));
     body.append(publish);
+  }
+  if (cabinet.hasFallback && state.canEdit) {
+    const back = document.createElement("button");
+    back.className = "secondary";
+    back.textContent = "Use previous version";
+    back.title = cabinet.fallbackAt ? `Go back to the version kept on ${String(cabinet.fallbackAt).slice(0, 10)} (no Onshape call)` : "Go back to the earlier version (no Onshape call)";
+    back.addEventListener("click", () => revertPreset(cabinet, back));
+    body.append(back);
   }
   body.append(insertForm(cabinet));
   node.append(body);

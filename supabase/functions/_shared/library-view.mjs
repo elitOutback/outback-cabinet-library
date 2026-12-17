@@ -11,6 +11,14 @@ function slug(folderPath, category) {
   return `preset-${hash.toString(16)}`;
 }
 
+/** the earlier version Use previous version would bring back (the last one that went in without an error first) */
+function fallbackOf(row) {
+  const ref = row.source_ref || {};
+  if (ref.lastGood?.namespace && ref.lastGood.namespace !== row.namespace) return ref.lastGood;
+  if (ref.previous?.namespace && ref.previous.namespace !== row.namespace) return ref.previous;
+  return null;
+}
+
 function card(row) {
   const manifest = row.manifest || {};
   return {
@@ -27,6 +35,8 @@ function card(row) {
     groupNotes: row.group_notes || [],
     toolsVersionId: row.tools_version_id || "",
     problems: row.problems || [],
+    hasFallback: Boolean(fallbackOf(row)),
+    fallbackAt: fallbackOf(row)?.at || "",
   };
 }
 

@@ -76,6 +76,7 @@ export async function shopSession(extra = {}) {
     why: extra.why || "Job Settings is missing",
     failVersion: extra.failVersion || false,
     failWrite: extra.failWrite || false,
+    featureSpecs: extra.featureSpecs || null,
     packIds: [IDS.packElement, ...PACK_IDS],
     created: [],
     versionN: 0,
@@ -95,6 +96,14 @@ export async function shopSession(extra = {}) {
     fetch: mockFetch(state),
     apiCalls: [],
   };
+  if (!extra.coldBoxes) {
+    // the box list of the test tools versions is already cached (the real current tools version is in preset_tables.json)
+    for (const versionId of [IDS.toolsVersion, IDS.toolsVersionNew]) {
+      for (const element of state.toolsElements) {
+        await db.cachePut(`tool-boxes:${IDS.tools}:${versionId}:${element.id}`, versionId, { boxes: {} });
+      }
+    }
+  }
   const start = await handleRequest(request(
     `/oauth/start?return_to=${encodeURIComponent("https://elitoutback.github.io/outback-cabinet-library/")}&server=https://cad.onshape.com`,
   ), deps);
@@ -199,6 +208,10 @@ function mockFetch(state) {
       if (versionId === IDS.toolsVersion || versionId === IDS.toolsVersionNew) return jsonResponse(state.toolsElements);
       const ids = [IDS.packElement, ...state.created];
       return jsonResponse(ids.map((id) => ({ id, name: "Presets pack", microversionId: IDS.packMv, elementType: "FEATURESTUDIO" })));
+    }
+    if (path.endsWith("/featurespecs") && method === "GET") {
+      state.specReads = (state.specReads || 0) + 1;
+      return jsonResponse(state.featureSpecs || { featureSpecs: [] });
     }
     if (path.includes("/featurestudios/") && method === "POST" && !path.includes("/e/")) {
       const id = state.packIds[state.created.length + 1] || IDS.packElement;

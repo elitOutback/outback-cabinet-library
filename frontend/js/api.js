@@ -88,6 +88,9 @@ export const api = {
   regenerate(body = {}) {
     return request("/preset/regenerate", { method: "POST", body });
   },
+  revert(body) {
+    return request("/preset/revert", { method: "POST", body });
+  },
   why(body) {
     return request("/preset/why", { method: "POST", body });
   },

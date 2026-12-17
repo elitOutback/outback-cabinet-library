@@ -159,3 +159,12 @@ h3 { margin: 4px 0; font-size: 13px; }
 .folder-pickers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .folder-pickers select { width: auto; max-width: 100%; }
 .thumb svg { object-fit: contain; }
+
+.tools-prompt {
+  border-left: 3px solid #c58a00;
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+.tools-prompt .row {
+  margin-top: 6px;
+}

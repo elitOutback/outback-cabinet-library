@@ -14,7 +14,7 @@ These were run by Bubba in the cabinet-tests document. This pull request did not
 
 ## The shop generator
 
-`preset_core.js` (`747dcd3ac67167a34b136be4b367c3ac5a3566c6b30e88d1ca2a143edf976482`) and `preset_tables.json` (`1cbcace2150c1677af1132f3917424c8d49e21ab2d27cab27a1f0c0b75dcd05b`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
+`preset_core.js` (`6a8ec220e11517c2d2fc1b46738ac2ce03b9e17fa93e20c95ab2b03324f3ff61`) and `preset_tables.json` (`68412a5a9e628091914dd0a80f1a3748afe581a89558ed2e3e0eba441acd560f`) are vendored with `scripts/sync-preset-core.mjs`. The fingerprint test checks both hashes. A later copy that does not match those hashes makes Save and Insert refuse before any Onshape call.
 
 `scripts/json_to_showcode.py` is the reference converter. The panel adapter matches it on the 15-cabinet features JSON. `test/fixtures/presets/` holds that JSON, the old grouping file, the 21-cabinet merged Show code, and the plain-feature Show code. The 21-cabinet test checks that each cabinet's preset from the whole Part Studio equals the preset of that cabinet alone. Of the 15 reference cabinets, 13 match that grouping file feature for feature. Storage Console and the next cabinet also take sketch `FX4sWObroM8fu1e_1`, which the older grouping left out and the new grouper draws for both.
 
@@ -34,3 +34,11 @@ These were run by Bubba in the cabinet-tests document. This pull request did not
 ## Still for a live pass
 
 Bubba's live pass, still not run from this machine: save the odd cabinet (4 calls, or 5 with a new pack), insert it (1 call, INFO), insert again with a point and a 90° turn, save a second cabinet into the same pack, save several cabinets from one Part Studio, insert into a Part Studio with no Job Settings and read Why, and regenerate after a new tools version.
+
+## Round 78 (Dec 17 2026): tool boxes, update prompt, rebuild, previous version
+
+- Storage Console went red at Cabinet Shape: the Dec 15 tools added "Switch face" (cjSwitchFace) to Angle butt rows of Mitered corner overrides, and the Dec 10 tables did not know it, so the preset did not send it. The tables are rebuilt from the Dec 15 Feature Studio sources (offline). Boxes the saved featurespecs did not have get their defaults from the source (source_defaults.py in the Preset Maker).
+- Every preset write fills any box a tool declares and the cabinet did not set, at the tool's default (tool-boxes.mjs): list items through the core's item filling, top-level boxes in each tool call. The box list is per tools version: the library cache, else preset_tables.json when it was built from that tools version (boxesToolsVersions), else GET featurespecs once per tab (then cached).
+- Opening the panel no longer updates presets. It asks (regenerate check, no write) and shows "Tools are newer – update presets?".
+- Rebuild presets = regenerate with force (also when the tools version matches). A rebuilt preset is not packed twice next to its old copy.
+- Before a preset is rewritten, what it pointed at is kept in source_ref.previous; an insert that is not red keeps source_ref.lastGood. Use previous version swaps back (database only). No new column, no migration.

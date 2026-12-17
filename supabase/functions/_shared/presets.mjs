@@ -12,6 +12,7 @@ import core, { presetTables } from "./preset-core/preset_core.mjs";
 import { featuresToShow } from "./preset-core/showcode-from-features.mjs";
 import { thumbnailSvg } from "./preset-core/thumbnail-svg.mjs";
 import { say } from "./shop-words.mjs";
+import { fillMissingBoxes, tablesWithBoxes, toolBoxes } from "./tool-boxes.mjs";
 
 const SERIALIZATION_VERSION = "1.1.8";
 
@@ -96,6 +97,42 @@ function featureRows(parsed) {
     rows: core.buildRows(feature, presetTables),
     include: false,
   }));
+}
+
+function toolNamesOf(parsed) {
+  return [...new Set((parsed?.features || []).map((feature) => feature.fn).filter(Boolean))];
+}
+
+/**
+ * The one place a preset's code is generated (Save and Update presets both use it). The tools' box list fills every box
+ * a tool needs that the cabinet did not set: inside list items through the core, at the top of each tool call here.
+ */
+function generatePreset(options, boxes) {
+  const result = core.generate({ ...options, tables: boxes ? tablesWithBoxes(boxes) : presetTables, where: "other" });
+  if (!boxes) return result;
+  const filled = fillMissingBoxes(result.code, boxes);
+  if (filled.filled.length) {
+    result.code = filled.code;
+    result.notes = [...(result.notes || []), `Filled ${filled.filled.length} box(es) the tools ask for that this cabinet did not set, at the tool's default: ${filled.filled.join(", ")}.`];
+  }
+  return result;
+}
+
+/** What a preset row points at, kept so the shop can go back to it (the pack version it names stays in Onshape). */
+function snapshotOf(row, now) {
+  if (!row?.namespace) return null;
+  return {
+    code: row.code,
+    manifest: row.manifest,
+    feature_type: row.feature_type,
+    pack_id: row.pack_id,
+    version_id: row.version_id,
+    element_microversion: row.element_microversion,
+    namespace: row.namespace,
+    tools_version_id: row.tools_version_id,
+    default_values: row.default_values,
+    at: (now instanceof Date ? now : new Date()).toISOString(),
+  };
 }
 
 function blocking(notes) {
@@ -320,6 +357,7 @@ export async function handleSave(ctx, body) {
   const tools = await loadTools(ctx);
   const imports = buildToolImports(parsed, tools);
   if (imports.missing.length) throw new HttpError(400, say.missingTool(imports.missing[0]));
+  const { boxes } = await toolBoxes(ctx, tools, toolNamesOf(parsed));
 
   const drafts = [];
   for (const id of cabinetIds) {
@@ -328,16 +366,14 @@ export async function handleSave(ctx, body) {
     core.includeFor(rows, grouped, id);
     const shortId = newShortId();
     const shopName = String(body.names?.[id] || cabinet.name || "Cabinet").trim() || "Cabinet";
-    const result = core.generate({
+    const result = generatePreset({
       name: `Preset C${shortId}`,
       typeName: shopName,
       imports: parsed.imports,
       version: parsed.version,
       features: rows,
-      tables: presetTables,
-      where: "other",
       toolImports: imports.map,
-    });
+    }, boxes);
     if (blocking(result.notes).length) throw new HttpError(400, say.problem(result.notes));
     drafts.push({
       shortId,
@@ -522,6 +558,14 @@ export async function handleInsert(ctx, body) {
   if (body.requestId) {
     await ctx.db.cachePut(`insert-request:${String(body.requestId).slice(0, 80)}`, "once", { value: result });
   }
+  if (featureStatus !== "ERROR" && preset.source_ref?.lastGood?.namespace !== preset.namespace) {
+    // this pack version built without an error: keep it as the one to go back to (database only, no Onshape call)
+    try {
+      await ctx.db.presetUpsert({ ...preset, source_ref: { ...(preset.source_ref || {}), lastGood: snapshotOf(preset, ctx.now) } });
+    } catch {
+      // the cabinet is in; not keeping the note is not worth failing the insert
+    }
+  }
   await ctx.db.eventAdd({
     preset_id: preset.id,
     kind: "insert",
@@ -607,32 +651,45 @@ export async function handlePublish(ctx) {
   };
 }
 
-function regenerateOne(row, tools) {
+function prepareRegenerate(row, tools) {
   const sourceFeatures = Array.isArray(row.source) ? row.source : [];
   const parsed = core.parseShowCode(featuresToShow(sourceFeatures));
   const grouped = core.groupCabinets(parsed);
   const imports = buildToolImports(parsed, tools);
-  if (imports.missing.length) return { problem: `PROBLEM: ${say.missingTool(imports.missing[0])}` };
+  if (imports.missing.length) return { row, problem: `PROBLEM: ${say.missingTool(imports.missing[0])}` };
   const cabinetId = row.source_ref?.cabinetId;
   const cabinet = grouped.cabinets.find((item) => item.id === cabinetId) || grouped.cabinets[0];
-  if (!cabinet) return { problem: "PROBLEM: No Cabinet Shape was found in the saved features." };
+  if (!cabinet) return { row, problem: "PROBLEM: No Cabinet Shape was found in the saved features." };
+  return { row, parsed, grouped, imports, cabinet };
+}
+
+function regenerateOne(prep, boxes) {
+  if (prep.problem) return { problem: prep.problem };
+  const { row, parsed, grouped, imports, cabinet } = prep;
   const rows = featureRows(parsed);
   core.includeFor(rows, grouped, cabinet.id);
-  const result = core.generate({
+  const result = generatePreset({
     name: `Preset C${row.short_id}`,
     typeName: row.name,
     imports: parsed.imports,
     version: parsed.version,
     features: rows,
-    tables: presetTables,
-    where: "other",
     toolImports: imports.map,
-  });
+  }, boxes);
   const problem = blocking(result.notes)[0];
   if (problem) return { problem };
   return { result, stdVersion: stdVersionOf(parsed, result.code) };
 }
 
+/**
+ * Update presets.
+ *   { check: true }      say whether the tools are newer than the presets; writes nothing (0 calls when the tools list is cached)
+ *   {}                   rebuild the presets whose tools version is older than the current one
+ *   { force: true }      rebuild them even when the tools version already matches (after a table or panel fix)
+ *   { presetIds: [...] } only these presets (with or without force)
+ *   { dryRun: true }     list the presets, no Onshape call
+ * Before a preset is rewritten, what it pointed at is kept in source_ref.previous; Use previous version brings it back.
+ */
 export async function handleRegenerate(ctx, body) {
   if (!(await ctx.approved())) throw new HttpError(403, say.saveList);
   assertShopCore(ctx);
@@ -652,41 +709,66 @@ export async function handleRegenerate(ctx, body) {
       elements: await ctx.versionElements(ctx.toolsDocumentId(), body.toolsVersionId),
     }
     : await loadTools(ctx, { fresh: Boolean(body.fresh) });
-  const moving = rows.filter((row) => row.tools_version_id !== tools.versionId);
+  const only = Array.isArray(body.presetIds) && body.presetIds.length ? new Set(body.presetIds.map(String)) : null;
+  const picked = only ? rows.filter((row) => only.has(String(row.id)) || only.has(String(row.short_id))) : rows;
+  const older = picked.filter((row) => row.tools_version_id !== tools.versionId);
+  if (body.check) {
+    return {
+      ok: true,
+      check: true,
+      newer: older.length > 0,
+      toolsVersion: tools.name,
+      toolsVersionId: tools.versionId,
+      count: older.length,
+      presets: older.map((row) => ({ id: row.id, name: row.name })),
+    };
+  }
+  const force = Boolean(body.force);
+  const moving = force ? picked : older;
   if (!moving.length) {
     return { ok: true, updated: false, toolsVersion: tools.name, message: `Presets already match tools version ${tools.name}.` };
   }
   for (const row of moving) await ctx.db.presetUpsert({ ...row, status: "stale-tools" });
+  const prepared = moving.map((row) => prepareRegenerate(row, tools));
+  const names = [...new Set(prepared.flatMap((prep) => (prep.parsed ? toolNamesOf(prep.parsed) : [])))];
+  const { boxes, source: boxSource } = await toolBoxes(ctx, tools, names);
   const good = [];
   const held = [];
-  for (const row of moving) {
-    const made = regenerateOne(row, tools);
-    if (made.problem) held.push({ row, problem: made.problem });
-    else good.push({ row, result: made.result, stdVersion: made.stdVersion });
+  for (const prep of prepared) {
+    const made = regenerateOne(prep, boxes);
+    if (made.problem) held.push({ row: prep.row, problem: made.problem });
+    else good.push({ row: prep.row, result: made.result, stdVersion: made.stdVersion });
   }
   for (const item of held) {
     await ctx.db.presetUpsert({ ...item.row, status: "ready", problems: [item.problem] });
   }
+  const verb = force ? "Rebuilding presets with" : "Updating presets to";
   if (!good.length) {
     return {
       ok: true,
       updated: false,
       toolsVersion: tools.name,
-      message: `Updating presets to tools version ${tools.name} (${ctx.deps.apiCalls.length} calls)`,
+      message: `${verb} tools version ${tools.name} (${ctx.deps.apiCalls.length} calls)`,
       warnings: held.map((item) => `${item.row.name}: ${item.problem}`),
     };
   }
+  const movingIds = new Set(good.map((item) => item.row.id));
   const workspaceId = await ctx.workspaceId(ctx.presetsDocumentId());
   const slices = [];
   const queue = [...good];
   const stdVersion = good[0].stdVersion || stdVersionOf(null, good[0].result.code);
   let pack = await ctx.db.packForTools(tools.versionId, stdVersion, ctx.packSize());
   while (queue.length) {
-    const room = pack ? ctx.packSize() - Number(pack.preset_count || 0) : 0;
-    if (!pack || room <= 0) pack = await createPack(ctx, tools, workspaceId, stdVersion);
-    const open = ctx.packSize() - Number(pack.preset_count || 0);
-    const slice = queue.splice(0, open);
-    const existing = (await ctx.db.presetsInPack(pack.id)).filter((row) => row.tools_version_id === tools.versionId);
+    // presets being rebuilt are not kept from their old copy in the same pack (one feature type may be defined only once)
+    const existing = pack
+      ? (await ctx.db.presetsInPack(pack.id)).filter((row) => row.tools_version_id === tools.versionId && !movingIds.has(row.id))
+      : [];
+    const room = pack ? ctx.packSize() - existing.length : 0;
+    if (!pack || room <= 0) {
+      pack = await createPack(ctx, tools, workspaceId, stdVersion);
+      existing.length = 0;
+    }
+    const slice = queue.splice(0, ctx.packSize() - existing.length);
     await writePack(ctx, pack, workspaceId, [...existing.map((row) => row.code), ...slice.map((item) => item.result.code)]);
     pack = { ...pack, preset_count: existing.length + slice.length };
     slices.push({ pack, slice });
@@ -696,7 +778,7 @@ export async function handleRegenerate(ctx, body) {
     published = await publishVersion(
       ctx,
       workspaceId,
-      versionName(ctx.session.name || ctx.session.email || "shop", ["tools update"], ctx.now),
+      versionName(ctx.session.name || ctx.session.email || "shop", [force ? "rebuild" : "tools update"], ctx.now),
     );
   } catch {
     return { ok: false, message: say.unpublished, warnings: held.map((item) => item.problem) };
@@ -711,6 +793,7 @@ export async function handleRegenerate(ctx, body) {
       microversion,
     });
     for (const item of slice.slice) {
+      const ref = item.row.source_ref || {};
       const saved = await ctx.db.presetUpsert({
         ...item.row,
         code: item.result.code,
@@ -724,19 +807,51 @@ export async function handleRegenerate(ctx, body) {
         status: "ready",
         problems: [],
         default_values: defaultsFrom(item.result.manifest),
+        source_ref: { ...ref, previous: snapshotOf(item.row, ctx.now) || ref.previous || null },
       });
       updated.push(saved);
     }
     await ctx.db.packUpdate({ ...slice.pack, preset_count: slice.pack.preset_count, current_microversion: microversion });
   }
-  await ctx.db.eventAdd({ kind: "regen", status: "ready", message: tools.versionId, calls: ctx.deps.apiCalls.length, target: null });
+  await ctx.db.eventAdd({ kind: force ? "rebuild" : "regen", status: "ready", message: tools.versionId, calls: ctx.deps.apiCalls.length, target: null });
   return {
     ok: true,
     updated: true,
     toolsVersion: tools.name,
-    message: `Updating presets to tools version ${tools.name} (${ctx.deps.apiCalls.length} calls)`,
+    boxes: boxSource,
+    message: `${verb} tools version ${tools.name} (${ctx.deps.apiCalls.length} calls)`,
     presets: updated.map((row) => ({ id: row.id, name: row.name, featureType: row.feature_type })),
     warnings: held.map((item) => `${item.row.name}: ${item.problem}`),
     versionId: published.versionId,
   };
+}
+
+/** Use previous version: put a preset back on the pack version it pointed at before (the last one that went in without an error
+ * when there is one). Database only, no Onshape call. */
+export async function handleRevert(ctx, body) {
+  if (!(await ctx.approved())) throw new HttpError(403, say.saveList);
+  const preset = await ctx.db.presetGet(body.presetId || body.shortId || "");
+  if (!preset) throw new HttpError(404, say.noPreset);
+  const ref = preset.source_ref || {};
+  const back = ref.lastGood?.namespace && ref.lastGood.namespace !== preset.namespace ? ref.lastGood : ref.previous;
+  if (!back?.namespace || back.namespace === preset.namespace) throw new HttpError(400, "No earlier version of this preset is kept.");
+  const saved = await ctx.db.presetUpsert({
+    ...preset,
+    code: back.code ?? preset.code,
+    manifest: back.manifest ?? preset.manifest,
+    feature_type: back.feature_type ?? preset.feature_type,
+    pack_id: back.pack_id ?? preset.pack_id,
+    version_id: back.version_id,
+    element_microversion: back.element_microversion,
+    namespace: back.namespace,
+    tools_version_id: back.tools_version_id ?? preset.tools_version_id,
+    default_values: back.default_values ?? preset.default_values,
+    status: "ready",
+    problems: [],
+    source_ref: { ...ref, previous: snapshotOf(preset, ctx.now) },
+  });
+  const when = back.at ? ` from ${String(back.at).slice(0, 10)}` : "";
+  const message = `${preset.name} is back on its earlier version${when}. Update presets will offer the newer tools again.`;
+  await ctx.db.eventAdd({ preset_id: preset.id, kind: "revert", status: "ready", message, calls: ctx.deps.apiCalls.length, target: null });
+  return { ok: true, message, preset: { id: saved?.id || preset.id, name: preset.name } };
 }
