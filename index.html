@@ -3,28 +3,178 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Outback Cabinet Library</title>
-    <meta name="panel-build" content="r79-2026-12-17" />
+    <title>Outback Preset Maker</title>
+    <meta name="panel-build" content="v2.5" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header>
-      <div class="brand">
+    <header class="topbar">
+      <div class="brand-lockup">
         <div class="mark">OC</div>
         <div>
-          <h1>Cabinet Library</h1>
-          <p>Outback Customs</p>
+          <strong>Outback Preset Maker <span class="ver-badge" title="Preset Maker version">v2.5</span></strong>
+          <em>Turns a Part Studio cabinet into a reusable Onshape preset tool</em>
         </div>
       </div>
-      <div id="user-slot"></div>
+      <div class="topbar-right">
+        <span id="calls-badge" class="calls-badge" title="Onshape API calls used in this panel session">API calls: 0</span>
+        <div id="user-slot"></div>
+      </div>
     </header>
+
     <div id="banner" class="banner" hidden></div>
-    <nav class="tabs">
-      <button type="button" data-tab="browse" class="active">Browse</button>
-      <button type="button" data-tab="save">Save</button>
-    </nav>
-    <main id="app"></main>
+
+    <div class="wrap">
+      <div class="mode-tabs">
+        <button type="button" id="tabMake" class="mode-tab active">Make a new preset</button>
+        <button type="button" id="tabUpdate" class="mode-tab">Update an existing preset</button>
+      </div>
+
+      <div id="makePane">
+        <div id="studioStatus" class="card studio-card small"></div>
+
+        <details class="opt-box">
+          <summary>How to use it</summary>
+          <ol class="small howto-list">
+            <li>Open the Part Studio that holds your cabinet(s) in Onshape.</li>
+            <li>Click the <b>&#8942;</b> menu next to the Part Studio tab &rarr; <b>Show code</b>. Select all, copy.</li>
+            <li>Paste the Show code in box 1 below and click <b>Read Show code</b>. The panel reads the open Part Studio&rsquo;s feature data once (<b>1 API call</b> total for every cabinet in the studio) and merges any dynamic suppression rules by feature ID.</li>
+            <li>Pick a cabinet, check the preset name, and tick which features to keep and which values should be <b>Adjustable</b>.</li>
+            <li>Click <b>Make the preset</b> (<b>0 calls</b>), copy the FeatureScript, and paste it into a new Feature Studio tab. Switch to the next cabinet in the dropdown to make more presets from the same 1 call.</li>
+          </ol>
+        </details>
+
+        <h2>1. Paste the Show code</h2>
+        <textarea id="src" rows="7" placeholder="Paste the Part Studio's Show code here"></textarea>
+        <div class="bar">
+          <button type="button" id="btnReadCode">Read Show code</button>
+          <span id="readInfo" class="small dim"></span>
+        </div>
+        <div id="makeHint"></div>
+
+        <div id="step2" style="display:none">
+          <details class="opt-box" id="dynImportBox">
+            <summary>Part Studio feature data (dynamic suppression merge)</summary>
+            <div class="small dim" style="margin:6px 0">
+              Show code keeps all sketch ties but writes dynamic suppression as <code>if (true)</code> / <code>if (false)</code>.
+              Inside Onshape, the panel pulls the open Part Studio&rsquo;s feature data once (<b>1 API call</b> for all cabinets) and fills in only the missing dynamic suppression expressions by feature ID.
+              You can also paste Part Studio features JSON or an existing preset here when working offline.
+            </div>
+            <textarea id="dynSrc" rows="4" placeholder="Auto-filled from the open Part Studio, or paste features JSON / previous preset code here..."></textarea>
+            <div class="bar">
+              <button type="button" class="secondary" id="btnPullStudio">Pull from open Part Studio (1 call)</button>
+              <button type="button" class="secondary" id="btnImportDyn">Apply pasted JSON</button>
+              <span id="dynImportInfo" class="small dim"></span>
+            </div>
+          </details>
+
+          <h2>2. Name it and pick what to keep</h2>
+          <div class="card dim small" id="whereNote">
+            Where the preset can be saved is worked out from the pasted code: tools named like <i>d&lt;document&gt;::v&lt;version&gt;</i> come from a saved version of Custom Cabinet Tool, so the preset imports that same version and can be saved in any document; otherwise it uses the tools in the Custom Cabinet Tool document.
+          </div>
+          <div class="card" id="cabPick" style="display:none">
+            <div class="bar">
+              <b>Pick a cabinet:</b>
+              <select id="cabSel"></select>
+              <span class="dim small" id="cabInfo"></span>
+            </div>
+            <div id="cabWarn"></div>
+          </div>
+          <div class="card">
+            <div class="bar">
+              <label for="pname"><b>Preset name:</b></label>
+              <input type="text" id="pname" value="New Cabinet" size="30" />
+              <span class="dim small">(shown in the feature list)</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="bar small">
+              Quick tick Adjustable:
+              <button type="button" class="tiny" data-quick="width">Width</button>
+              <button type="button" class="tiny" data-quick="height">Height</button>
+              <button type="button" class="tiny" data-quick="depth">Depth</button>
+              <button type="button" class="tiny" data-quick="whd">W / H / D</button>
+              <button type="button" class="tiny" data-quick="none">Clear all</button>
+            </div>
+            <div class="bar small" style="margin-top:8px">
+              Filter: <input type="text" id="flt" size="18" placeholder="Search values..." />
+              <label class="dim"><input type="checkbox" id="showall" /> Show all values</label>
+            </div>
+            <div id="tools" style="margin-top:10px"></div>
+            <div id="details"></div>
+          </div>
+
+          <h2>3. Get the preset</h2>
+          <div class="bar">
+            <button type="button" id="btnMake"><b>Make the preset</b> <span class="btn-sub">(0 calls)</span></button>
+            <button type="button" class="secondary" id="btnCopyOut">Copy</button>
+            <button type="button" class="secondary" id="btnDlOut">Download .fs</button>
+            <span id="copyInfo" class="small dim"></span>
+          </div>
+          <div id="notes"></div>
+          <textarea id="out" rows="18" readonly placeholder="Generated FeatureScript will appear here..."></textarea>
+        </div>
+      </div>
+
+      <div id="updatePane" style="display:none">
+        <div class="card small">
+          <b>Update an existing preset</b>
+          <div class="dim" style="margin-top:4px">
+            Checking an old preset against the current cabinet tools and generating updated FeatureScript costs <b>0 API calls</b>.
+            If you also want to pull missing dynamic suppression expressions from the open Part Studio, that uses the studio&rsquo;s <b>1 API call</b> (or <b>0 calls</b> if already pulled in this session).
+          </div>
+        </div>
+
+        <h2>1. Paste the existing preset code</h2>
+        <textarea id="updSrc" rows="8" placeholder="Paste the existing preset's Feature Studio code here"></textarea>
+        <details class="opt-box">
+          <summary>Optional: paste original Part Studio Show code (to restore left-out features)</summary>
+          <textarea id="updOrigSrc" rows="4" placeholder="Paste the original Part Studio Show code here (optional)..."></textarea>
+        </details>
+        <div class="bar">
+          <button type="button" id="btnReadPreset">Read preset code <span class="btn-sub">(0 calls)</span></button>
+          <button type="button" class="secondary" id="btnUpdPullStudio" style="display:none">Pull dynamic suppression from open Part Studio (1 call)</button>
+          <span id="updReadInfo" class="small dim"></span>
+        </div>
+
+        <div id="updStep2" style="display:none">
+          <h2>2. Review out-of-date check and adjust settings</h2>
+          <div id="updAudit"></div>
+          <div id="updOrigNote" class="card dim small"></div>
+          <div class="card">
+            <div class="bar">
+              <label for="updName"><b>Preset name:</b></label>
+              <input type="text" id="updName" value="" size="30" />
+              <span class="dim small">(shown in the feature list)</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="bar small">
+              Search a value: <input type="text" id="updFlt" size="18" />
+              <label class="dim"><input type="checkbox" id="updOnlyNew" /> Only new / out-of-date settings</label>
+              <label class="dim"><input type="checkbox" id="updShowAll" /> Show all values (including tool defaults)</label>
+            </div>
+            <h3>Features in this preset</h3>
+            <div id="updFeatures"></div>
+          </div>
+
+          <h2>3. Get the updated preset</h2>
+          <div class="bar">
+            <button type="button" id="btnDoUpdate"><b>Update the preset</b> <span class="btn-sub">(0 calls)</span></button>
+            <button type="button" class="secondary" id="btnCopyUpd">Copy</button>
+            <button type="button" class="secondary" id="btnDlUpd">Download .fs</button>
+            <span id="updCopyInfo" class="small dim"></span>
+          </div>
+          <div id="updSummary"></div>
+          <div id="updNotes"></div>
+          <textarea id="updOut" rows="18" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
     <script src="./config.js"></script>
+    <script src="./js/preset-maker-core.js"></script>
+    <script src="./js/preset-maker-tables.js"></script>
     <script type="module" src="./js/app.js"></script>
   </body>
 </html>
