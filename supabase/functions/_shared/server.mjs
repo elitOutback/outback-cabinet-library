@@ -302,6 +302,30 @@ function withCalls(deps, body) {
   return { ...body, calls: Array.isArray(deps.apiCalls) ? deps.apiCalls.length : 0 };
 }
 
+
+const SAFE_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+async function handlePartStudioFeatures(ctx, body) {
+  const documentId = String(body?.documentId || "").trim();
+  const workspaceId = String(body?.workspaceId || "").trim();
+  const elementId = String(body?.elementId || "").trim();
+  const wvm = String(body?.workspaceOrVersion || "w").trim();
+  if (!SAFE_ID.test(documentId) || !SAFE_ID.test(workspaceId) || !SAFE_ID.test(elementId)) {
+    throw new HttpError(400, "documentId, workspaceId, and elementId are required.");
+  }
+  if (!["w", "v", "m"].includes(wvm)) {
+    throw new HttpError(400, "workspaceOrVersion must be w, v, or m.");
+  }
+  const payload = await ctx.onshapeJson(
+    `/partstudios/d/${documentId}/${wvm}/${workspaceId}/e/${elementId}/features?rollbackBarIndex=-1&noSketchGeometry=false`,
+  );
+  return {
+    features: Array.isArray(payload?.features) ? payload.features : [],
+    sourceMicroversion: payload?.sourceMicroversion || null,
+    serializationVersion: payload?.serializationVersion || null,
+  };
+}
+
 function makeCtx(session, deps) {
   return {
     session,
@@ -445,6 +469,11 @@ export async function handleRequest(request, deps) {
       const session = await requireSession(request, deps);
       const body = await readJson(request);
       return json(withCalls(deps, await handleRevert(makeCtx(session, deps), body)), 200, cors);
+    }
+    if (request.method === "POST" && route === "/partstudio/features") {
+      const session = await requireSession(request, deps);
+      const body = await readJson(request);
+      return json(withCalls(deps, await handlePartStudioFeatures(makeCtx(session, deps), body)), 200, cors);
     }
     if (request.method === "POST" && route === "/preset/why") {
       const session = await requireSession(request, deps);

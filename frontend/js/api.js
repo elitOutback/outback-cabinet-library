@@ -91,6 +91,9 @@ export const api = {
   revert(body) {
     return request("/preset/revert", { method: "POST", body });
   },
+  partStudioFeatures(body) {
+    return request("/partstudio/features", { method: "POST", body });
+  },
   why(body) {
     return request("/preset/why", { method: "POST", body });
   },
