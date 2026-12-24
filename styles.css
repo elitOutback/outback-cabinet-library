@@ -251,3 +251,10 @@ details.opt-box summary { cursor: pointer; font-weight: 600; color: var(--ink); 
   .overrides .ov.ov-dim { grid-template-columns: 1fr; }
   .overrides .adj { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+.ties-card { background: #fff9ea; border: 2px solid #e6b84c; }
+.ties-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 10px; color: #5c3900; }
+.tie-row { display: grid; grid-template-columns: 1fr minmax(220px, 320px); gap: 8px 14px; align-items: center; padding: 9px 10px; border-radius: 8px; background: #fff; border: 1px solid #efd89b; margin-top: 8px; }
+.tie-ask { font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+.tie-input input[type="text"] { width: 100%; box-sizing: border-box; font-size: 13px; padding: 6px 9px; border: 1px solid #d4b054; border-radius: 7px; }
+@media (max-width: 640px) { .tie-row { grid-template-columns: 1fr; } }

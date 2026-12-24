@@ -22,6 +22,7 @@ let FX = [];
 let GROUP = null;
 let NAMEEDITED = false;
 let LAST = "";
+let TIE_NAMES = {};
 let U = null;
 let NOOPCACHE = {};
 
@@ -620,6 +621,44 @@ function renderDetails() {
 
   document.getElementById("tools").innerHTML = h || '<div class="dim">No features found.</div>';
   document.getElementById("details").innerHTML = "";
+  renderOutsideTies();
+}
+
+function renderOutsideTies() {
+  const box = document.getElementById("outsideTiesBox");
+  if (!box || !PresetCore.outsideTies) return;
+  const ot = PresetCore.outsideTies(FX, TABLES);
+  if (!ot.ties.length) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "";
+  let h = '<div class="ties-head"><b>Outside ties &mdash; name the pick boxes (' + ot.ties.length + ')</b>'
+    + '<span class="small dim">These tie to objects outside this preset. Each becomes a pick box on the preset in Onshape.</span></div>';
+  ot.ties.forEach((t) => {
+    const val = TIE_NAMES[t.key] != null ? TIE_NAMES[t.key] : "";
+    const askTxt = t.kindTitle + (t.detail ? " (" + t.detail + ")" : "");
+    const reqBadge = t.required
+      ? '<span class="badge badge-new">Required pick</span>'
+      : '<span class="badge badge-kind">Optional pick</span>';
+    h += '<div class="tie-row">'
+      + '<div class="tie-meta">'
+      + '<div class="tie-ask"><b>Asks for: ' + esc(askTxt) + '</b>' + reqBadge + '</div>'
+      + '<div class="small">Tied to: <b>' + esc(t.tiedFeatures.join(", ")) + '</b>'
+      + (t.fromFeatures.length ? ' <span class="dim">&middot; from ' + esc(t.fromFeatures.join(", ")) + '</span>' : '')
+      + '</div></div>'
+      + '<div class="tie-input">'
+      + '<input type="text" class="tie-name-in" data-tie-key="' + esc(t.key) + '" value="' + esc(val) + '" placeholder="e.g. Water Heater Cutout Reference" />'
+      + '<div class="small dim">Blank uses: ' + esc(t.defaultLabel) + '</div>'
+      + '</div></div>';
+  });
+  box.innerHTML = h;
+  box.querySelectorAll(".tie-name-in").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      TIE_NAMES[inp.getAttribute("data-tie-key")] = inp.value;
+    });
+  });
 }
 
 function setItemExp(i, j, k, v) { const r = FX[i].rows[j].itemRows[k]; r.expose = v; if (v && r.keep === false) r.keep = true; renderDetails(); }
@@ -679,7 +718,7 @@ function make() {
   if (!P) return;
   const autoV = PresetCore.autoVariables(FX);
   const name = document.getElementById("pname").value || "Preset";
-  const res = PresetCore.generate({ name, typeName: name, imports: P.imports, version: P.version, features: FX, tables: TABLES, where: "auto" });
+  const res = PresetCore.generate({ name, typeName: name, imports: P.imports, version: P.version, features: FX, tables: TABLES, where: "auto", outsideTieNames: TIE_NAMES });
   if (autoV.length) res.notes.unshift("Kept automatically because a tool reads it: " + autoV.join(", ") + ".");
   LAST = res.code;
   document.getElementById("out").value = res.code;

@@ -5327,6 +5327,315 @@ function plainPick(el, ok, all, subOf) {
   if (!refs.length) return { kind: 'none', text: el, refs: [] };
   return { kind: refs.every(function (r) { return ok.indexOf(r) >= 0; }) ? 'inner' : 'outside', text: el, refs: refs };
 }
+// ---------- v2.6: DXF to Origin transform carry-over & outside ties ----------
+function v26GuessMap(skF) {
+  var g = {};
+  if (!skF || !skF.sketch || !skF.sketch.guessDecls) return g;
+  skF.sketch.guessDecls.forEach(function (gd) {
+    var re = /"([^"]+)"\s*:\s*\[([^\]]+)\]/g, m;
+    while ((m = re.exec(gd.text || '')) !== null) g[m[1]] = m[2].split(',').map(Number);
+  });
+  return g;
+}
+function v26GuessPt(g, entId) {
+  if (!entId) return null;
+  var m = /^(.+)\.(start|end)$/.exec(entId);
+  if (m) {
+    var v = g[m[1]];
+    if (!v || v.length < 6) return null;
+    var t = m[2] === 'start' ? v[4] : v[5];
+    return [v[0] + v[2] * t, v[1] + v[3] * t];
+  }
+  var p = g[entId];
+  return (p && p.length === 2) ? [p[0], p[1]] : null;
+}
+function v26SkEntFromQ(qText) {
+  var dec = pickText(qText);
+  var m = /sketchEntityIdS([0-9a-f]+)(?:\.([0-9a-f]+))?\$([^"\s]+)/.exec(dec);
+  if (!m) return null;
+  var l1 = parseInt(m[1], 16), l2 = m[2] ? parseInt(m[2], 16) : 0;
+  var b = m[3], id1 = b.slice(0, l1), id2 = l2 ? b.slice(l1, l1 + l2) : '';
+  return id2 ? (id1 + '.' + id2) : id1;
+}
+function findDxfToOriginFor(skF, allFeatures) {
+  if (!skF || !skF.sketchLike || !allFeatures || !allFeatures.length) return null;
+  var skIdx = -1;
+  for (var i = 0; i < allFeatures.length; i++) if (allFeatures[i].fid === skF.fid) { skIdx = i; break; }
+  if (skIdx < 0) return null;
+  var df = null;
+  for (var j = skIdx + 1; j < allFeatures.length; j++) {
+    var cand = allFeatures[j];
+    if (!cand || cand.suppressed || cand.fn !== 'cabinetDxfToOrigin') continue;
+    var dxfE = (cand.entries || []).filter(function (e) { return e.key === 'dxf'; })[0];
+    if (!dxfE) continue;
+    var dxfInl = inlineQueries(dxfE.value || '', cand.qdefs);
+    if (dxfInl.indexOf(skF.fid) >= 0 || pickText(dxfInl).indexOf(skF.fid) >= 0) { df = cand; break; }
+  }
+  if (!df) return null;
+  var em = {};
+  (df.entries || []).forEach(function (e) { em[e.key] = inlineQueries(e.value || '', df.qdefs); });
+  var originPoint = em.originPoint || '';
+  if (!originPoint || /^qUnion\(\[\s*\]\)$/.test(originPoint.trim())) return null;
+  var alignToRef = String(em.alignToRef || '').trim() === 'true';
+  var squareUp = String(em.squareUp || '').trim() === 'true';
+  var squareEdge = em.squareEdge || '';
+  var squareToY = /\.Y\b/.test(em.squareTo || '');
+  var angDeg = null;
+  if (alignToRef) {
+    var g1 = v26GuessMap(skF);
+    var origEnt = v26SkEntFromQ(originPoint);
+    var origPt = v26GuessPt(g1, origEnt);
+    if (origPt) {
+      var angles = [];
+      for (var k = skIdx + 1; k < allFeatures.length; k++) {
+        var sf = allFeatures[k];
+        if (!sf || !sf.sketchLike || sf.fid === skF.fid || !sf.sketch || !sf.sketch.body) continue;
+        var gf = v26GuessMap(sf);
+        var re = /skConstraint\([^;]+ConstraintType\.COINCIDENT[^;]+\);/g, cm;
+        while ((cm = re.exec(sf.sketch.body)) !== null) {
+          var txt = cm[0];
+          var locM = /"local(?:First|Second)"\s*:\s*"([^"]+)"/.exec(txt);
+          var extM = /"external(?:First|Second)"\s*:\s*qUnion\(\[([^\]]+)\]\)/.exec(txt);
+          if (!locM || !extM) continue;
+          var qv = (sf.qdefs || {})[extM[1].trim()];
+          if (!qv || (qv.indexOf(skF.fid) < 0 && pickText(qv).indexOf(skF.fid) < 0)) continue;
+          var entKey = v26SkEntFromQ(qv);
+          var lp = v26GuessPt(gf, locM[1]);
+          var sp = v26GuessPt(g1, entKey);
+          if (lp && sp) {
+            var du = sp[0] - origPt[0], dv = sp[1] - origPt[1];
+            var r1 = Math.hypot(du, dv), r2 = Math.hypot(lp[0], lp[1]);
+            if (r1 > 0.01 && Math.abs(r1 - r2) < 0.005) {
+              var a = Math.atan2(lp[1], lp[0]) - Math.atan2(dv, du);
+              while (a > Math.PI) a -= 2 * Math.PI;
+              while (a <= -Math.PI) a += 2 * Math.PI;
+              angles.push(a * 180 / Math.PI);
+            }
+          }
+        }
+      }
+      if (angles.length) {
+        angles.sort(function (a, b) { return a - b; });
+        var med = angles[Math.floor(angles.length / 2)];
+        var nearestInt = Math.round(med);
+        angDeg = Math.abs(med - nearestInt) < 1e-4 ? nearestInt : Number(med.toFixed(6));
+      }
+    }
+  }
+  return { df: df, originPoint: originPoint, alignToRef: alignToRef, squareUp: squareUp, squareEdge: squareEdge, squareToY: squareToY, angDeg: angDeg };
+}
+function emitDxfToOriginLines(skF, info) {
+  var fid = skF.fid, dfid = info.df.idText || info.df.fid;
+  var out = [];
+  out.push('        // ' + info.df.name + ' (keeps ' + skF.name + ' in its Part Studio position)');
+  out.push('        {');
+  out.push('            const dxfBodies = qSketchFilter(qCreatedBy(id + ' + jsq(fid) + ', EntityType.BODY), SketchObject.YES);');
+  out.push('            if (!isQueryEmpty(context, dxfBodies) && !isQueryEmpty(context, ' + info.originPoint + '))');
+  out.push('            {');
+  out.push('                const dxfOrigin = evVertexPoint(context, { "vertex" : ' + info.originPoint + ' });');
+  out.push('                var dxfT = transform(-dxfOrigin);');
+  if (info.alignToRef && info.angDeg != null && Math.abs(info.angDeg) > 1e-6) {
+    out.push('                var dxfN = vector(0, 0, 1);');
+    out.push('                try silent { dxfN = evOwnerSketchPlane(context, { "entity" : qNthElement(qCreatedBy(id + ' + jsq(fid) + ', EntityType.EDGE), 0) }).normal; }');
+    out.push('                dxfT = rotationAround(line(vector(0, 0, 0) * meter, dxfN), ' + info.angDeg + ' * degree) * dxfT;');
+  } else if (info.squareUp && info.squareEdge && !/^qUnion\(\[\s*\]\)$/.test(info.squareEdge.trim())) {
+    out.push('                if (!isQueryEmpty(context, ' + info.squareEdge + '))');
+    out.push('                {');
+    out.push('                    const dxfLn = evLine(context, { "edge" : ' + info.squareEdge + ' });');
+    out.push('                    var dxfN = vector(0, 0, 1);');
+    out.push('                    try silent { dxfN = evOwnerSketchPlane(context, { "entity" : ' + info.squareEdge + ' }).normal; }');
+    out.push('                    var dxfD = dxfLn.direction - dxfN * dot(dxfLn.direction, dxfN);');
+    out.push('                    const dxfAxis = ' + (info.squareToY ? 'vector(0, 1, 0)' : 'vector(1, 0, 0)') + ';');
+    out.push('                    var dxfAx = dxfAxis - dxfN * dot(dxfAxis, dxfN);');
+    out.push('                    if (norm(dxfD) >= 1e-6 && norm(dxfAx) >= 1e-6)');
+    out.push('                    {');
+    out.push('                        dxfD = normalize(dxfD); dxfAx = normalize(dxfAx);');
+    out.push('                        var dxfAng = atan2(dot(cross(dxfD, dxfAx), dxfN), dot(dxfD, dxfAx));');
+    out.push('                        if (dxfAng > 90 * degree) dxfAng = dxfAng - 180 * degree;');
+    out.push('                        else if (dxfAng < -90 * degree) dxfAng = dxfAng + 180 * degree;');
+    out.push('                        dxfT = rotationAround(line(vector(0, 0, 0) * meter, dxfN), dxfAng) * dxfT;');
+    out.push('                    }');
+    out.push('                }');
+  }
+  out.push('                opTransform(context, id + ' + jsq(dfid) + ', { "bodies" : dxfBodies, "transform" : dxfT });');
+  out.push('            }');
+  out.push('        }');
+  return out;
+}
+function inferOutsideEntityKind(qText, callee, paramKey, entries) {
+  if (callee === 'cPoint' && paramKey === 'entities') {
+    var detail = 'point along edge';
+    (entries || []).forEach(function (e) { if (e.key === 'parameter' && /\b0\.5\b/.test(String(e.value || ''))) detail = 'midpoint used'; });
+    return { kind: 'EDGE', kindLabel: 'edge', filter: 'EntityType.EDGE', detail: detail };
+  }
+  var dec = pickText(qText);
+  if (/qCoEdge\s*\(|derivedFromEdges/.test(dec)) return { kind: 'EDGE', kindLabel: 'edge', filter: 'EntityType.EDGE', detail: '' };
+  var m = /EntityType(?:\.|S\d+\$)(VERTEX|EDGE|FACE|BODY)/.exec(dec);
+  var t = m ? m[1] : '';
+  if (t === 'VERTEX') return { kind: 'VERTEX', kindLabel: 'point', filter: 'EntityType.VERTEX', detail: '' };
+  if (t === 'EDGE') return { kind: 'EDGE', kindLabel: 'edge', filter: 'EntityType.EDGE', detail: '' };
+  if (t === 'FACE') return { kind: 'FACE', kindLabel: 'face', filter: 'EntityType.FACE', detail: '' };
+  if (t === 'BODY') return { kind: 'BODY', kindLabel: 'part', filter: 'EntityType.BODY', detail: '' };
+  return { kind: 'ANY', kindLabel: 'point, edge, or face', filter: '', detail: '' };
+}
+function outsideTies(FX, tables) {
+  var all = FX || [];
+  var inc = all.filter(function (x) { return x.include && x.f.fn !== 'cabinetJobSettings' && (!x.f.sketchLike || canRedraw(x.f)); });
+  var allFids = all.map(function (x) { return x.f.fid; });
+  var nameByFid = {};
+  all.forEach(function (x) { nameByFid[x.f.fid] = x.f.name; });
+  var subOf = {};
+  all.forEach(function (x) { (x.f.subs || []).forEach(function walk(sg) { subOf[sg.fid] = x.f.fid; (sg.subs || []).forEach(walk); }); });
+  var shapeFx = inc.filter(function (x) { return x.f.fn === 'cabinetShape'; })[0] || null;
+  var skipSkFids = {};
+  if (shapeFx) {
+    var sz = sizeDrivenSketches(inc, shapeFx, tables);
+    if (sz && sz.sketches) Object.keys(sz.sketches).forEach(function (k) { skipSkFids[k] = true; });
+    if (sz && sz.planFid) skipSkFids[sz.planFid] = true;
+    if (sz && sz.profFid) skipSkFids[sz.profFid] = true;
+  }
+  function downstreamNames(fid, fromIdx) {
+    var out = [];
+    for (var j = fromIdx + 1; j < inc.length; j++) {
+      var cf = inc[j].f;
+      if (cf.sketchLike) continue;
+      var hit = false;
+      (cf.entries || []).forEach(function (e) {
+        var inl = inlineQueries(e.value || '', cf.qdefs);
+        if (inl.indexOf(fid) >= 0 || pickText(inl).indexOf(fid) >= 0) hit = true;
+      });
+      if (hit && out.indexOf(cf.name) < 0) out.push(cf.name);
+    }
+    return out;
+  }
+  var ties = [], byKey = {};
+  function addTie(rawEl, r, ek, tiedList, required, maxOne, sourceKind) {
+    var normKey = rawEl.replace(/\s+/g, '');
+    var fromNames = [];
+    (r.refs || []).forEach(function (rf) {
+      var nm = nameByFid[rf] || rf;
+      if (fromNames.indexOf(nm) < 0) fromNames.push(nm);
+    });
+    if (byKey[normKey]) {
+      var ex = byKey[normKey];
+      tiedList.forEach(function (tn) { if (ex.tiedFeatures.indexOf(tn) < 0) ex.tiedFeatures.push(tn); });
+      fromNames.forEach(function (fn) { if (ex.fromFeatures.indexOf(fn) < 0) ex.fromFeatures.push(fn); });
+      if (required) ex.required = true;
+      if (!maxOne) ex.maxOne = false;
+      if (ek.detail && !ex.detail) ex.detail = ek.detail;
+      return ex;
+    }
+    var idx = ties.length + 1;
+    var capKind = ek.kindLabel.charAt(0).toUpperCase() + ek.kindLabel.slice(1);
+    var fromTxt = fromNames.length ? (' from ' + fromNames.join(', ')) : '';
+    var defLabel = 'Outside ' + ek.kindLabel + ' reference' + (idx > 1 ? (' ' + idx) : '') + (fromTxt ? ' (' + fromTxt.trim() + ')' : '');
+    var t = {
+      key: normKey,
+      paramName: 'extTie_' + idx,
+      kind: ek.kind,
+      kindLabel: ek.kindLabel,
+      kindTitle: capKind,
+      filter: ek.filter,
+      detail: ek.detail || '',
+      fromFeatures: fromNames,
+      tiedFeatures: tiedList.slice(),
+      required: !!required,
+      maxOne: !!maxOne,
+      sourceKind: sourceKind,
+      defaultLabel: defLabel
+    };
+    ties.push(t);
+    byKey[normKey] = t;
+    return t;
+  }
+  inc.forEach(function (fx, fi) {
+    var f = fx.f;
+    var okFids = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]);
+    inc.slice(0, fi).forEach(function (y) { (y.f.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) okFids.push(sg.fid); }); });
+    if (f.sketchLike) {
+      var ds = downstreamNames(f.fid, fi);
+      var tied = [f.name].concat(ds);
+      (f.subs || []).forEach(function (sg) {
+        if (!sg.callee || sg.sketchLike || sg.fn === 'mateConnector') return;
+        (sg.entries || []).forEach(function (e) {
+          var v = inlineQueries(e.value || '', sg.qdefs), c = classify(v, {});
+          if (c.kind !== 'query') return;
+          var els = queryElements(c.inl), keep = [], out = [];
+          els.forEach(function (el) {
+            var r = plainPick(el, okFids, allFids, subOf);
+            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+          });
+          out.forEach(function (o) {
+            var ek = inferOutsideEntityKind(o.el, sg.fn, e.key, sg.entries);
+            addTie(o.el, o.r, ek, tied, !keep.length, true, 'sketchSub');
+          });
+        });
+        okFids.push(sg.fid);
+      });
+      if (!skipSkFids[f.fid] && f.sketch && f.sketch.body) {
+        var calls = sizeCallsOf(f.sketch.body);
+        calls.forEach(function (c) {
+          if (c.fn !== 'skConstraint') return;
+          var mp = (c.args[2] || '').trim();
+          if (!/"external(?:First|Second|Entity1|Entity2)"/.test(mp)) return;
+          parseMapEntries(mp.slice(1, -1)).forEach(function (e) {
+            if (!/^external(?:First|Second|Entity1|Entity2)$/.test(e.key || '')) return;
+            var inl = inlineQueries(e.value || '', f.qdefs);
+            queryElements(inl).forEach(function (el) {
+              var r = plainPick(el, okFids, allFids, subOf);
+              if (r.kind === 'outside') {
+                var ek = inferOutsideEntityKind(el, 'skConstraint', e.key, null);
+                addTie(el, r, ek, tied, false, true, 'sketchConstraint');
+              }
+            });
+          });
+        });
+      }
+      return;
+    }
+    if (f.isStd && f.fn !== 'assignVariable') {
+      if (!plainCopyable(f).ok) return;
+      function scanPlain(g) {
+        (g.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) scanPlain(sg); });
+        (g.entries || []).forEach(function (e) {
+          var v = inlineQueries(e.value || '', g.qdefs), c = classify(v, {});
+          if (c.kind !== 'query') return;
+          var els = queryElements(c.inl), keep = [], out = [];
+          els.forEach(function (el) {
+            var r = plainPick(el, okFids, allFids, subOf);
+            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+          });
+          out.forEach(function (o) {
+            var ek = inferOutsideEntityKind(o.el, g.fn, e.key, g.entries);
+            addTie(o.el, o.r, ek, [f.name], !keep.length, g.fn === 'cPoint', 'plain');
+          });
+        });
+      }
+      scanPlain(f);
+      return;
+    }
+    if (f.isCustom) {
+      (f.subs || []).forEach(function (sg) {
+        if (!sg.callee || sg.sketchLike) return;
+        (sg.entries || []).forEach(function (e) {
+          var v = inlineQueries(e.value || '', sg.qdefs), c = classify(v, {});
+          if (c.kind !== 'query') return;
+          var els = queryElements(c.inl), keep = [], out = [];
+          els.forEach(function (el) {
+            var r = plainPick(el, okFids, allFids, subOf);
+            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+          });
+          out.forEach(function (o) {
+            var ek = inferOutsideEntityKind(o.el, sg.fn, e.key, sg.entries);
+            addTie(o.el, o.r, ek, [f.name], !keep.length, sg.fn === 'cPoint', 'customSub');
+          });
+        });
+      });
+    }
+  });
+  return { ties: ties, byKey: byKey };
+}
+
 function generate(opts) {
   // opts: { name, version, imports:[{ns,path,version,raw}], features:[{f, rows, include}], tables }
   var notes = [];
@@ -5364,7 +5673,7 @@ function generate(opts) {
   });
   var includedFids = inc.map(function (x) { return x.f.fid; });
   // round 55plain: a ticked tool's own sub-features are made again with it, so a pick of one is a pick made inside the preset
-  if (!legacy) inc.forEach(function (x) { if (x.f.isCustom) (x.f.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) includedFids.push(sg.fid); }); });
+  if (!legacy) inc.forEach(function (x) { if (x.f.isCustom || x.f.sketchLike) (x.f.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike && !(x.f.sketchLike && sg.fn === 'mateConnector')) includedFids.push(sg.fid); }); });
   var allFids = opts.features.map(function (x) { return x.f.fid; });
   inc.forEach(function (x) { if (!shapeFx && x.f.fn === 'cabinetShape') shapeFx = x; });
   // round 54: Job Settings in the preset (ticked by default) brings the room; Cabinet Shape builds only with a room, and a room plate picked in
@@ -5889,6 +6198,25 @@ function generate(opts) {
   // round 55plain: a plain Onshape feature, copied as it was (see plainPick above)
   var subOf = {};
   opts.features.forEach(function (x) { (x.f.subs || []).forEach(function walk(sg) { subOf[sg.fid] = x.f.fid; (sg.subs || []).forEach(walk); }); });
+  var extTies = !legacy ? outsideTies(opts.features, tables) : { ties: [], byKey: {} };
+  var extTieNames = (opts && opts.outsideTieNames) || {};
+  function declareOutsideTie(tie) {
+    var rawName = extTieNames[tie.key];
+    var label = (typeof rawName === 'string' && rawName.trim()) ? rawName.trim() : tie.defaultLabel;
+    if (!tie._declared) {
+      var annParts = ['"Name" : ' + jsq(label)];
+      if (tie.filter) annParts.push('"Filter" : ' + tie.filter);
+      if (tie.maxOne) annParts.push('"MaxNumberOfPicks" : 1');
+      params.push('annotation { ' + annParts.join(', ') + ' }', 'definition.' + tie.paramName + ' is Query;');
+      pcount++;
+      if (tie.required) {
+        guards.push('if (isQueryEmpty(context, definition.' + tie.paramName + '))',
+          '    throw regenError(' + jsq('Pick "' + label + '" (' + tie.kindLabel + ' for ' + tie.tiedFeatures.join(', ') + ').') + ', ["' + tie.paramName + '"]);');
+      }
+      tie._declared = true;
+    }
+    return 'definition.' + tie.paramName;
+  }
   function innerPlaneOf(planeInl, fi) { // round 55plain: a sketch plane picked on a part made by an earlier step of the preset -> { expr, from }
     var okF = inc.slice(0, fi).map(function (y) { return y.f.fid; }), els = queryElements(planeInl), from = [];
     if (!els.length) return null;
@@ -5982,6 +6310,11 @@ function generate(opts) {
     var okFids = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]), lines = [], outside = [];
     var knownEnums = Object.keys(tables && tables.enums || {}), badNames = [], adjusted = [], defaulted = [];
     lines = plainCallLines(f, okFids, P, function (g, e, out, keep) {
+      if (!legacy) {
+        var tieRefs = [];
+        out.forEach(function (r) { var t = extTies.byKey[r.text.replace(/\s+/g, '')]; if (t) { var ref = declareOutsideTie(t); if (tieRefs.indexOf(ref) < 0) tieRefs.push(ref); } });
+        if (tieRefs.length) { outside.push(e.key); return tieRefs.length === 1 ? tieRefs[0] : ('qUnion([' + tieRefs.join(', ') + '])'); }
+      }
       var bn = (P + (g === f ? '' : 'sub' + g.fid.replace(/[^A-Za-z0-9]/g, '') + '_') + e.key).replace(/[^A-Za-z0-9_]/g, '_');
       var gone = [];
       out.forEach(function (r) { r.refs.forEach(function (rf) { var nm = (opts.features.filter(function (y) { return y.f.fid === rf; })[0] || { f: { name: rf } }).f.name; if (okFids.indexOf(rf) < 0 && gone.indexOf(nm) < 0) gone.push(nm); }); });
@@ -6119,7 +6452,7 @@ function generate(opts) {
         pcount++;
         notes.push(f.name + ': it is the side profile Cabinet Shape cuts the cabinet with. To use your own, draw it touching the plan at an end and pick its closed region in the "your own side profile" box. With the same steps as the saved one the profile picks move onto your lines in the same order; with a different number of lines it is used as you drew it (its upright lines that face the front are the step faces, front-most first; a toe kick or notch is left as it is).' + (planBoxName ? ' Draw your own plan outline too (or set the size variables) so the plan and the profile are the same width.' : ''));
       }
-      if (!planeOptional) guards.push('if (isQueryEmpty(context, definition.' + skp + '))', '    throw regenError(' + jsq(f.name + ': pick the plane to draw it on first.') + ', ["' + skp + '"]);');
+      if (!planeOptional) { var gPlanCond = (!legacy && planBoxName && szPlanX && szPlanX.f.fid === f.fid) ? (' && isQueryEmpty(context, definition.' + planBoxName + ')') : ''; guards.push('if (isQueryEmpty(context, definition.' + skp + ')' + gPlanCond + ')', '    throw regenError(' + jsq(f.name + ': pick the plane to draw it on first.') + ', ["' + skp + '"]);'); }
       sketchPlaneParamOf[f.fid] = skp;
       pcount++;
       if (planeKey && !mcLines && !planeVarByText[planeKey]) planeVarByText[planeKey] = { expr: planeExpr, name: f.name };
@@ -6155,6 +6488,25 @@ function generate(opts) {
               bl.push('        if (isQueryEmpty(context, ' + planeExpr + '))', '            throw regenError(' + jsq(f.name + ': could not find the cabinet face to draw it on. Pick a face or plane in "' + f.name + ' - plane to draw it on".') + ', ["' + skp + '"]);');
             }
           }
+        }
+      }
+      var skSubs = (!legacy ? (f.subs || []) : []).filter(function (sg) { return sg.callee && !sg.sketchLike && sg.fn !== 'mateConnector'; });
+      if (skSubs.length) {
+        var okSk = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]);
+        inc.slice(0, fi).forEach(function (y) { (y.f.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) okSk.push(sg.fid); }); });
+        var subBadSk = [], subLinesSk = [];
+        skSubs.forEach(function (sg) {
+          subLinesSk = subLinesSk.concat(plainCallLines(sg, okSk, P, function (g, e, out) {
+            var reps = [];
+            out.forEach(function (r) { var t = extTies.byKey[r.text.replace(/\s+/g, '')]; reps.push(t ? declareOutsideTie(t) : r.text); });
+            return reps.length === 1 ? reps[0] : ('qUnion([' + reps.join(', ') + '])');
+          }, subBadSk));
+          okSk.push(sg.fid);
+        });
+        if (!subBadSk.length && subLinesSk.length) {
+          plainUsed = true;
+          subLinesSk.forEach(function (l) { bl.push('        ' + l); });
+          notes.push(f.name + ': kept ' + skSubs.map(function (sg) { return sg.name || sg.fn; }).join(', ') + ' sub-feature(s) inside the preset.');
         }
       }
       bl.push('        {');
@@ -6238,6 +6590,28 @@ function generate(opts) {
       }
       if (!legacy) skBody = rectanglesAsLines(skBody, notes, f.name);
       if (!legacy && !szSk && !(szPlanX && szPlanX.f.fid === f.fid)) {
+        if (!(szProfX && szProfX.f.fid === f.fid) && skBody.indexOf('skConstraint') >= 0) {
+          var extCalls = sizeCallsOf(skBody), extOut = '', extAt = 0, extChanged = false;
+          extCalls.forEach(function (c) {
+            if (c.fn !== 'skConstraint') return;
+            var mp = (c.args[2] || '').trim();
+            if (!/"external(?:First|Second|Entity1|Entity2)"/.test(mp)) return;
+            var ents = parseMapEntries(mp.slice(1, -1)), cChanged = false;
+            var newEnts = ents.map(function (e) {
+              if (!/^external(?:First|Second|Entity1|Entity2)$/.test(e.key || '')) return e.key ? (jsq(e.key) + ' : ' + e.value) : e.value;
+              var inl = inlineQueries(e.value || '', f.qdefs);
+              var els = queryElements(inl), nels = [], eChanged = false;
+              els.forEach(function (el) {
+                var t = extTies.byKey[el.replace(/\s+/g, '')];
+                if (t) { nels.push(declareOutsideTie(t)); eChanged = true; } else nels.push(el);
+              });
+              if (eChanged) { cChanged = true; return jsq(e.key) + ' : ' + (nels.length === 1 ? nels[0] : ('qUnion([' + nels.join(', ') + '])')); }
+              return jsq(e.key) + ' : ' + e.value;
+            });
+            if (cChanged) { extOut += skBody.slice(extAt, c.s) + 'skConstraint(' + c.args[0] + ', ' + c.args[1] + ', { ' + newEnts.join(', ') + ' });'; extAt = c.e; extChanged = true; }
+          });
+          if (extChanged) skBody = extOut + skBody.slice(extAt);
+        }
         var planOwnG = planBoxName ? ('!isQueryEmpty(context, definition.' + planBoxName + ')') : 'false';
         var upgG = upgradeSecondarySketchConstraints(skBody, fnName, planeExpr, inc.slice(0, fi).map(function (y) { return y.f; }), szPlanX ? szPlanX.f.fid : null, planOwnG);
         skBody = upgG.body;
@@ -6255,6 +6629,14 @@ function generate(opts) {
         else notes.unshift('PROBLEM: the sketch "' + f.name + '" has ' + gm.noCoords.length + ' line / point / circle(s) with no position in the code (' + nc + '). Their positions were in a solver starting guess that is not in the pasted text, so the preset would draw them collapsed and the sketch would have no closed shape. Paste the complete Show code (all of it, top to bottom) and make the preset again.');
       }
       bl.push('        }');
+      if (!legacy) {
+        var dxfInfo = findDxfToOriginFor(f, opts.features.map(function (x) { return x.f; }));
+        if (dxfInfo) {
+          plainUsed = true;
+          emitDxfToOriginLines(f, dxfInfo).forEach(function (l) { bl.push(l); });
+          notes.push(f.name + ': moved in place with ' + dxfInfo.df.name + (dxfInfo.angDeg != null ? (' (turned ' + dxfInfo.angDeg + ' deg)') : '') + ' so constraints to it land in the right place.');
+        }
+      }
       var skGates = null;
       if (!legacy && !(szPlanX && szPlanX.f.fid === f.fid) && !(szProfX && szProfX.f.fid === f.fid) && !profBoxOf[f.fid]) {
         var gateList = [], allCheckbox = true;
@@ -6402,7 +6784,7 @@ function generate(opts) {
           });
           notes.push(f.name + ' / ' + row.key + ': the line pick (' + names.join(', ') + ') is found in the sketch the preset draws again, by the sketch id and the line name (its wireOp step first), and the saved pick is kept as a second way.');
           pre.push('var ' + ev + ' = qUnion([' + parts.join(', ') + ']);');
-          if (shapeMove) { shapeMove.keys.push(row.key); shapeMove.vars[row.key] = ev; }
+          if (shapeMove && (!szPlanX || qs.inn.every(function (x) { var d = decodeSketchLinePick(pickText(x)); return d && d.fid === szPlanX.f.fid; }))) { shapeMove.keys.push(row.key); shapeMove.vars[row.key] = ev; }
           if (row.key === 'faces') pre.push('if (isQueryEmpty(context, ' + ev + '))', '    throw regenError(' + jsq(f.name + ': the front line (the "faces" pick) was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ', []);');
           else pre.push('if (isQueryEmpty(context, ' + ev + '))', '    reportFeatureWarning(context, id, ' + jsq(f.name + ': the "' + row.key + '" pick was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ');');
           val = ev;
@@ -6627,8 +7009,9 @@ function generate(opts) {
     var ownSubs = (f.subs || []).filter(function (sg) { return sg.callee && !sg.sketchLike; });
     if (ownSubs.length && f.isCustom && !legacy) {
       var subBad = [], okS = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]);
+      inc.slice(0, fi).forEach(function (y) { (y.f.subs || []).forEach(function (sg2) { if (sg2.callee && !sg2.sketchLike) okS.push(sg2.fid); }); });
       var subLines = [];
-      ownSubs.forEach(function (sg) { subLines = subLines.concat(plainCallLines(sg, okS, P, function (g, e, out) { notes.push(f.name + ': its own ' + (sg.name || 'sub-feature') + ' picks something not in this preset (' + e.key + '); it is made with the pick as it was and may find nothing.'); return null; }, subBad)); });
+      ownSubs.forEach(function (sg) { subLines = subLines.concat(plainCallLines(sg, okS, P, function (g, e, out) { var reps = []; out.forEach(function (r) { var t = extTies.byKey[r.text.replace(/\s+/g, '')]; if (t) reps.push(declareOutsideTie(t)); }); if (reps.length) return reps.length === 1 ? reps[0] : ('qUnion([' + reps.join(', ') + '])'); notes.push(f.name + ': its own ' + (sg.name || 'sub-feature') + ' picks something not in this preset (' + e.key + '); it is made with the pick as it was and may find nothing.'); return null; }, subBad)); okS.push(sg.fid); });
       if (!subBad.length) { pre = pre.concat(subLines); plainUsed = true; notes.push(f.name + ': its own ' + ownSubs.map(function (sg) { return sg.name || sg.fid; }).join(', ') + ' (made inside it in the Part Studio) ' + (ownSubs.length > 1 ? 'are' : 'is') + ' made again right before it, as ' + (ownSubs.length > 1 ? 'they were' : 'it was') + '.'); }
       else notes.push(f.name + ': its own ' + ownSubs.map(function (sg) { return sg.name || sg.fid; }).join(', ') + ' could not be copied (' + subBad.join(', ') + ' is only in the Part Studio); its picks of ' + (ownSubs.length > 1 ? 'them' : 'it') + ' become boxes.');
     }
@@ -7123,7 +7506,7 @@ function generate(opts) {
     code.push('        }');
     code.push('        else');
     code.push('        {');
-    code.push('            definition.' + PS.refPlane + ' = qNothing();');
+    code.push('            definition.' + PS.refPlane + ' = ' + (hiddenSaved.indexOf(PS.refPlane) >= 0 ? 'qNothing()' : ('definition.' + PS.planBox)) + ';');
     if (PS.canPlace) code.push('            definition.planTarget = qNothing();', '            definition.planAngle = 0 * degree;', '            definition.planMirror = false;');
     code.push('        }');
     if (PS.hasProf) {
@@ -9243,7 +9626,7 @@ function updatePreset(U, opts) {
   };
 }
 
-var api = { sizeDrivenSketches: sizeDrivenSketches, isPresetCode: isPresetCode, parsePresetCode: parsePresetCode, updatePreset: updatePreset, sketchDimCanTick: sketchDimCanTick, sketchDimRows: sketchDimRows, showCond: showCond, markOffByToggle: markOffByToggle, decodeSketchCurves: decodeSketchCurves, vsCircleOf3: vsCircleOf3, vsArcMid: vsArcMid, sketchTieList: sketchTieList, solveVariableSketches: solveVariableSketches, plainCopyable: plainCopyable, plainPick: plainPick, PLAIN_NEVER: PLAIN_NEVER, groupCabinets: groupCabinets, includeFor: includeFor, defaultInclude: defaultInclude, packPresets: packPresets, readManifests: readManifests, splitPresetCode: splitPresetCode, presetManifest: presetManifest, manifestComment: manifestComment, readManifest: readManifest, apiParameters: apiParameters, apiFeatureBody: apiFeatureBody, presetNamespace: presetNamespace, enumsOf: enumsOf, stripMirror: stripMirror, autoVariables: autoVariables, sizeEntities: sizeEntities, planSizeVars: planSizeVars, profileSegmentPlan, sizedSketchBody: sizedSketchBody, levelsOf: levelsOf, decodeSketchEntityPick: decodeSketchEntityPick, planeNameOf: planeNameOf, mateConnectorCall: mateConnectorCall, completeItems: completeItems, decodeSketchLinePick: decodeSketchLinePick, readSavedString: readSavedString, sketchGeometry: sketchGeometry, collectGuessDecls: collectGuessDecls, keepSolverGuess: keepSolverGuess, isPartStudioBound: isPartStudioBound, rewritePartStudioExpr: rewritePartStudioExpr, exprUndefinedNames: exprUndefinedNames, unsafeCallValue: unsafeCallValue, checkNeededPicks: checkNeededPicks, sketchHasClosedShape: sketchHasClosedShape, parseShowCode: parseShowCode, cleanFeatureName: cleanFeatureName, isScalarRow: isScalarRow, isChangedFromDefault: isChangedFromDefault, isListed: isListed, valueNice: valueNice, niceCaption: niceCaption, defaultFromSpec: defaultFromSpec, displayValue: displayValue, overrideCaption: overrideCaption, buildRows: buildRows, queryStatus: queryStatus, arrayStatus: arrayStatus, isExposed: isExposed, generate: generate, classify: classify, quantityOf: quantityOf,
+var api = { outsideTies: outsideTies, findDxfToOriginFor: findDxfToOriginFor, sizeDrivenSketches: sizeDrivenSketches, isPresetCode: isPresetCode, parsePresetCode: parsePresetCode, updatePreset: updatePreset, sketchDimCanTick: sketchDimCanTick, sketchDimRows: sketchDimRows, showCond: showCond, markOffByToggle: markOffByToggle, decodeSketchCurves: decodeSketchCurves, vsCircleOf3: vsCircleOf3, vsArcMid: vsArcMid, sketchTieList: sketchTieList, solveVariableSketches: solveVariableSketches, plainCopyable: plainCopyable, plainPick: plainPick, PLAIN_NEVER: PLAIN_NEVER, groupCabinets: groupCabinets, includeFor: includeFor, defaultInclude: defaultInclude, packPresets: packPresets, readManifests: readManifests, splitPresetCode: splitPresetCode, presetManifest: presetManifest, manifestComment: manifestComment, readManifest: readManifest, apiParameters: apiParameters, apiFeatureBody: apiFeatureBody, presetNamespace: presetNamespace, enumsOf: enumsOf, stripMirror: stripMirror, autoVariables: autoVariables, sizeEntities: sizeEntities, planSizeVars: planSizeVars, profileSegmentPlan, sizedSketchBody: sizedSketchBody, levelsOf: levelsOf, decodeSketchEntityPick: decodeSketchEntityPick, planeNameOf: planeNameOf, mateConnectorCall: mateConnectorCall, completeItems: completeItems, decodeSketchLinePick: decodeSketchLinePick, readSavedString: readSavedString, sketchGeometry: sketchGeometry, collectGuessDecls: collectGuessDecls, keepSolverGuess: keepSolverGuess, isPartStudioBound: isPartStudioBound, rewritePartStudioExpr: rewritePartStudioExpr, exprUndefinedNames: exprUndefinedNames, unsafeCallValue: unsafeCallValue, checkNeededPicks: checkNeededPicks, sketchHasClosedShape: sketchHasClosedShape, parseShowCode: parseShowCode, cleanFeatureName: cleanFeatureName, isScalarRow: isScalarRow, isChangedFromDefault: isChangedFromDefault, isListed: isListed, valueNice: valueNice, niceCaption: niceCaption, defaultFromSpec: defaultFromSpec, displayValue: displayValue, overrideCaption: overrideCaption, buildRows: buildRows, queryStatus: queryStatus, arrayStatus: arrayStatus, isExposed: isExposed, generate: generate, classify: classify, quantityOf: quantityOf,
             pickText: pickText, canRedraw: canRedraw, undefinedNames: undefinedNames, stripSolverGuess: stripSolverGuess, splitTop: splitTop, parseMapEntries: parseMapEntries, matchClose: matchClose, camel: camel, pascal: pascal, DEFAULT_FILTER: DEFAULT_FILTER };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PresetCore = api;
 })(typeof window !== 'undefined' ? window : this);
