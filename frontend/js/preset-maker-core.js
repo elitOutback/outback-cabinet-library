@@ -3862,12 +3862,39 @@ var FS_MOVE = [
  "    var ownFront = -1;",
  "    if (!isQueryEmpty(context, ownFaces))",
  "    {",
+ "        const firstFace = qNthElement(ownFaces, 0);",
  "        for (var i = 0; i < size(lo); i += 1)",
  "        {",
- "            if (evDistance(context, { \"side0\" : lo[i].m3, \"side1\" : ownFaces }).distance < 1e-4 * meter)",
+ "            if (evDistance(context, { \"side0\" : lo[i].m3, \"side1\" : firstFace }).distance < 1e-4 * meter)",
  "            {",
  "                ownFront = i;",
  "                break;",
+ "            }",
+ "        }",
+ "        if (ownFront < 0)",
+ "        {",
+ "            for (var i = 0; i < size(lo); i += 1)",
+ "            {",
+ "                if (evDistance(context, { \"side0\" : lo[i].m3, \"side1\" : ownFaces }).distance < 1e-4 * meter)",
+ "                {",
+ "                    ownFront = i;",
+ "                    break;",
+ "                }",
+ "            }",
+ "        }",
+ "        if (ownFront < 0)",
+ "        {",
+ "            var savedFront = try(getVariable(context, \"presetOwnFrontEdge\"));",
+ "            if (savedFront is Query && !isQueryEmpty(context, savedFront))",
+ "            {",
+ "                for (var i = 0; i < size(lo); i += 1)",
+ "                {",
+ "                    if (evDistance(context, { \"side0\" : lo[i].m3, \"side1\" : savedFront }).distance < 1e-4 * meter)",
+ "                    {",
+ "                        ownFront = i;",
+ "                        break;",
+ "                    }",
+ "                }",
  "            }",
  "        }",
  "        if (ownFront < 0)",
@@ -3934,19 +3961,26 @@ var FS_MOVE = [
  "    try",
  "    {",
  "        const m = FN_match(context, own, user, frontPick, ownFaces);",
+ "        FN_savePlanXform(context, own, m);",
  "        for (var key in keys(roles))",
  "        {",
  "            const rq = roles[key];",
  "            if (!(rq is Query) || isQueryEmpty(context, rq))",
  "                continue;",
  "            var got = [];",
- "            for (var i = 0; i < size(m.lo); i += 1)",
+ "            var usedIdx = makeArray(size(m.lu), false);",
+ "            for (var pe in evaluateQuery(context, rq))",
  "            {",
- "                if (m.res[i] < 0)",
- "                    continue;",
- "                if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : rq }).distance > 1e-4 * meter)",
- "                    continue;",
- "                got = append(got, m.lu[m.res[i]].q);",
+ "                for (var i = 0; i < size(m.lo); i += 1)",
+ "                {",
+ "                    if (m.res[i] < 0 || usedIdx[m.res[i]])",
+ "                        continue;",
+ "                    if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : pe }).distance > 1e-4 * meter)",
+ "                        continue;",
+ "                    got = append(got, m.lu[m.res[i]].q);",
+ "                    usedIdx[m.res[i]] = true;",
+ "                    break;",
+ "                }",
  "            }",
  "            if (size(got) == 0)",
  "            {",
@@ -4052,6 +4086,126 @@ var FS_MOVE = [
  "        throw regenError(\"The mitered corner overrides could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
  "    }",
  "    return out;",
+ "}",
+ "",
+ "// Line scribes name sides of the preset's own plan sketch. With a plan outline picked, move each scribe's edges onto the matching side(s) of the picked outline.",
+ "function FN_moveScribes(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, items is array) returns array",
+ "{",
+ "    if (!userPlan || size(items) == 0)",
+ "        return items;",
+ "    var out = [];",
+ "    try",
+ "    {",
+ "        const m = FN_match(context, own, user, frontPick, ownFaces);",
+ "        var dropped = 0;",
+ "        for (var ls in items)",
+ "        {",
+ "            var moved = ls;",
+ "            if (ls.edges is Query && !isQueryEmpty(context, ls.edges))",
+ "            {",
+ "                var got = [];",
+ "                var usedIdx = makeArray(size(m.lu), false);",
+ "                for (var pe in evaluateQuery(context, ls.edges))",
+ "                {",
+ "                    for (var i = 0; i < size(m.lo); i += 1)",
+ "                    {",
+ "                        if (m.res[i] < 0 || usedIdx[m.res[i]])",
+ "                            continue;",
+ "                        if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : pe }).distance > 1e-4 * meter)",
+ "                            continue;",
+ "                        got = append(got, m.lu[m.res[i]].q);",
+ "                        usedIdx[m.res[i]] = true;",
+ "                        break;",
+ "                    }",
+ "                }",
+ "                if (size(got) == 0)",
+ "                {",
+ "                    for (var j = 0; j < size(m.lu); j += 1)",
+ "                    {",
+ "                        if (evDistance(context, { \"side0\" : m.lu[j].m3, \"side1\" : ls.edges }).distance < 1e-4 * meter)",
+ "                            got = append(got, m.lu[j].q);",
+ "                    }",
+ "                }",
+ "                if (size(got) == 0)",
+ "                {",
+ "                    dropped += 1;",
+ "                    continue;",
+ "                }",
+ "                moved.edges = qUnion(got);",
+ "            }",
+ "            out = append(out, moved);",
+ "        }",
+ "        if (dropped > 0)",
+ "            FN_note(context, dropped ~ \" line scribe(s) found no matching side on the plan outline you picked and were left out.\");",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(\"The line scribes could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
+ "    }",
+ "    return out;",
+ "}",
+ "",
+ "// Save the rigid 3D transform from the preset's own plan outline to the user's picked outline so secondary sketches on cabinet faces move and rotate with the cabinet.",
+ "function FN_savePlanXform(context is Context, own is Query, m is map)",
+ "{",
+ "    try silent",
+ "    {",
+ "        const oi = m.ownFront >= 0 ? m.ownFront : 0;",
+ "        if (oi >= size(m.lo))",
+ "            return;",
+ "        const ui = m.res[oi];",
+ "        if (ui < 0 || ui >= size(m.lu))",
+ "            return;",
+ "        const sO = m.lo[oi];",
+ "        const sU = m.lu[ui];",
+ "        const dxO = sO.b[0] - sO.a[0];",
+ "        const dyO = sO.b[1] - sO.a[1];",
+ "        const lO = max(sqrt(dxO * dxO + dyO * dyO), 1e-12);",
+ "        const dxU = sU.b[0] - sU.a[0];",
+ "        const dyU = sU.b[1] - sU.a[1];",
+ "        const lU = max(sqrt(dxU * dxU + dyU * dyU), 1e-12);",
+ "        const uOx = dxO / lO;",
+ "        const uOy = dyO / lO;",
+ "        const uUx = dxU / lU;",
+ "        const uUy = dyU / lU;",
+ "        const cs = uOx * uUx + uOy * uUy;",
+ "        const sn = uOx * uUy - uOy * uUx;",
+ "        const ang = atan2(sn, cs);",
+ "        const plO = evPlane(context, { \"face\" : qNthElement(own, 0) });",
+ "        const rot = rotationAround(line(vector(0, 0, 0) * meter, plO.normal), ang);",
+ "        const t = sU.m3 - rot.linear * sO.m3;",
+ "        if (abs(ang) < 1e-6 * radian && norm(t) < 1e-6 * meter)",
+ "            return;",
+ "        const xf = transform(rot.linear, t);",
+ "        setVariable(context, \"presetPlanXform\", { \"xform\" : xf, \"planN\" : plO.normal });",
+ "    }",
+ "}",
+ "",
+ "// For a secondary sketch drawn on a cabinet face with saved 2D coordinates, build a sketch Plane on that face whose origin and axes moved/rotated with the user's plan.",
+ "function FN_movedSketchPlane(context is Context, faceQ is Query)",
+ "{",
+ "    var info;",
+ "    try silent { info = getVariable(context, \"presetPlanXform\"); }",
+ "    if (!(info is map) || !(info.xform is Transform))",
+ "        return undefined;",
+ "    try silent",
+ "    {",
+ "        const f0 = qNthElement(faceQ, 0);",
+ "        if (isQueryEmpty(context, f0))",
+ "            return undefined;",
+ "        const plNow = evPlane(context, { \"face\" : f0 });",
+ "        const xf = info.xform;",
+ "        const invT = inverse(xf);",
+ "        const origN = normalize(invT.linear * plNow.normal);",
+ "        const origPt = invT * plNow.origin;",
+ "        const origOrigin = dot(origPt, origN) * origN;",
+ "        const newOrigin = xf * origOrigin;",
+ "        const snapOrigin = newOrigin + dot(plNow.origin - newOrigin, plNow.normal) * plNow.normal;",
+ "        const isHoriz = abs(dot(plNow.normal, info.planN)) > 0.999;",
+ "        const newX = isHoriz ? normalize(xf.linear * plNow.x) : plNow.x;",
+ "        return plane(snapOrigin, plNow.normal, newX);",
+ "    }",
+ "    return undefined;",
  "}"
 ];
 var FS_OPENEDGE = [
@@ -4838,6 +4992,8 @@ var FS_MCMOVED = [
  "                useOwnFront = lo0[(ei + 1) % size(lo0)].q;",
  "        }",
  "    }",
+ "    if (!isQueryEmpty(context, useOwnFront))",
+ "        try silent { setVariable(context, \"presetOwnFrontEdge\", useOwnFront); }",
  "    var m;",
  "    try",
  "    {",
@@ -4964,7 +5120,7 @@ var FS_MOVE_EXTEND = [
 var FS_USERSIZES = [
  "// round 54k_j: sizes measured from the sketches you drew. Plan only: width along the front line (or X), depth across it (or Y). Side profile:",
  "// depth and height from it (width from the plan when it is yours too). A size box you made adjustable still wins.",
- "function FN_userSizes(context is Context, over is map, planBox is Query, profBox is Query, front is Query) returns map",
+ "function FN_userSizes(context is Context, over is map, planBox is Query, profBox is Query, front is Query, frontAlongY is boolean) returns map",
  "{",
  "    var out = {};",
  "    var pl = undefined;",
@@ -4998,19 +5154,33 @@ var FS_USERSIZES = [
  "    else if (!isQueryEmpty(context, planBox))",
  "    {",
  "        var ax = vector(1, 0, 0);",
+ "        var frontPicked = false;",
  "        try silent",
  "        {",
  "            const ln = evLine(context, { \"edge\" : qNthElement(front, 0) });",
  "            var d = ln.direction - dot(ln.direction, vector(0, 0, 1)) * vector(0, 0, 1);",
  "            if (norm(d) > 1e-6)",
+ "            {",
  "                ax = normalize(d);",
+ "                frontPicked = true;",
+ "            }",
  "        }",
  "        try silent",
  "        {",
  "            const cs = coordSystem(vector(0, 0, 0) * meter, ax, vector(0, 0, 1));",
  "            const pb = evBox3d(context, { \"topology\" : planBox, \"cSys\" : cs });",
- "            out[\"width\"] = pb.maxCorner[0] - pb.minCorner[0];",
- "            out[\"depth\"] = pb.maxCorner[1] - pb.minCorner[1];",
+ "            const ax0 = pb.maxCorner[0] - pb.minCorner[0];",
+ "            const ax1 = pb.maxCorner[1] - pb.minCorner[1];",
+ "            if (frontPicked && frontAlongY)",
+ "            {",
+ "                out[\"depth\"] = ax0;",
+ "                out[\"width\"] = ax1;",
+ "            }",
+ "            else",
+ "            {",
+ "                out[\"width\"] = ax0;",
+ "                out[\"depth\"] = ax1;",
+ "            }",
  "        }",
  "    }",
  "    for (var k in keys(over))",
@@ -5463,6 +5633,9 @@ function emitDxfToOriginLines(skF, info) {
   return out;
 }
 function inferOutsideEntityKind(qText, callee, paramKey, entries) {
+  if ((callee === 'moveFace' && paramKey === 'limitQuery') || /^(startBoundEntity|endBoundEntity|upToEntity)$/.test(paramKey || '')) {
+    return { kind: 'UPTO', kindLabel: 'up-to target', filter: 'EntityType.VERTEX || EntityType.EDGE || EntityType.FACE || BodyType.MATE_CONNECTOR', detail: 'up-to reference' };
+  }
   if (callee === 'cPoint' && paramKey === 'entities') {
     var detail = 'point along edge';
     (entries || []).forEach(function (e) { if (e.key === 'parameter' && /\b0\.5\b/.test(String(e.value || ''))) detail = 'midpoint used'; });
@@ -5488,11 +5661,22 @@ function outsideTies(FX, tables) {
   all.forEach(function (x) { (x.f.subs || []).forEach(function walk(sg) { subOf[sg.fid] = x.f.fid; (sg.subs || []).forEach(walk); }); });
   var shapeFx = inc.filter(function (x) { return x.f.fn === 'cabinetShape'; })[0] || null;
   var skipSkFids = {};
+  var planFid = null, profFid = null;
   if (shapeFx) {
     var sz = sizeDrivenSketches(inc, shapeFx, tables);
-    if (sz && sz.sketches) Object.keys(sz.sketches).forEach(function (k) { skipSkFids[k] = true; });
-    if (sz && sz.planFid) skipSkFids[sz.planFid] = true;
-    if (sz && sz.profFid) skipSkFids[sz.profFid] = true;
+    if (sz) {
+      Object.keys(sz).forEach(function (k) {
+        if (k === 'sketches' || k === 'planFid' || k === 'profFid') return;
+        skipSkFids[k] = true;
+        if (!planFid) planFid = k;
+      });
+      if (sz.sketches) Object.keys(sz.sketches).forEach(function (k) { skipSkFids[k] = true; });
+      if (sz.planFid) { skipSkFids[sz.planFid] = true; planFid = sz.planFid; }
+      if (sz.profFid) { skipSkFids[sz.profFid] = true; profFid = sz.profFid; }
+    }
+  }
+  function isPlanSketchRef(r) {
+    return !!(planFid && r && r.kind === 'inner' && r.refs && r.refs.indexOf(planFid) >= 0);
   }
   function downstreamNames(fid, fromIdx) {
     var out = [];
@@ -5516,7 +5700,9 @@ function outsideTies(FX, tables) {
       var nm = nameByFid[rf] || rf;
       if (fromNames.indexOf(nm) < 0) fromNames.push(nm);
     });
-    if (byKey[normKey]) {
+    var rKey = (r && r.text) ? r.text.replace(/\s+/g, '') : '';
+    if (byKey[normKey] || (rKey && byKey[rKey])) {
+      normKey = byKey[normKey] ? normKey : rKey;
       var ex = byKey[normKey];
       tiedList.forEach(function (tn) { if (ex.tiedFeatures.indexOf(tn) < 0) ex.tiedFeatures.push(tn); });
       fromNames.forEach(function (fn) { if (ex.fromFeatures.indexOf(fn) < 0) ex.fromFeatures.push(fn); });
@@ -5528,7 +5714,10 @@ function outsideTies(FX, tables) {
     var idx = ties.length + 1;
     var capKind = ek.kindLabel.charAt(0).toUpperCase() + ek.kindLabel.slice(1);
     var fromTxt = fromNames.length ? (' from ' + fromNames.join(', ')) : '';
-    var defLabel = 'Outside ' + ek.kindLabel + ' reference' + (idx > 1 ? (' ' + idx) : '') + (fromTxt ? ' (' + fromTxt.trim() + ')' : '');
+    var isPlanRef = (sourceKind === 'planRef');
+    var defLabel = isPlanRef
+      ? ((tiedList[0] || 'Feature') + ' - ' + ek.kindLabel + (fromTxt ? ' (' + fromTxt.trim() + ')' : ''))
+      : ('Outside ' + ek.kindLabel + ' reference' + (idx > 1 ? (' ' + idx) : '') + (fromTxt ? ' (' + fromTxt.trim() + ')' : ''));
     var t = {
       key: normKey,
       paramName: 'extTie_' + idx,
@@ -5542,10 +5731,12 @@ function outsideTies(FX, tables) {
       required: !!required,
       maxOne: !!maxOne,
       sourceKind: sourceKind,
+      planRef: isPlanRef,
       defaultLabel: defLabel
     };
     ties.push(t);
     byKey[normKey] = t;
+    if (r && r.text) { var rk = r.text.replace(/\s+/g, ''); if (rk && !byKey[rk]) byKey[rk] = t; }
     return t;
   }
   inc.forEach(function (fx, fi) {
@@ -5563,11 +5754,12 @@ function outsideTies(FX, tables) {
           var els = queryElements(c.inl), keep = [], out = [];
           els.forEach(function (el) {
             var r = plainPick(el, okFids, allFids, subOf);
-            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+            var pr = (!skipSkFids[f.fid] && isPlanSketchRef(r));
+            if (r.kind === 'outside' || pr) out.push({ el: el, r: r, pr: pr }); else keep.push(r);
           });
           out.forEach(function (o) {
             var ek = inferOutsideEntityKind(o.el, sg.fn, e.key, sg.entries);
-            addTie(o.el, o.r, ek, tied, !keep.length, true, 'sketchSub');
+            addTie(o.el, o.r, ek, tied, !o.pr && !keep.length, true, o.pr ? 'planRef' : 'sketchSub');
           });
         });
         okFids.push(sg.fid);
@@ -5583,9 +5775,10 @@ function outsideTies(FX, tables) {
             var inl = inlineQueries(e.value || '', f.qdefs);
             queryElements(inl).forEach(function (el) {
               var r = plainPick(el, okFids, allFids, subOf);
-              if (r.kind === 'outside') {
+              var pr = isPlanSketchRef(r);
+              if (r.kind === 'outside' || pr) {
                 var ek = inferOutsideEntityKind(el, 'skConstraint', e.key, null);
-                addTie(el, r, ek, tied, false, true, 'sketchConstraint');
+                addTie(el, r, ek, tied, false, true, pr ? 'planRef' : 'sketchConstraint');
               }
             });
           });
@@ -5603,11 +5796,13 @@ function outsideTies(FX, tables) {
           var els = queryElements(c.inl), keep = [], out = [];
           els.forEach(function (el) {
             var r = plainPick(el, okFids, allFids, subOf);
-            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+            var pr = isPlanSketchRef(r);
+            if (r.kind === 'outside' || pr) out.push({ el: el, r: r, pr: pr }); else keep.push(r);
           });
           out.forEach(function (o) {
             var ek = inferOutsideEntityKind(o.el, g.fn, e.key, g.entries);
-            addTie(o.el, o.r, ek, [f.name], !keep.length, g.fn === 'cPoint', 'plain');
+            var isSingle = (g.fn === 'cPoint' || /^(limitQuery|startBoundEntity|endBoundEntity|upToEntity)$/.test(e.key || ''));
+            addTie(o.el, o.r, ek, [f.name], !o.pr && !keep.length, isSingle, o.pr ? 'planRef' : 'plain');
           });
         });
       }
@@ -5623,14 +5818,29 @@ function outsideTies(FX, tables) {
           var els = queryElements(c.inl), keep = [], out = [];
           els.forEach(function (el) {
             var r = plainPick(el, okFids, allFids, subOf);
-            if (r.kind === 'outside') out.push({ el: el, r: r }); else keep.push(r);
+            var pr = (f.fn !== 'cabinetShape' && isPlanSketchRef(r));
+            if (r.kind === 'outside' || pr) out.push({ el: el, r: r, pr: pr }); else keep.push(r);
           });
           out.forEach(function (o) {
             var ek = inferOutsideEntityKind(o.el, sg.fn, e.key, sg.entries);
-            addTie(o.el, o.r, ek, [f.name], !keep.length, sg.fn === 'cPoint', 'customSub');
+            addTie(o.el, o.r, ek, [f.name], !o.pr && !keep.length, sg.fn === 'cPoint', o.pr ? 'planRef' : 'customSub');
           });
         });
       });
+      if (f.fn !== 'cabinetShape') {
+        (f.entries || []).forEach(function (e) {
+          var v = inlineQueries(e.value || '', f.qdefs), c = classify(v, {});
+          if (c.kind !== 'query') return;
+          var els = queryElements(c.inl);
+          els.forEach(function (el) {
+            var r = plainPick(el, okFids, allFids, subOf);
+            if (isPlanSketchRef(r)) {
+              var ek = inferOutsideEntityKind(el, f.fn, e.key, f.entries);
+              addTie(el, r, ek, [f.name], false, false, 'planRef');
+            }
+          });
+        });
+      }
     }
   });
   return { ties: ties, byKey: byKey };
@@ -6109,10 +6319,61 @@ function generate(opts) {
         profAngleRules.push('        if (definition.profUse == ' + fnName + 'SketchUse.SAVED) presetSizes[' + jsq(sr.name) + '] = ' + sr.expr + ';');
       });
     }
+    var frontAlongY = false;
+    if (szPlanX && szPlanX.f && szPlanX.f.sketch) {
+      var plEnts = sizeEntities(szPlanX.f.sketch) || [];
+      function segIsVertical(eid) {
+        if (!eid) return null;
+        if (/\.(left|right)$/.test(eid)) return true;
+        if (/\.(top|bottom)$/.test(eid)) return false;
+        for (var k = 0; k < plEnts.length; k++) {
+          var en = plEnts[k];
+          if (en.fn === 'skLineSegment' && en.id === eid && en.pts && en.pts.start && en.pts.end) {
+            return Math.abs(en.pts.end[1] - en.pts.start[1]) > Math.abs(en.pts.end[0] - en.pts.start[0]);
+          }
+          if (en.fn === 'skRectangle' && en.id && eid.indexOf(en.id + '.') === 0) {
+            var s = eid.slice(en.id.length + 1);
+            if (s === 'left' || s === 'right') return true;
+            if (s === 'top' || s === 'bottom') return false;
+          }
+        }
+        return null;
+      }
+      var fVert = null;
+      if (shapeFx && shapeFx.f && shapeFx.f.entries) {
+        var fRow = shapeFx.f.entries.filter(function (e) { return e.key === 'faces'; })[0];
+        if (fRow) {
+          var fInl = inlineQueries(fRow.value || '', shapeFx.f.qdefs);
+          queryElements(fInl).forEach(function (el) {
+            if (fVert !== null) return;
+            var d = decodeSketchLinePick(pickText(el));
+            if (d && d.fid === szPlanX.f.fid) fVert = segIsVertical(d.entity);
+          });
+        }
+      }
+      if (fVert === null && szProfX) {
+        (szProfX.f.subs || []).forEach(function (sg) {
+          if (fVert !== null || sg.fn !== 'mateConnector') return;
+          (sg.entries || []).forEach(function (e) {
+            if (fVert !== null) return;
+            var inl = inlineQueries(e.value || '', sg.qdefs);
+            queryElements(inl).forEach(function (el) {
+              if (fVert !== null) return;
+              var d = decodeSketchLinePick(pickText(el));
+              if (d && d.fid === szPlanX.f.fid) {
+                var v = segIsVertical(d.entity);
+                if (v !== null) fVert = !v;
+              }
+            });
+          });
+        });
+      }
+      if (fVert === true) frontAlongY = true;
+    }
     var szDecl = profAngleRules.length ? 'var' : 'const';
     body.push(['        // size variables (round 54k): each size is read from the variable <prefix><name>; one that is not there keeps the drawn size',
       '        presetStage = "size variables";',
-      '        ' + szDecl + ' presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', definition.' + planBoxName.replace(/Box$/, 'Front') + ')') : '__SIZEOVR__') + (depOn ? ', definition' : '') + ');']
+      '        ' + szDecl + ' presetSizes = ' + fnName + '_sizes(context, definition.sizePrefix, [' + grp.join(', ') + '], ' + ((!legacy && planBoxName && szProfX && profBoxOf[szProfX.f.fid]) ? (needUserSizes = true, fnName + '_userSizes(context, __SIZEOVR__, definition.' + planBoxName + ', definition.' + profBoxOf[szProfX.f.fid] + ', (!isQueryEmpty(context, definition.' + planBoxName.replace(/Box$/, 'Front') + ') ? definition.' + planBoxName.replace(/Box$/, 'Front') + ' : definition.planPick_faces), ' + (frontAlongY ? 'true' : 'false') + ')') : '__SIZEOVR__') + (depOn ? ', definition' : '') + ');']
       .concat(profAngleRules).join('\n'));
     sizesIdx = body.length - 1;
     var list = [];
@@ -6230,7 +6491,7 @@ function generate(opts) {
   // round 55plain: the call lines of a plain Onshape feature (its own sub-features first: a Transform's mate connectors ...), with its values
   // and picks as they were; Top / Front / Right / Origin made the Part Studio's own; a pick of something not made before this step goes to
   // onOutside(g, entry, outsideElements, keptElements), which returns the text to use in its place (or null to keep it as it was)
-  function plainCallLines(f, okFids, P, onOutside, badNames, onScalar) { // onScalar(entry, value) (round 56): the text for a value of the feature itself
+  function plainCallLines(f, okFids, P, onOutside, badNames, onScalar, planFid) { // onScalar(entry, value) (round 56): the text for a value of the feature itself
     var lines = [], knownEnums = Object.keys(tables && tables.enums || {});
     function one(g) {
       (g.subs || []).forEach(function (sg) { if (sg.callee && !sg.sketchLike) one(sg); });
@@ -6241,7 +6502,8 @@ function generate(opts) {
           var els = queryElements(c.inl), keep = [], out = [], changed = false;
           els.forEach(function (el) {
             var r = plainPick(el, okFids, allFids, subOf);
-            if (r.kind === 'outside') out.push(r); else { if (r.text !== el) changed = true; keep.push(r.text); }
+            var pr = !!(planFid && r.kind === 'inner' && r.refs && r.refs.indexOf(planFid) >= 0);
+            if (r.kind === 'outside' || pr) { r.isPlanRef = pr; out.push(r); } else { if (r.text !== el) changed = true; keep.push(r.text); }
           });
           if (out.length) {
             var rep = onOutside(g, e, out, keep);
@@ -6307,12 +6569,27 @@ function generate(opts) {
       notes.unshift('NOT COPIED: ' + f.name + ' (Onshape ' + f.fn + ') cannot be copied into a preset: ' + pc.why + '. The preset is made without it, so the cabinet it builds will be missing that step.');
       return;
     }
-    var okFids = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]), lines = [], outside = [];
+    var okFids = inc.slice(0, fi).map(function (y) { return y.f.fid; }).concat([f.fid]), lines = [], outside = [], planRefTies = [];
     var knownEnums = Object.keys(tables && tables.enums || {}), badNames = [], adjusted = [], defaulted = [];
+    var stepPlanFid = (!legacy && szPlanX) ? szPlanX.f.fid : null;
     lines = plainCallLines(f, okFids, P, function (g, e, out, keep) {
       if (!legacy) {
         var tieRefs = [];
-        out.forEach(function (r) { var t = extTies.byKey[r.text.replace(/\s+/g, '')]; if (t) { var ref = declareOutsideTie(t); if (tieRefs.indexOf(ref) < 0) tieRefs.push(ref); } });
+        out.forEach(function (r) {
+          var t = extTies.byKey[r.text.replace(/\s+/g, '')];
+          if (t) {
+            var ref = declareOutsideTie(t);
+            if (t.planRef) {
+              var rawNm = extTieNames[t.key];
+              var lbl = (typeof rawNm === 'string' && rawNm.trim()) ? rawNm.trim() : t.defaultLabel;
+              if (!planRefTies.some(function (x) { return x.ref === ref; })) planRefTies.push({ ref: ref, label: lbl });
+              var expr = '(isQueryEmpty(context, ' + ref + ') ? (' + r.text + ') : ' + ref + ')';
+              if (tieRefs.indexOf(expr) < 0) tieRefs.push(expr);
+            } else {
+              if (tieRefs.indexOf(ref) < 0) tieRefs.push(ref);
+            }
+          }
+        });
         if (tieRefs.length) { outside.push(e.key); return tieRefs.length === 1 ? tieRefs[0] : ('qUnion([' + tieRefs.join(', ') + '])'); }
       }
       var bn = (P + (g === f ? '' : 'sub' + g.fid.replace(/[^A-Za-z0-9]/g, '') + '_') + e.key).replace(/[^A-Za-z0-9_]/g, '_');
@@ -6333,7 +6610,19 @@ function generate(opts) {
       }
       if (row.keep === false && row.defText) { defaulted.push(row.key); return row.defText; }
       return v;
-    });
+    }, stepPlanFid);
+    if (planRefTies.length && planBoxName) {
+      var emptyCond = planRefTies.map(function (x) { return 'isQueryEmpty(context, ' + x.ref + ')'; }).join(' || ');
+      var lbls = planRefTies.map(function (x) { return x.label; }).join(', ');
+      lines = [
+        'if (!isQueryEmpty(context, definition.' + planBoxName + ') && (' + emptyCond + '))',
+        '{',
+        '    ' + fnName + '_note(context, ' + jsq(f.name + ': skipped on My own sketch because "' + lbls + '" was left empty.') + ');',
+        '}',
+        'else',
+        '{'
+      ].concat(lines.map(function (l) { return '    ' + l; })).concat(['}']);
+    }
     if (badNames.length) {
       plainLeftOut.push(f.name);
       notes.unshift('NOT COPIED: ' + f.name + ' (Onshape ' + f.fn + ') uses ' + badNames.join(', ') + ', which a preset cannot see (only a Part Studio has it). The preset is made without it, so the cabinet it builds will be missing that step.');
@@ -6568,6 +6857,10 @@ function generate(opts) {
           '            }', '            else', '                ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
       } else if (mcLines) {
         bl.push('            var ' + sk.varName + ';', '            if (' + P + 'planeV is Plane)', '                ' + sk.varName + ' = newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : ' + P + 'planeV });', '            else', '                ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
+      } else if (!legacy && isAutoInnerSketch && planBoxName) {
+        needMove = true;
+        bl.push('            const ' + P + 'movedPl = ' + fnName + '_movedSketchPlane(context, ' + planeExpr + ');',
+          '            var ' + sk.varName + ' = ' + P + 'movedPl is Plane ? newSketchOnPlane(context, id + ' + jsq(f.fid) + ', { "sketchPlane" : ' + P + 'movedPl }) : newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
       } else bl.push('            var ' + sk.varName + ' = newSketch(context, id + ' + jsq(f.fid) + ', { ' + opt.join(', ') + ' });');
       // round 56: a dimension of the kept sketch ticked Adjustable reads its box (the box starts at the saved value)
       var dimRows = fx.rows.filter(function (r) { return r.isSketchDim && r.expose && sketchDimCanTick(r) && !(typeof handledSzDimKeys !== 'undefined' && handledSzDimKeys[r.key]); });
@@ -6784,7 +7077,7 @@ function generate(opts) {
           });
           notes.push(f.name + ' / ' + row.key + ': the line pick (' + names.join(', ') + ') is found in the sketch the preset draws again, by the sketch id and the line name (its wireOp step first), and the saved pick is kept as a second way.');
           pre.push('var ' + ev + ' = qUnion([' + parts.join(', ') + ']);');
-          if (shapeMove && (!szPlanX || qs.inn.every(function (x) { var d = decodeSketchLinePick(pickText(x)); return d && d.fid === szPlanX.f.fid; }))) { shapeMove.keys.push(row.key); shapeMove.vars[row.key] = ev; }
+          if (shapeMove && (row.key === 'faces' || !szPlanX || qs.inn.every(function (x) { var d = decodeSketchLinePick(pickText(x)); return d && d.fid === szPlanX.f.fid; }))) { shapeMove.keys.push(row.key); shapeMove.vars[row.key] = ev; }
           if (row.key === 'faces') pre.push('if (isQueryEmpty(context, ' + ev + '))', '    throw regenError(' + jsq(f.name + ': the front line (the "faces" pick) was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ', []);');
           else pre.push('if (isQueryEmpty(context, ' + ev + '))', '    reportFeatureWarning(context, id, ' + jsq(f.name + ': the "' + row.key + '" pick was not found in the redrawn sketch (looked for ' + names.join(', ') + ').') + ');');
           val = ev;
@@ -6947,11 +7240,16 @@ function generate(opts) {
         needMove = true;
         notes.push(f.name + ' / cornerJoints: the mitered corner picks are corners of the sketch the preset draws. If you pick your own plan outline, each one moves to the corner shared by the two sides that took the place of its two sides (a corner with none is left out, with a warning).');
       }
+      if (shapeMove && f.fn === 'cabinetShape' && row.key === 'lineScribes' && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
+        val = fnName + '_moveScribes(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + shapeMove.ownFaces + ', ' + val + ')';
+        needMove = true;
+        notes.push(f.name + ' / lineScribes: the scribed side picks move onto the matching side(s) of your plan outline.');
+      }
       if (typeof val === 'string') val = rewritePartStudioExpr(val);
       // round 54b: drop values a Feature Studio cannot use (PartStudioData / the Part Studio's "build", or any other name this studio does not define)
       var preNames = [];
       pre.forEach(function (l) { var pm = /\b(?:var|const)\s+([A-Za-z_]\w*)/.exec(l); if (pm) preNames.push(pm[1]); });
-      var bad = unsafeCallValue(val, Object.keys(tables && tables.enums || {}), preNames.concat(['presetSizes', fnName + '_frontFace', fnName + '_autoRef', fnName + '_isKind', fnName + '_moveCorners', fnName + '_note'].concat(shapeMove ? [shapeMove.ownFaces] : [])));
+      var bad = unsafeCallValue(val, Object.keys(tables && tables.enums || {}), preNames.concat(['presetSizes', fnName + '_frontFace', fnName + '_autoRef', fnName + '_isKind', fnName + '_moveCorners', fnName + '_moveScribes', fnName + '_note'].concat(shapeMove ? [shapeMove.ownFaces] : [])));
       if (bad.length) {
         var names = bad.map(function (u) { return u.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', ');
         if (row.key === 'earlierStudio' || isPartStudioBound(val)) {
@@ -7496,6 +7794,8 @@ function generate(opts) {
   // round 54k_m: Part Studio variables carry on into later features: an earlier preset's own-profile front direction (presetFrontDir) made a later
   // preset facing another way take its face blank's back face for the Face Frame (turned 180 / 270: a 2.75 in stile). Clear it at the start.
   code.push('        setVariable(context, "presetFrontDir", 0);');
+  code.push('        setVariable(context, "presetPlanXform", 0);');
+  code.push('        setVariable(context, "presetOwnFrontEdge", qNothing());');
   if (PS) {
     var E2 = PS.useEnum;
     if (PS.hasProf) code.push('        definition.' + PS.otherPlane + ' = qNothing();');
@@ -7508,6 +7808,7 @@ function generate(opts) {
     code.push('        {');
     code.push('            definition.' + PS.refPlane + ' = ' + (hiddenSaved.indexOf(PS.refPlane) >= 0 ? 'qNothing()' : ('definition.' + PS.planBox)) + ';');
     if (PS.canPlace) code.push('            definition.planTarget = qNothing();', '            definition.planAngle = 0 * degree;', '            definition.planMirror = false;');
+    if (PS.edgePlan && PS.edgePlan.length) code.push('            if (isQueryEmpty(context, definition.' + PS.planFront + ') && !isQueryEmpty(context, definition.planPick_faces))', '                definition.' + PS.planFront + ' = qNthElement(definition.planPick_faces, 0);');
     code.push('        }');
     if (PS.hasProf) {
       code.push('        if (definition.profUse == ' + E2 + '.SAVED)');
