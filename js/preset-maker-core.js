@@ -7905,6 +7905,7 @@ function generate(opts) {
       notes.push('Panel Tool: under Plan = My own sketch, stale dutchmen/extend picks are filtered and a Panel Tool error is left visible (no fallback panel).');
     }
   }
+  finalText = dropUnreachedFunctions(finalText);
   Object.keys(usedNs).forEach(function (ns) { finalText = finalText.split(ns).join(''); });
   // last look: any name the code uses that nothing in it defines (it would only fail later, inside Onshape)
   var undef = undefinedNames(finalText, Object.keys(tables && tables.enums || {}));
@@ -9050,6 +9051,73 @@ function addFeatureDefaults(code) {
   lines[end] = '    }, { ' + defs.join(', ') + ' });';
   return lines.join('\n');
 }
+// Dec 26 (Eli): Onshape "Unused declaration" warnings. Helpers appended after the earlier unused-helper pass (the Panel Tool
+// helpers, which carried FN_finishPanel and FN_hasFinishedPanel that nothing calls) stayed in the preset. Last step of
+// generate and updatePreset: drop every top-level helper function that the finished code never reaches.
+function dropUnreachedFunctions(code) {
+  var lines = code.split('\n');
+  function braces(l) {
+    var t = l.replace(/"(?:[^"\\\\]|\\\\.)*"/g, '""').replace(/\/\/.*$/, ''), d = 0;
+    for (var i = 0; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; }
+    return d;
+  }
+  // top-level helper functions: from the declaration line through the line where its braces close
+  var blocks = [], k = 0;
+  while (k < lines.length) {
+    var m = /^(export\s+)?function\s+(\w+)\s*\(/.exec(lines[k]);
+    if (!m) { k++; continue; }
+    var d = 0, opened = false, e = k;
+    for (; e < lines.length; e++) {
+      d += braces(lines[e]);
+      if (lines[e].indexOf('{') >= 0) opened = true;
+      if (opened && d <= 0) break;
+    }
+    if (e >= lines.length) return code; // unbalanced: leave the code alone
+    blocks.push({ name: m[2], start: k, end: e, exported: !!m[1] });
+    k = e + 1;
+  }
+  if (!blocks.length) return code;
+  var inBlock = {};
+  blocks.forEach(function (b) { for (var i = b.start; i <= b.end; i++) inBlock[i] = true; });
+  var outside = lines.filter(function (l, i) { return !inBlock[i]; }).join('\n');
+  var names = [];
+  blocks.forEach(function (b) { if (names.indexOf(b.name) < 0) names.push(b.name); });
+  var bodyOf = {};
+  blocks.forEach(function (b) { bodyOf[b.name] = (bodyOf[b.name] || '') + '\n' + lines.slice(b.start, b.end + 1).join('\n'); });
+  var want = {};
+  function scan(t) {
+    names.forEach(function (n) {
+      if (want[n]) return;
+      var re = new RegExp('\\b' + n + '\\b', 'g'), mm;
+      while ((mm = re.exec(t))) {
+        if (/function\s+$/.test(t.slice(Math.max(0, mm.index - 12), mm.index))) continue; // its own declaration
+        want[n] = true;
+        return;
+      }
+    });
+  }
+  blocks.forEach(function (b) { if (b.exported) want[b.name] = true; });
+  scan(outside);
+  var grew = true;
+  while (grew) {
+    grew = false;
+    var before = Object.keys(want).length;
+    names.forEach(function (n) { if (want[n]) scan(bodyOf[n]); });
+    if (Object.keys(want).length > before) grew = true;
+  }
+  var dropAt = {};
+  var dropped = [];
+  blocks.forEach(function (b) {
+    if (want[b.name]) return;
+    dropped.push(b.name);
+    for (var i = b.start; i <= b.end; i++) dropAt[i] = true;
+    // drop the blank line that separated this helper from the one before
+    if (b.start > 0 && lines[b.start - 1].trim() === '' && !dropAt[b.start - 1]) dropAt[b.start - 1] = true;
+  });
+  if (!dropped.length) return code;
+  return lines.filter(function (l, i) { return !dropAt[i]; }).join('\n');
+}
+
 function dropUnusedQueryVars(code) {
   var declRe = /^[ \t]*var\s+([A-Za-z_]\w*_query)\s*;\s*$/gm, m, cands = [];
   while ((m = declRe.exec(code))) cands.push(m[1]);
@@ -9918,6 +9986,7 @@ function updatePreset(U, opts) {
       }
     }
   }
+  outCode = dropUnreachedFunctions(outCode);
   return {
     code: outCode,
     notes: notes,
