@@ -91,3 +91,15 @@ test('v2.16: updated presets end the cabinet batch even when Show build details 
     assert.ok(code.includes('beginCabinetBatch(context);'), src + ': begins batch');
   }
 });
+
+test('v2.17: updated presets skip per-step _collect queries when Show build details is off', async () => {
+  const T = loadTables();
+  const cctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(repo, 'frontend/js/preset-maker-core.js'), 'utf8'), cctx); const core = cctx.window.PresetCore;
+  for (const src of ['/workspace/bub19sc/sc.fs', '/workspace/bub19sc/sofa.fs', '/workspace/bub19sc/dwc.fs']) {
+    if (!fs.existsSync(src)) continue;
+    const U = core.parsePresetCode(fs.readFileSync(src, 'utf8'), T);
+    const code = core.updatePreset(U, { tables: T }).code;
+    assert.ok(code.includes('setVariable(context, "presetCollectOn", definition.showBuildDetails == true);'), src + ': sets presetCollectOn');
+    assert.ok(code.includes('collectOn = getVariable(context, "presetCollectOn") == true'), src + ': gates _collect on presetCollectOn');
+  }
+});
