@@ -4238,24 +4238,13 @@ var FS_NOTE = [
  "    setVariable(context, \"presetNotes\", noteList);",
  "}",
  "",
- "function FN_solidCount(context is Context) returns number",
- "{",
- "    var n = 0;",
- "    try silent",
- "    {",
- "        n = size(evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.SOLID)));",
- "    }",
- "    return n;",
- "}",
- "",
  "function FN_noteReset(context is Context)",
  "{",
  "    setVariable(context, \"presetNotes\", []);",
  "    setVariable(context, \"presetParts\", []);",
- "    setVariable(context, \"presetPartsNow\", FN_solidCount(context));",
  "}",
  "",
- "// after each tool: what the tool itself said (its own status), and how many solid parts it added",
+ "// after each tool: what the tool itself said (its own status), and how many solid parts it added (O(1) qCreatedBy, no full-studio qEverything)",
  "function FN_collect(context is Context, toolId is Id, toolName is string)",
  "{",
  "    try silent",
@@ -4275,17 +4264,14 @@ var FS_NOTE = [
  "    }",
  "    try silent",
  "    {",
- "        const nowCount = FN_solidCount(context);",
- "        var before = nowCount;",
+ "        const addedCount = size(evaluateQuery(context, qBodyType(qCreatedBy(toolId, EntityType.BODY), BodyType.SOLID)));",
  "        var partsList = [];",
  "        try silent",
  "        {",
- "            before = getVariable(context, \"presetPartsNow\");",
  "            partsList = getVariable(context, \"presetParts\");",
  "        }",
- "        partsList = append(partsList, toolName ~ \" +\" ~ (nowCount - before));",
+ "        partsList = append(partsList, toolName ~ \" +\" ~ addedCount);",
  "        setVariable(context, \"presetParts\", partsList);",
- "        setVariable(context, \"presetPartsNow\", nowCount);",
  "    }",
  "}",
  "",
@@ -7826,6 +7812,8 @@ function generate(opts) {
   code.push('        try');
   code.push('        {');
   code.push('        ' + fnName + '_noteReset(context);');
+  var hasCabCaseImport = code.some(function (l) { return l.indexOf('fe69c4a464aa738d9c37f58f') >= 0; });
+  if (hasCabCaseImport) code.push('        beginCabinetBatch(context);');
   // round 54k_m: Part Studio variables carry on into later features: an earlier preset's own-profile front direction (presetFrontDir) made a later
   // preset facing another way take its face blank's back face for the Face Frame (turned 180 / 270: a 2.75 in stile). Clear it at the start.
   code.push('        setVariable(context, "presetFrontDir", 0);');
@@ -7886,10 +7874,17 @@ function generate(opts) {
       code.push('        }');
     }
   }
+  if (hasCabCaseImport) code.push('        endCabinetBatch(context, id + "presetBatch");');
   code.push('        ' + fnName + '_noteFlush(context, id);');
   code.push('        }');
   code.push('        catch (presetError)');
   code.push('        {');
+  if (hasCabCaseImport) {
+    code.push('            try silent');
+    code.push('            {');
+    code.push('                resetCabinetBatch(context);');
+    code.push('            }');
+  }
   // round 55plain: debugging aid (diagnostic builds only). A tool the preset runs that fails with a bare "Execution error" keeps its real reason (and the line numbers) in the
   // FeatureScript notices panel, which a re-thrown message hides. Add a Part Studio Variable named presetDebug = true above the preset (or make the
   // preset with the debug option) and the preset throws the caught error as it is, so the panel shows the tool's own error and stack. Off = as before.
@@ -9338,6 +9333,45 @@ function patchUpdatedPresetSketchFixes(code, fnName, notes) {
   }
   return code;
 }
+function patchPresetSpeedups(code, fnName, notes) {
+  var out = code;
+  // 1. Replace O(N) qEverything solidCount in _noteReset / _collect with O(1) qCreatedBy(toolId)
+  var nrRe = new RegExp('setVariable\\(context, "presetPartsNow", ' + escRe(fnName) + '_solidCount\\(context\\)\\);\\s*\\n?', 'g');
+  if (nrRe.test(out)) {
+    out = out.replace(nrRe, '');
+  }
+  var colRe = new RegExp(
+    'const nowCount = ' + escRe(fnName) + '_solidCount\\(context\\);[\\s\\S]*?setVariable\\(context, "presetPartsNow", nowCount\\);'
+  );
+  if (colRe.test(out)) {
+    out = out.replace(colRe, [
+      'const addedCount = size(evaluateQuery(context, qBodyType(qCreatedBy(toolId, EntityType.BODY), BodyType.SOLID)));',
+      '        var partsList = [];',
+      '        try silent',
+      '        {',
+      '            partsList = getVariable(context, "presetParts");',
+      '        }',
+      '        partsList = append(partsList, toolName ~ " +" ~ addedCount);',
+      '        setVariable(context, "presetParts", partsList);'
+    ].join('\n'));
+    if (notes) notes.push('Speed-up: replaced per-step full-studio solidCount scan with O(1) step count.');
+  }
+  // 2. Wrap preset body in beginCabinetBatch / endCabinetBatch / resetCabinetBatch when Cabinet Case is imported
+  if (out.indexOf('fe69c4a464aa738d9c37f58f') >= 0 && out.indexOf('beginCabinetBatch(') < 0) {
+    var resetCall = fnName + '_noteReset(context);';
+    var flushCall = fnName + '_noteFlush(context, id);';
+    if (out.indexOf(resetCall) >= 0 && out.indexOf(flushCall) >= 0) {
+      out = out.replace(resetCall, resetCall + '\n        beginCabinetBatch(context);');
+      out = out.replace(flushCall, 'endCabinetBatch(context, id + "presetBatch");\n        ' + flushCall);
+      out = out.replace(/catch\s*\(presetError\)\s*\n\s*\{/, function (m) {
+        return m + '\n            try silent\n            {\n                resetCabinetBatch(context);\n            }';
+      });
+      if (notes) notes.push('Speed-up: batched composite adds, orphan/face-frame syncs, and cutlist rebuilds to run once at the end of the preset.');
+    }
+  }
+  return out;
+}
+
 function updatePreset(U, opts) {
   opts = opts || {};
   var tables = opts.tables || {};
@@ -10117,6 +10151,7 @@ function updatePreset(U, opts) {
       }
     }
   }
+  outCode = patchPresetSpeedups(outCode, fnName, notes);
   outCode = dropUnreachedFunctions(outCode);
   return {
     code: outCode,
