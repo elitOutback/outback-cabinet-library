@@ -4088,59 +4088,27 @@ var FS_MOVE = [
  "    return out;",
  "}",
  "",
- "// Line scribes name sides of the preset's own plan sketch. With a plan outline picked, move each scribe's edges onto the matching side(s) of the picked outline.",
- "function FN_moveScribes(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, items is array) returns array",
+ "// v2.10: adjustable line scribes list. Saved sketch uses saved line(s) when pick is empty (and follows moved/rotated/resized saved sketch); My own sketch skips empty picks cleanly.",
+ "function FN_moveScribes(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, savedItems is array, userItems is array) returns array",
  "{",
- "    if (!userPlan || size(items) == 0)",
- "        return items;",
  "    var out = [];",
- "    try",
+ "    if (!(userItems is array))",
+ "        return out;",
+ "    for (var k = 0; k < size(userItems); k += 1)",
  "    {",
- "        const m = FN_match(context, own, user, frontPick, ownFaces);",
- "        var dropped = 0;",
- "        for (var ls in items)",
+ "        const u = userItems[k];",
+ "        const amt = u.lsAmount is ValueWithUnits ? u.lsAmount : (u.amount is ValueWithUnits ? u.amount : 0 * inch);",
+ "        const picked = u.lsEdges is Query ? u.lsEdges : (u.edges is Query ? u.edges : qNothing());",
+ "        if (!isQueryEmpty(context, picked))",
  "        {",
- "            var moved = ls;",
- "            if (ls.edges is Query && !isQueryEmpty(context, ls.edges))",
- "            {",
- "                var got = [];",
- "                var usedIdx = makeArray(size(m.lu), false);",
- "                for (var pe in evaluateQuery(context, ls.edges))",
- "                {",
- "                    for (var i = 0; i < size(m.lo); i += 1)",
- "                    {",
- "                        if (m.res[i] < 0 || usedIdx[m.res[i]])",
- "                            continue;",
- "                        if (evDistance(context, { \"side0\" : m.lo[i].m3, \"side1\" : pe }).distance > 1e-4 * meter)",
- "                            continue;",
- "                        got = append(got, m.lu[m.res[i]].q);",
- "                        usedIdx[m.res[i]] = true;",
- "                        break;",
- "                    }",
- "                }",
- "                if (size(got) == 0)",
- "                {",
- "                    for (var j = 0; j < size(m.lu); j += 1)",
- "                    {",
- "                        if (evDistance(context, { \"side0\" : m.lu[j].m3, \"side1\" : ls.edges }).distance < 1e-4 * meter)",
- "                            got = append(got, m.lu[j].q);",
- "                    }",
- "                }",
- "                if (size(got) == 0)",
- "                {",
- "                    dropped += 1;",
- "                    continue;",
- "                }",
- "                moved.edges = qUnion(got);",
- "            }",
- "            out = append(out, moved);",
+ "            out = append(out, { \"edges\" : picked, \"amount\" : amt });",
  "        }",
- "        if (dropped > 0)",
- "            FN_note(context, dropped ~ \" line scribe(s) found no matching side on the plan outline you picked and were left out.\");",
- "    }",
- "    catch (err)",
- "    {",
- "        throw regenError(\"The line scribes could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
+ "        else if (!userPlan && k < size(savedItems))",
+ "        {",
+ "            const se = savedItems[k].edges;",
+ "            if (se is Query && !isQueryEmpty(context, se))",
+ "                out = append(out, { \"edges\" : se, \"amount\" : amt });",
+ "        }",
  "    }",
  "    return out;",
  "}",
@@ -5058,6 +5026,8 @@ var FS_MOVE_EXTEND = [
  "        var exEdge = pk.exEdge is Query && !isQueryEmpty(context, pk.exEdge) ? pk.exEdge : it.exEdge;",
  "        var exUpTo = pk.exUpTo is Query && !isQueryEmpty(context, pk.exUpTo) ? pk.exUpTo : it.exUpTo;",
  "        var exAmt = pk.exAmount is ValueWithUnits ? pk.exAmount : it.exAmount;",
+ "        var exDir = pk.exDir != undefined ? pk.exDir : (it.exDir != undefined ? it.exDir : CabExtendDir.AUTO);",
+ "        var exFlip = pk.exFlip is boolean ? pk.exFlip : (it.exFlip == true);",
  "        const userEdge = pk.exEdge is Query && !isQueryEmpty(context, pk.exEdge);",
  "        const userUpTo = pk.exUpTo is Query && !isQueryEmpty(context, pk.exUpTo);",
  "        if (userPlan && m != undefined)",
@@ -5110,9 +5080,35 @@ var FS_MOVE_EXTEND = [
  "            }",
  "        }",
  "        if (exEdge is Query && !isQueryEmpty(context, exEdge) && ((exUpTo is Query && !isQueryEmpty(context, exUpTo)) || abs(exAmt) > 1e-6 * meter))",
- "            out = append(out, { \"exEdge\" : exEdge, \"exToward\" : it.exToward, \"exUpTo\" : exUpTo, \"exAmount\" : exAmt });",
+ "            out = append(out, { \"exEdge\" : exEdge, \"exToward\" : it.exToward, \"exUpTo\" : exUpTo, \"exAmount\" : exAmt, \"exDir\" : exDir, \"exFlip\" : exFlip });",
  "        else if (userPlan)",
  "            FN_note(context, \"Extend face / panel \" ~ (k + 1) ~ \": skipped on your plan outline (pick a plan line and Up to target in the Extend box to apply it).\");",
+ "    }",
+ "    return out;",
+ "}"
+];
+var FS_MOVE_SCRIBES = [
+ "// v2.10: adjustable line scribes list. Saved sketch uses saved line(s) when pick is empty (and follows moved/rotated/resized saved sketch); My own sketch skips empty picks cleanly.",
+ "function FN_moveScribes(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, savedItems is array, userItems is array) returns array",
+ "{",
+ "    var out = [];",
+ "    if (!(userItems is array))",
+ "        return out;",
+ "    for (var k = 0; k < size(userItems); k += 1)",
+ "    {",
+ "        const u = userItems[k];",
+ "        const amt = u.lsAmount is ValueWithUnits ? u.lsAmount : (u.amount is ValueWithUnits ? u.amount : 0 * inch);",
+ "        const picked = u.lsEdges is Query ? u.lsEdges : (u.edges is Query ? u.edges : qNothing());",
+ "        if (!isQueryEmpty(context, picked))",
+ "        {",
+ "            out = append(out, { \"edges\" : picked, \"amount\" : amt });",
+ "        }",
+ "        else if (!userPlan && k < size(savedItems))",
+ "        {",
+ "            const se = savedItems[k].edges;",
+ "            if (se is Query && !isQueryEmpty(context, se))",
+ "                out = append(out, { \"edges\" : se, \"amount\" : amt });",
+ "        }",
  "    }",
  "    return out;",
  "}"
@@ -7204,7 +7200,13 @@ function generate(opts) {
           var amtE = eMap.filter(function (x) { return x.key === 'exAmount'; })[0];
           var amtQ = amtE ? quantityOf(amtE.value) : null;
           var amtIn = (amtQ && typeof amtQ.num === 'number' && isFinite(amtQ.num)) ? Math.round(amtQ.num * 10000) / 10000 : 0;
-          var epEdge = P + 'ext' + ek + '_edge', epUpTo = P + 'ext' + ek + '_upTo', epAmt = P + 'ext' + ek + '_amount';
+          var dirE = eMap.filter(function (x) { return x.key === 'exDir'; })[0];
+          var dirMem = 'AUTO';
+          if (dirE && typeof dirE.value === 'string') { var dm = /CabExtendDir\.([A-Z_]+)/.exec(dirE.value); if (dm) dirMem = dm[1]; }
+          var flipE = eMap.filter(function (x) { return x.key === 'exFlip'; })[0];
+          var flipDef = (flipE && String(flipE.value).trim() === 'true') ? 'true' : 'false';
+          var ueDir = localEnum('CabExtendDir', f.ns);
+          var epEdge = P + 'ext' + ek + '_edge', epUpTo = P + 'ext' + ek + '_upTo', epAmt = P + 'ext' + ek + '_amount', epDir = P + 'ext' + ek + '_dir', epFlip = P + 'ext' + ek + '_flip';
           var lblPfx = extItems.length > 1 ? 'Extend ' + (ek + 1) + ' - ' : 'Extend face / panel - ';
           params.push(
             'annotation { "Name" : ' + jsq(lblPfx + 'plan line to extend (leave empty: as saved)') + ', "Filter" : EntityType.EDGE, "MaxNumberOfPicks" : 1 }',
@@ -7212,10 +7214,14 @@ function generate(opts) {
             'annotation { "Name" : ' + jsq(lblPfx + 'Up to face, plane, point or mate connector (leave empty: as saved)') + ', "Filter" : (EntityType.FACE && GeometryType.PLANE) || EntityType.VERTEX || (EntityType.BODY && BodyType.MATE_CONNECTOR), "MaxNumberOfPicks" : 1 }',
             'definition.' + epUpTo + ' is Query;',
             'annotation { "Name" : ' + jsq(lblPfx + 'Offset past Up to (+ longer, - shorter)') + ' }',
-            'isLength(definition.' + epAmt + ', { (inch) : [-1000, ' + amtIn + ', 1000] } as LengthBoundSpec);'
+            'isLength(definition.' + epAmt + ', { (inch) : [-1000, ' + amtIn + ', 1000] } as LengthBoundSpec);',
+            'annotation { "Name" : ' + jsq(lblPfx + 'Direction') + ', "Default" : ' + ueDir.local + '.' + dirMem + ' }',
+            'definition.' + epDir + ' is ' + ueDir.local + ';',
+            'annotation { "Name" : ' + jsq(lblPfx + 'Opposite direction') + ', "Default" : ' + flipDef + ' }',
+            'definition.' + epFlip + ' is boolean;'
           );
-          pcount += 3;
-          extPicks.push('{ "exEdge" : definition.' + epEdge + ', "exUpTo" : definition.' + epUpTo + ', "exAmount" : definition.' + epAmt + ' }');
+          pcount += 5;
+          extPicks.push('{ "exEdge" : definition.' + epEdge + ', "exUpTo" : definition.' + epUpTo + ', "exAmount" : definition.' + epAmt + ', "exDir" : ' + ueDir.conv + '(definition.' + epDir + '), "exFlip" : definition.' + epFlip + ' }');
         }
         var extVar = P + 'extendPartsV';
         pre.push('const ' + extVar + ' = ' + fnName + '_moveExtend(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + (shapeMove.vars.faces ? shapeMove.vars.faces : 'qNothing()') + ', ' + val + ', [' + extPicks.join(', ') + ']);');
@@ -7240,10 +7246,39 @@ function generate(opts) {
         needMove = true;
         notes.push(f.name + ' / cornerJoints: the mitered corner picks are corners of the sketch the preset draws. If you pick your own plan outline, each one moves to the corner shared by the two sides that took the place of its two sides (a corner with none is left out, with a warning).');
       }
-      if (shapeMove && f.fn === 'cabinetShape' && row.key === 'lineScribes' && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
-        val = fnName + '_moveScribes(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + shapeMove.ownFaces + ', ' + val + ')';
+      if (f.fn === 'cabinetShape' && row.key === 'lineScribes' && typeof val === 'string' && /^\s*\[/.test(val)) {
+        var lsParam = P + 'lineScribes';
+        var lsDefAmt = 0.5;
+        if (/^\s*\[\s*\{/.test(val)) {
+          var lsItems0 = splitTop(val.trim().slice(1, -1), ',').filter(function (s) { return /^\s*\{/.test(s); });
+          if (lsItems0.length) {
+            var lsMap0 = parseMapEntries(lsItems0[0].trim().slice(1, -1));
+            var lsAmt0 = lsMap0.filter(function (x) { return x.key === 'amount'; })[0];
+            var lsQ0 = lsAmt0 ? quantityOf(lsAmt0.value) : null;
+            if (lsQ0 && typeof lsQ0.num === 'number' && isFinite(lsQ0.num)) lsDefAmt = Math.round(lsQ0.num * 10000) / 10000;
+          }
+        }
+        var lsLabel = (fx === shapeFx) ? 'Line scribes' : (f.name + ' - Line scribes');
+        params.push(
+          'annotation { "Name" : ' + jsq(lsLabel) + ', "Item name" : "Line scribe", "Item label template" : "#lsAmount" }',
+          'definition.' + lsParam + ' is array;',
+          'for (var item in definition.' + lsParam + ')',
+          '{',
+          '    annotation { "Name" : "Cabinet shape line(s) (leave empty for saved line)", "Filter" : EntityType.EDGE && GeometryType.LINE }',
+          '    item.lsEdges is Query;',
+          '    annotation { "Name" : "Scribe" }',
+          '    isLength(item.lsAmount, { (inch) : [-100, ' + lsDefAmt + ', 100] } as LengthBoundSpec);',
+          '}'
+        );
+        pcount += 1;
+        var uVar = shapeMove ? shapeMove.userVar : 'false';
+        var oQ = shapeMove ? shapeMove.ownQ : 'qNothing()';
+        var pVar = shapeMove ? shapeMove.planVar : 'qNothing()';
+        var fPick = shapeMove ? shapeMove.frontPick : 'qNothing()';
+        var oFaces = shapeMove ? shapeMove.ownFaces : 'qNothing()';
+        val = fnName + '_moveScribes(context, id, ' + uVar + ', ' + oQ + ', ' + pVar + ', ' + fPick + ', ' + oFaces + ', ' + val + ', definition.' + lsParam + ')';
         needMove = true;
-        notes.push(f.name + ' / lineScribes: the scribed side picks move onto the matching side(s) of your plan outline.');
+        notes.push(f.name + ' / lineScribes: adjustable Line scribes list in the preset dialog (pre-filled with saved scribes; pick lines, change amounts, add or remove).');
       }
       if (typeof val === 'string') val = rewritePartStudioExpr(val);
       // round 54b: drop values a Feature Studio cannot use (PartStudioData / the Part Studio's "build", or any other name this studio does not define)
@@ -9046,6 +9081,31 @@ function addFeatureDefaults(code) {
   while ((m = re.exec(pre))) { if (!seen[m[2]]) { seen[m[2]] = true; defs.push('"' + m[2] + '" : ' + m[4].trim() + ' * ' + m[3]); } }
   var enRe = /definition\.(p\d+_enabled) is boolean/g, enm;
   while ((enm = enRe.exec(pre))) { if (!seen[enm[1]]) { seen[enm[1]] = true; defs.push('"' + enm[1] + '" : false'); } }
+  var lsRe = /definition\.(p\d+_lineScribes) is array/g, lsm;
+  while ((lsm = lsRe.exec(pre))) {
+    if (seen[lsm[1]]) continue;
+    seen[lsm[1]] = true;
+    var lsDefArr = '[]';
+    var callIdx = code.indexOf(', definition.' + lsm[1] + ')');
+    if (callIdx > 0) {
+      var callStart = code.lastIndexOf('_moveScribes(', callIdx);
+      if (callStart >= 0) {
+        var callSlice = code.slice(callStart, callIdx);
+        var arrAt = callSlice.indexOf('[{');
+        if (arrAt >= 0) {
+          var savedArr = callSlice.slice(arrAt).trim();
+          var amts = [];
+          var amtRe = /"amount"\s*:\s*(?:\{\s*'value'\s*:\s*try\(([^)]+)\)[^}]*\}\.value|([^,}]+))/g, am;
+          while ((am = amtRe.exec(savedArr))) {
+            var expr = (am[1] || am[2] || '0 * inch').trim();
+            amts.push('{ "lsEdges" : qNothing(), "lsAmount" : ' + expr + ' }');
+          }
+          if (amts.length) lsDefArr = '[' + amts.join(', ') + ']';
+        }
+      }
+    }
+    defs.push('"' + lsm[1] + '" : ' + lsDefArr);
+  }
   if (/definition\.showBuildDetails is boolean/.test(pre)) defs.push('"showBuildDetails" : false');
   if (!defs.length) return code;
   lines[end] = '    }, { ' + defs.join(', ') + ' });';
@@ -9314,7 +9374,7 @@ function updatePreset(U, opts) {
   var needSuppModeEnum = false;
   var needSketchFaceUpd = false;
   var needSketchEdgeUpd = false;
-  var needMirrorOriginUpd = false, needSplitRefUpd = false;
+  var needMirrorOriginUpd = false, needSplitRefUpd = false, needScribesUpd = false;
   var hasSuppModeEnum = new RegExp('export\\s+enum\\s+' + escRe(fnName + 'SuppMode') + '\\b').test(U.raw);
 
   function ensureLocalEnum(enumName) {
@@ -9718,6 +9778,70 @@ function updatePreset(U, opts) {
         }
       }
     }
+    if (step.kind === 'tool' && step.fn === 'cabinetShape') {
+      var lsParamU = 'p' + step.stepNum + '_lineScribes';
+      if (!U.preParams[lsParamU] && innerText.indexOf('definition.' + lsParamU) < 0) {
+        var lsKeyRe = /"lineScribes"\s*:\s*/;
+        var lsKeyM = lsKeyRe.exec(innerText);
+        if (lsKeyM) {
+          var vStart = lsKeyM.index + lsKeyM[0].length;
+          var depth = 0, inStr = false, esc = false, vEnd = vStart;
+          for (var vi = vStart; vi < innerText.length; vi++) {
+            var ch = innerText[vi];
+            if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === inStr) inStr = false; continue; }
+            if (ch === '"' || ch === "'") { inStr = ch; continue; }
+            if (ch === '(' || ch === '[' || ch === '{') depth++;
+            else if (ch === ')' || ch === ']' || ch === '}') { if (depth === 0) { vEnd = vi; break; } depth--; }
+            else if (ch === ',' && depth === 0) { vEnd = vi; break; }
+            vEnd = vi + 1;
+          }
+          var oldLsVal = innerText.slice(vStart, vEnd).trim();
+          var savedLsExpr = '[]';
+          var msCallPrefix = null;
+          if (/^\[/.test(oldLsVal)) {
+            savedLsExpr = oldLsVal;
+          } else if (oldLsVal.indexOf('_moveScribes(') >= 0) {
+            var arrPos = oldLsVal.indexOf('[');
+            var lastClose = oldLsVal.lastIndexOf(')');
+            if (arrPos >= 0 && lastClose > arrPos) {
+              msCallPrefix = oldLsVal.slice(0, arrPos);
+              savedLsExpr = oldLsVal.slice(arrPos, lastClose).trim();
+            }
+          }
+          var lsDefAmtU = 0.5;
+          var amtMU = /"amount"\s*:\s*(?:\{\s*'value'\s*:\s*try\(\s*(-?[\d.]+)\s*\*\s*inch|(-?[\d.]+)\s*\*\s*inch)/.exec(savedLsExpr);
+          if (amtMU) lsDefAmtU = Number(amtMU[1] || amtMU[2]);
+          if (!isFinite(lsDefAmtU)) lsDefAmtU = 0.5;
+          var uVarU = 'false', oQU = 'qNothing()', pVarU = 'qNothing()', fPickU = 'qNothing()', oFacesU = 'qNothing()';
+          if (msCallPrefix) {
+            var newLsExpr = msCallPrefix + savedLsExpr + ', definition.' + lsParamU + ')';
+            innerText = innerText.slice(0, vStart) + newLsExpr + innerText.slice(vEnd);
+          } else {
+            var pfxU = 'p' + step.stepNum + '_';
+            if (innerText.indexOf(pfxU + 'planQUser') >= 0) uVarU = pfxU + 'planQUser';
+            if (innerText.indexOf(pfxU + 'planQ') >= 0) pVarU = pfxU + 'planQ';
+            if (U.preParams[pfxU + 'planFront']) fPickU = 'definition.' + pfxU + 'planFront';
+            if (innerText.indexOf(pfxU + 'ownFacesQ') >= 0) oFacesU = pfxU + 'ownFacesQ';
+            var newLsExpr2 = fnName + '_moveScribes(context, id, ' + uVarU + ', ' + oQU + ', ' + pVarU + ', ' + fPickU + ', ' + oFacesU + ', ' + savedLsExpr + ', definition.' + lsParamU + ')';
+            innerText = innerText.slice(0, vStart) + newLsExpr2 + innerText.slice(vEnd);
+          }
+          newPreDecls.push(
+            '        annotation { "Name" : "Line scribes", "Item name" : "Line scribe", "Item label template" : "#lsAmount" }\n' +
+            '        definition.' + lsParamU + ' is array;\n' +
+            '        for (var item in definition.' + lsParamU + ')\n' +
+            '        {\n' +
+            '            annotation { "Name" : "Cabinet shape line(s) (leave empty for saved line)", "Filter" : EntityType.EDGE && GeometryType.LINE }\n' +
+            '            item.lsEdges is Query;\n' +
+            '            annotation { "Name" : "Scribe" }\n' +
+            '            isLength(item.lsAmount, { (inch) : [-100, ' + lsDefAmtU + ', 100] } as LengthBoundSpec);\n' +
+            '        }\n'
+          );
+          needScribesUpd = true;
+          summary.madeAdjustable++;
+          notes.push('Upgraded Line scribes on ' + step.name + ' to an adjustable list (pick lines, set amounts, add/remove; pre-filled with saved scribes).');
+        }
+      }
+    }
     if (step.kind === 'tool' && step.fn === 'cabinetCustomPart' && shapeStep && innerText.indexOf('_cabinetQ') < 0) {
       var cbM = /"cabinet"\s*:\s*(qUnion\(\[[^\]]+\]\))/.exec(innerText);
       if (cbM) {
@@ -9842,11 +9966,18 @@ function updatePreset(U, opts) {
   var splitRefBlock = (needSplitRefUpd && U.raw.indexOf('function ' + fnName + '_splitRef(') < 0) ? ('\n\n' + FS_SPLITREF.join('\n').replace(/\bFN_/g, fnName + '_')) : '';
   var hasOldMcMoved = U.raw.indexOf('function ' + fnName + '_mcPlaneMoved(') >= 0;
   var mcMovedBlock = hasOldMcMoved ? ('\n\n' + FS_MCMOVED.join('\n').replace(/\bFN_/g, fnName + '_')) : '';
-  var newWhyBlock = FS_WHY.filter(function (l) { return !/^\/\//.test(l); }).join('\n').replace(/\bFN_/g, fnName + '_') + '\n\n' + expectedBlock + skFaceBlock + skEdgeBlock + mirrorOrigBlock + mcMovedBlock + splitRefBlock;
+  var hasOldScribes = U.raw.indexOf('function ' + fnName + '_moveScribes(') >= 0;
+  var upgradeScribes = needScribesUpd || hasOldScribes;
+  var scribesBlock = upgradeScribes ? ('\n\n' + FS_MOVE_SCRIBES.join('\n').replace(/\bFN_/g, fnName + '_')) : '';
+  var hasOldExtend = U.raw.indexOf('function ' + fnName + '_moveExtend(') >= 0;
+  var extendBlock = hasOldExtend ? ('\n\n' + FS_MOVE_EXTEND.join('\n').replace(/\bFN_/g, fnName + '_')) : '';
+  var newWhyBlock = FS_WHY.filter(function (l) { return !/^\/\//.test(l); }).join('\n').replace(/\bFN_/g, fnName + '_') + '\n\n' + expectedBlock + skFaceBlock + skEdgeBlock + mirrorOrigBlock + mcMovedBlock + splitRefBlock + scribesBlock + extendBlock;
   var cleanHelpers = [fnName + '_whyStep', fnName + '_expectedSettings', fnName + '_missingSettings'];
   if (upgradeSkEdge) cleanHelpers.push(fnName + '_sketchEdge', fnName + '_safeCoEdge');
   if (needMirrorOriginUpd) cleanHelpers.push(fnName + '_mirrorOrigin');
   if (hasOldMcMoved) cleanHelpers.push(fnName + '_mcPlaneMoved');
+  if (upgradeScribes) cleanHelpers.push(fnName + '_moveScribes');
+  if (hasOldExtend) cleanHelpers.push(fnName + '_moveExtend');
   cleanHelpers.forEach(function (hname) {
     var hRe = new RegExp('function\\s+' + escRe(hname) + '\\s*\\([^)]*\\)(?:\\s*returns\\s+[A-Za-z_\\w]+)?\\s*\\{');
     var hM = hRe.exec(U.raw);
