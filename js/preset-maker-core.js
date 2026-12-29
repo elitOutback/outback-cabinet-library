@@ -1622,8 +1622,9 @@ var FS_PANELOWN = [
   "        return;",
   "    try silent",
   "    {",
+  "        const presetSolids = evaluateQuery(context, qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID));",
   "        var cushTop = undefined;",
-  "        for (var b in evaluateQuery(context, qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID)))",
+  "        for (var b in presetSolids)",
   "        {",
   "            const na = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPartName\" });",
   "            if (size(na) > 0 && na[0] is string && match(na[0], \".*Cushion Topper.*\").hasMatch)",
@@ -1635,7 +1636,7 @@ var FS_PANELOWN = [
   "        if (cushTop == undefined)",
   "            return;",
   "        var del = [];",
-  "        for (var b in evaluateQuery(context, qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID)))",
+  "        for (var b in presetSolids)",
   "        {",
   "            const pa = getAttributes(context, { \"entities\" : b, \"name\" : \"cabinetPart\" });",
   "            if (size(pa) > 0 && (pa[0].partType == \"FINISHED_END\" || pa[0].partType == \"FINISHED_PANEL\"))",
@@ -4247,6 +4248,10 @@ var FS_NOTE = [
  "// after each tool: what the tool itself said (its own status), and how many solid parts it added (O(1) qCreatedBy, no full-studio qEverything)",
  "function FN_collect(context is Context, toolId is Id, toolName is string)",
  "{",
+ "    var collectOn = false;",
+ "    try silent { collectOn = getVariable(context, \"presetCollectOn\") == true; }",
+ "    if (!collectOn)",
+ "        return;",
  "    try silent",
  "    {",
  "        const st = getFeatureStatus(context, toolId);",
@@ -7812,6 +7817,7 @@ function generate(opts) {
   code.push('        try');
   code.push('        {');
   code.push('        ' + fnName + '_noteReset(context);');
+  code.push('        setVariable(context, "presetCollectOn", definition.showBuildDetails == true);');
   var hasCabCaseImport = code.some(function (l) { return l.indexOf('fe69c4a464aa738d9c37f58f') >= 0; });
   if (hasCabCaseImport) code.push('        beginCabinetBatch(context);');
   // round 54k_m: Part Studio variables carry on into later features: an earlier preset's own-profile front direction (presetFrontDir) made a later
@@ -9371,6 +9377,16 @@ function patchPresetSpeedups(code, fnName, notes) {
       });
       if (notes) notes.push('Speed-up: batched composite adds, orphan/face-frame syncs, and cutlist rebuilds to run once at the end of the preset.');
     }
+  }
+  // 3. Skip per-step _collect queries when Show build details is off (the default)
+  var colFnRe = new RegExp('(function ' + escRe(fnName) + '_collect\\(context is Context, toolId is Id, toolName is string\\)\\s*\\n\\{\\n)');
+  if (colFnRe.test(out) && out.indexOf('presetCollectOn') < 0) {
+    out = out.replace(colFnRe, '$1    var collectOn = false;\n    try silent { collectOn = getVariable(context, "presetCollectOn") == true; }\n    if (!collectOn)\n        return;\n');
+    var nrCall = fnName + '_noteReset(context);';
+    if (out.indexOf(nrCall) >= 0) {
+      out = out.replace(nrCall, nrCall + '\n        setVariable(context, "presetCollectOn", definition.showBuildDetails == true);');
+    }
+    if (notes) notes.push('Speed-up: skip per-step _collect queries when Show build details is off.');
   }
   return out;
 }
