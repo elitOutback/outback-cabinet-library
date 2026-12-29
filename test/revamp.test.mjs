@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import core from "../supabase/functions/_shared/preset-core/preset_core.mjs";
 import tables from "../supabase/functions/_shared/preset-core/preset_tables.json" with { type: "json" };
 import { featuresToShow } from "../supabase/functions/_shared/preset-core/showcode-from-features.mjs";
 import { handleSave } from "../supabase/functions/_shared/presets.mjs";
 
-const cabPs = JSON.parse(readFileSync("/workspace/panel-revamp/onshape/cabinet_ps_features.json", "utf8"));
+const cabPs = JSON.parse(gunzipSync(readFileSync(new URL("./fixtures/revamp_cabinet_ps_features.json.gz", import.meta.url))).toString("utf8"));
 const show = featuresToShow(cabPs.features, { featureStates: cabPs.featureStates });
 const parsed = core.parseShowCode(show);
 const grouped = core.groupCabinets(parsed);
@@ -92,16 +93,16 @@ test("suppressed features default OFF with checkbox and dynamic suppression adds
   assert.deepEqual(sm.values, ["AUTO", "ON", "OFF"]);
 });
 
-test("Outback_Preset_Maker.html and frontend have no bot names and no Preset - default prefix", () => {
-  const html = readFileSync("/workspace/panel-revamp/Outback_Preset_Maker.html", "utf8");
-  const css = readFileSync("/workspace/panel-work/frontend/styles.css", "utf8");
-  const app = readFileSync("/workspace/panel-work/frontend/js/app.js", "utf8");
-  for (const [label, txt] of [["Outback_Preset_Maker.html", html], ["frontend/styles.css", css], ["frontend/js/app.js", app]]) {
+test("frontend has no bot names and no Preset - default prefix", () => {
+  const html = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../frontend/styles.css", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../frontend/js/app.js", import.meta.url), "utf8");
+  for (const [label, txt] of [["frontend/index.html", html], ["frontend/styles.css", css], ["frontend/js/app.js", app]]) {
     assert.equal(/\bBRIDGET\b|\bBubba\b/i.test(txt), false, label + " contains no bot names");
   }
   assert.equal(html.includes('value="Preset - New"'), false);
   assert.match(css, /--blue:\s*#0b62c4/);
-  assert.match(html, /--blue:\s*#0b62c4/);
+  assert.match(html, /<link\s+rel="stylesheet"\s+href="\.\/styles\.css"\s*\/?>/);
 });
 
 test("presets.mjs auto-recovers when a preset_packs tab returns 404 Not found", async () => {

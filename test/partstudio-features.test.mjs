@@ -118,8 +118,8 @@ test("POST /partstudio/features makes exactly 1 Onshape API call and returns fea
 });
 
 test("test panel frontend replaces Browse/Insert/Save with Preset Maker and has no bot names", () => {
-  const html = readFileSync("/workspace/panel-work/frontend/index.html", "utf8");
-  const app = readFileSync("/workspace/panel-work/frontend/js/app.js", "utf8");
+  const html = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../frontend/js/app.js", import.meta.url), "utf8");
   assert.match(html, /Outback Preset Maker <span class="ver-badge"/);
   assert.match(html, /id="tabMake"/);
   assert.match(html, /id="tabUpdate"/);
