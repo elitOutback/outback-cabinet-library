@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(__dirname, '..');
+
+function loadTables() {
+  const raw = fs.readFileSync(path.join(repo, 'frontend/js/preset-maker-tables.js'), 'utf8');
+  const ctx = { window: {} };
+  vm.runInNewContext(raw, ctx);
+  return ctx.window.TABLES;
+}
+
+test('v2.15: toolsVersionId matches boxesToolsVersions[0] and studioVersions are valid 24-hex IDs', () => {
+  const T = loadTables();
+  assert.match(T.toolsVersionId, /^[0-9a-f]{24}$/, 'toolsVersionId must be a 24-hex Onshape version ID');
+  assert.ok(Array.isArray(T.boxesToolsVersions) && T.boxesToolsVersions.length >= 1, 'boxesToolsVersions non-empty');
+  assert.equal(T.toolsVersionId, T.boxesToolsVersions[0], 'toolsVersionId must match boxesToolsVersions[0] (prevents Module not found)');
+  for (const [eid, mv] of Object.entries(T.studioVersions || {})) {
+    assert.match(eid, /^[0-9a-f]{24}$/, 'element ID ' + eid);
+    assert.match(mv, /^[0-9a-f]{24}$/, 'microversion ID for ' + eid);
+  }
+});
+
+test('v2.15: updatePreset adds beginCabinetBatch/endCabinetBatch and removes qEverything solidCount', async () => {
+  const T = loadTables();
+  const cctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(repo, 'frontend/js/preset-maker-core.js'), 'utf8'), cctx); const core = cctx.window.PresetCore;
+  const sample = [
+    'FeatureScript 3149;',
+    'import(path : "onshape/std/geometry.fs", version : "3149.0");',
+    'import(path : "52b729297d7bedfdf422e4c7/25d31e183b291194b31cb991/fe69c4a464aa738d9c37f58f", version : "8a8988ca63e040e1fa0a93dc");',
+    'function sampleCab_solidCount(context is Context) returns number { return size(evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.SOLID))); }',
+    'function sampleCab_noteReset(context is Context) { setVariable(context, "presetNotes", []); setVariable(context, "presetParts", []); setVariable(context, "presetPartsNow", sampleCab_solidCount(context)); }',
+    'function sampleCab_collect(context is Context, toolId is Id, toolName is string) {',
+    '    try silent {',
+    '        const nowCount = sampleCab_solidCount(context);',
+    '        var before = nowCount;',
+    '        var partsList = [];',
+    '        try silent { before = getVariable(context, "presetPartsNow"); partsList = getVariable(context, "presetParts"); }',
+    '        partsList = append(partsList, toolName ~ " +" ~ (nowCount - before));',
+    '        setVariable(context, "presetParts", partsList);',
+    '        setVariable(context, "presetPartsNow", nowCount);',
+    '    }',
+    '}',
+    'function sampleCab_noteFlush(context is Context, id is Id) {}',
+    'annotation { "Feature Type Name" : "Sample Cab" }',
+    'export const sampleCab = defineFeature(function(context is Context, id is Id, definition is map)',
+    '    precondition {}',
+    '    {',
+    '        var presetStage = "starting";',
+    '        var presetStageId = undefined;',
+    '        try',
+    '        {',
+    '        sampleCab_noteReset(context);',
+    '        cabinetShape(context, id + "s1", {});',
+    '        sampleCab_collect(context, id + "s1", "Step 1");',
+    '        sampleCab_noteFlush(context, id);',
+    '        }',
+    '        catch (presetError)',
+    '        {',
+    '            throw presetError;',
+    '        }',
+    '    });'
+  ].join('\n');
+  const U = core.parsePresetCode(sample, T);
+  const res = core.updatePreset(U, { tables: T });
+  assert.ok(res.code.includes('beginCabinetBatch(context);'), 'adds beginCabinetBatch');
+  assert.ok(res.code.includes('endCabinetBatch(context, id + "presetBatch");'), 'adds endCabinetBatch');
+  assert.ok(res.code.includes('resetCabinetBatch(context);'), 'adds resetCabinetBatch in catch');
+  assert.ok(!res.code.includes('sampleCab_solidCount'), 'drops unused solidCount helper');
+  assert.ok(res.code.includes('qCreatedBy(toolId, EntityType.BODY)'), 'uses O(1) qCreatedBy in collect');
+  assert.ok(res.code.includes('52b729297d7bedfdf422e4c7/' + T.toolsVersionId + '/fe69c4a464aa738d9c37f58f'), 'updates import to toolsVersionId');
+});
