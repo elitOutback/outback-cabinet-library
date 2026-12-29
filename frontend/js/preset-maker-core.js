@@ -9362,7 +9362,10 @@ function patchPresetSpeedups(code, fnName, notes) {
     var flushCall = fnName + '_noteFlush(context, id);';
     if (out.indexOf(resetCall) >= 0 && out.indexOf(flushCall) >= 0) {
       out = out.replace(resetCall, resetCall + '\n        beginCabinetBatch(context);');
-      out = out.replace(flushCall, 'endCabinetBatch(context, id + "presetBatch");\n        ' + flushCall);
+      // Put endCabinetBatch AFTER the flush call: older presets guard the flush with
+      // if (definition.showBuildDetails == true), which only covers the next statement,
+      // so an end placed before the flush would be skipped and the batch would never close.
+      out = out.replace(flushCall, flushCall + '\n        endCabinetBatch(context, id + "presetBatch");');
       out = out.replace(/catch\s*\(presetError\)\s*\n\s*\{/, function (m) {
         return m + '\n            try silent\n            {\n                resetCabinetBatch(context);\n            }';
       });

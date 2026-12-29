@@ -75,3 +75,19 @@ test('v2.15: updatePreset adds beginCabinetBatch/endCabinetBatch and removes qEv
   assert.ok(res.code.includes('qCreatedBy(toolId, EntityType.BODY)'), 'uses O(1) qCreatedBy in collect');
   assert.ok(res.code.includes('52b729297d7bedfdf422e4c7/' + T.toolsVersionId + '/fe69c4a464aa738d9c37f58f'), 'updates import to toolsVersionId');
 });
+
+test('v2.16: updated presets end the cabinet batch even when Show build details is off', async () => {
+  const T = loadTables();
+  const cctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(repo, 'frontend/js/preset-maker-core.js'), 'utf8'), cctx); const core = cctx.window.PresetCore;
+  for (const src of ['/workspace/bub19sc/sc.fs', '/workspace/bub19sc/sofa.fs', '/workspace/bub19sc/dwc.fs']) {
+    if (!fs.existsSync(src)) continue;
+    const U = core.parsePresetCode(fs.readFileSync(src, 'utf8'), T);
+    const code = core.updatePreset(U, { tables: T }).code;
+    const lines = code.split('\n');
+    const i = lines.findIndex(l => l.includes('endCabinetBatch(context, id + "presetBatch")'));
+    assert.ok(i > 0, src + ': has endCabinetBatch');
+    assert.ok(!/showBuildDetails == true/.test(lines[i - 1]), src + ': endCabinetBatch must not sit under the Show build details guard');
+    assert.equal(lines[i].search(/\S/), 8, src + ': endCabinetBatch at preset body level');
+    assert.ok(code.includes('beginCabinetBatch(context);'), src + ': begins batch');
+  }
+});
