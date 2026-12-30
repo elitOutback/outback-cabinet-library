@@ -103,3 +103,14 @@ test('v2.17: updated presets skip per-step _collect queries when Show build deta
     assert.ok(code.includes('collectOn = getVariable(context, "presetCollectOn") == true'), src + ': gates _collect on presetCollectOn');
   }
 });
+
+test('v2.18: moreSplits supports Line up with another member or edge (mMatch) and points at Dec 30 - cabinet fixes', () => {
+  const raw = fs.readFileSync(new URL('../frontend/js/preset-maker-tables.js', import.meta.url), 'utf8');
+  const T = JSON.parse(raw.match(/window\.TABLES\s*=\s*(\{.*\});?\s*$/s)[1]);
+  assert.equal(T.toolsVersionId, '594007bdcb13909e3d97742c');
+  assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatch.v, false);
+  assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatchSide.e, 'FFMatchSide');
+  assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatchOffset.v, 0);
+  assert.deepEqual(T.shownWhenItems.cabinetMidSplit.moreSplits.mMatchTo, [['!definition.mMulti', 'definition.mMatch']]);
+  assert.deepEqual(T.shownWhenItems.cabinetMidSplit.moreSplits.mPlace, [['!definition.mMulti', '!definition.mMatch']]);
+});

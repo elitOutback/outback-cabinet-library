@@ -34,10 +34,10 @@ function loadFrontendCore() {
   return { Core: ctx.PresetCore || ctx.window.PresetCore, tables: ctx.window.TABLES };
 }
 
-test("v2.17 panel version badge is v2.17 and has outsideTiesBox", () => {
+test("v2.18 panel version badge is v2.18 and has outsideTiesBox", () => {
   const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8");
-  assert.ok(html.includes('panel-build" content="v2.17"'));
-  assert.ok(html.includes(">v2.17<"));
+  assert.ok(html.includes('panel-build" content="v2.18"'));
+  assert.ok(html.includes(">v2.18<"));
   assert.ok(html.includes('id="outsideTiesBox"'));
 });
 
