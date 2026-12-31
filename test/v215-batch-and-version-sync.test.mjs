@@ -118,7 +118,7 @@ test('v2.18: moreSplits supports Line up with another member or edge (mMatch) an
 test('v2.19: shelf pins default 2 in, squareEdges & CabSquareMode wired, points at Dec 31 release', () => {
   const raw = fs.readFileSync(new URL('../frontend/js/preset-maker-tables.js', import.meta.url), 'utf8');
   const T = JSON.parse(raw.match(/window\.TABLES\s*=\s*(\{.*\});?\s*$/s)[1]);
-  assert.equal(T.toolsVersionId, 'acb8cc3518ad14063d07fcaf');
+  assert.ok(T.boxesToolsVersions.includes('acb8cc3518ad14063d07fcaf'));
   assert.equal(T.defaults.cabinetInterior.frontSetback.v, 2);
   assert.equal(T.defaults.cabinetInterior.backSetback.v, 2);
   assert.deepEqual(T.enums.CabSquareMode.map(x => x.id), ['PARALLEL', 'PERPENDICULAR']);
@@ -128,4 +128,14 @@ test('v2.19: shelf pins default 2 in, squareEdges & CabSquareMode wired, points 
   const coreSrc = fs.readFileSync(new URL('../frontend/js/preset-maker-core.js', import.meta.url), 'utf8');
   assert.ok(coreSrc.includes('FN_moveSquares'));
   assert.ok(coreSrc.includes("row.key === 'squareEdges'"));
+});
+
+test('v2.20: points at Dec 31 - separate face frame composites', () => {
+  const raw = fs.readFileSync(new URL('../frontend/js/preset-maker-tables.js', import.meta.url), 'utf8');
+  const T = JSON.parse(raw.match(/window\.TABLES\s*=\s*(\{.*\});?\s*$/s)[1]);
+  assert.equal(T.toolsVersionId, '79975ef682398406932e5891');
+  assert.equal(T.boxesToolsVersions[0], T.toolsVersionId);
+  assert.deepEqual(T.studioVersions, {"fe69c4a464aa738d9c37f58f":"5bf4a35fb894d934a66a013c","c69226653dc3174e811b39ca":"18d1dcc03caf1aebe6ddb36f","a9493b0fe94c196a7eb0623f":"fad7274be9be3e6d2d258163","94df0b0a588208923f6c4d36":"fc0cab5ed2476274ca375315","210a372760a051f9dfd28532":"17140b232dd4c596e0883a83","fd07c7ef60e74e42eafdda62":"3fa294fe102ee7a7150d6887","08c9d78d2c7f27cd02908d96":"bcbd48f362f9150c7d869d2c","345038e1e5f6d290c85a006a":"26d7e2fee1e7deffc585b9da"});
+  const coreSrc = fs.readFileSync(new URL('../frontend/js/preset-maker-core.js', import.meta.url), 'utf8');
+  assert.ok(coreSrc.includes('endCabinetBatch'));
 });
