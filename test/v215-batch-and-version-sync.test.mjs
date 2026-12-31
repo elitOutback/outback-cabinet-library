@@ -107,10 +107,25 @@ test('v2.17: updated presets skip per-step _collect queries when Show build deta
 test('v2.18: moreSplits supports Line up with another member or edge (mMatch) and points at Dec 30 - cabinet fixes', () => {
   const raw = fs.readFileSync(new URL('../frontend/js/preset-maker-tables.js', import.meta.url), 'utf8');
   const T = JSON.parse(raw.match(/window\.TABLES\s*=\s*(\{.*\});?\s*$/s)[1]);
-  assert.equal(T.toolsVersionId, '594007bdcb13909e3d97742c');
+  assert.ok(T.boxesToolsVersions.includes('594007bdcb13909e3d97742c'));
   assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatch.v, false);
   assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatchSide.e, 'FFMatchSide');
   assert.equal(T.itemDefaults.cabinetMidSplit.moreSplits.mMatchOffset.v, 0);
   assert.deepEqual(T.shownWhenItems.cabinetMidSplit.moreSplits.mMatchTo, [['!definition.mMulti', 'definition.mMatch']]);
   assert.deepEqual(T.shownWhenItems.cabinetMidSplit.moreSplits.mPlace, [['!definition.mMulti', '!definition.mMatch']]);
+});
+
+test('v2.19: shelf pins default 2 in, squareEdges & CabSquareMode wired, points at Dec 31 release', () => {
+  const raw = fs.readFileSync(new URL('../frontend/js/preset-maker-tables.js', import.meta.url), 'utf8');
+  const T = JSON.parse(raw.match(/window\.TABLES\s*=\s*(\{.*\});?\s*$/s)[1]);
+  assert.equal(T.toolsVersionId, 'acb8cc3518ad14063d07fcaf');
+  assert.equal(T.defaults.cabinetInterior.frontSetback.v, 2);
+  assert.equal(T.defaults.cabinetInterior.backSetback.v, 2);
+  assert.deepEqual(T.enums.CabSquareMode.map(x => x.id), ['PARALLEL', 'PERPENDICULAR']);
+  assert.equal(T.itemDefaults.cabinetShape.squareEdges.sqMode.e, 'CabSquareMode');
+  assert.equal(T.itemDefaults.cabinetShape.squareEdges.sqMode.v, 'PERPENDICULAR');
+  assert.deepEqual(T.shownWhen.cabinetShape.squareEdges, [['definition.shapeFrom == CabShapeFrom.TOP']]);
+  const coreSrc = fs.readFileSync(new URL('../frontend/js/preset-maker-core.js', import.meta.url), 'utf8');
+  assert.ok(coreSrc.includes('FN_moveSquares'));
+  assert.ok(coreSrc.includes("row.key === 'squareEdges'"));
 });

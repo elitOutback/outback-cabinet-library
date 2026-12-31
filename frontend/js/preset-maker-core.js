@@ -4086,7 +4086,60 @@ var FS_MOVE = [
  "    {",
  "        throw regenError(\"The mitered corner overrides could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
  "    }",
+ "",
+ "// v2.19: square-up unfinished end / back rows. With a plan outline picked, sqEdge (and sqRef when on the preset sketch) moves to the matching side of the picked outline.",
+ "function FN_moveSquares(context is Context, id is Id, userPlan is boolean, own is Query, user is Query, frontPick is Query, ownFaces is Query, items is array) returns array",
+ "{",
+ "    if (!userPlan || size(items) == 0)",
+ "        return items;",
+ "    var out = [];",
+ "    try",
+ "    {",
+ "        const m = FN_match(context, own, user, frontPick, ownFaces);",
+ "        var dropped = 0;",
+ "        for (var sq in items)",
+ "        {",
+ "            var moved = sq;",
+ "            if (sq.sqEdge is Query && !isQueryEmpty(context, sq.sqEdge))",
+ "            {",
+ "                const oi = FN_ownEdgeIdx(context, m, qNthElement(sq.sqEdge, 0));",
+ "                if (oi < 0 || m.res[oi] < 0)",
+ "                {",
+ "                    dropped += 1;",
+ "                    continue;",
+ "                }",
+ "                moved.sqEdge = qUnion([m.lu[m.res[oi]].q]);",
+ "            }",
+ "            if (sq.sqRef is Query && !isQueryEmpty(context, sq.sqRef))",
+ "            {",
+ "                const ri = FN_ownEdgeIdx(context, m, qNthElement(sq.sqRef, 0));",
+ "                if (ri >= 0 && m.res[ri] >= 0)",
+ "                    moved.sqRef = qUnion([m.lu[m.res[ri]].q]);",
+ "            }",
+ "            out = append(out, moved);",
+ "        }",
+ "        if (dropped > 0)",
+ "            FN_note(context, dropped ~ \" square-up row(s) found no matching side on the plan outline you picked and were left out.\");",
+ "    }",
+ "    catch (err)",
+ "    {",
+ "        throw regenError(\"The square-up edges could not be moved onto the plan outline you picked: \" ~ FN_why(context, err, undefined), []);",
+ "    }",
  "    return out;",
+ "}",
+ "function FN_ownEdgeIdx(context is Context, m is map, edge is Query) returns number",
+ "{",
+ "    try silent",
+ "    {",
+ "        const mid = FN_xy(m.origin, m.ax, m.ay, evEdgeTangentLine(context, { \"edge\" : edge, \"parameter\" : 0.5 }).origin);",
+ "        for (var i = 0; i < size(m.lo); i += 1)",
+ "        {",
+ "            const om = [(m.lo[i].a[0] + m.lo[i].b[0]) / 2, (m.lo[i].a[1] + m.lo[i].b[1]) / 2];",
+ "            if (FN_dist(om, mid) < 1e-4)",
+ "                return i;",
+ "        }",
+ "    }",
+ "    return -1;",
  "}",
  "",
  "// v2.10: adjustable line scribes list. Saved sketch uses saved line(s) when pick is empty (and follows moved/rotated/resized saved sketch); My own sketch skips empty picks cleanly.",
@@ -7237,6 +7290,12 @@ function generate(opts) {
         needMove = true;
         notes.push(f.name + ' / cornerJoints: the mitered corner picks are corners of the sketch the preset draws. If you pick your own plan outline, each one moves to the corner shared by the two sides that took the place of its two sides (a corner with none is left out, with a warning).');
       }
+      if (shapeMove && f.fn === 'cabinetShape' && row.key === 'squareEdges' && typeof val === 'string' && /^\s*\[\s*\{/.test(val)) {
+        // v2.19: square-up rows move to matching sides of a user-picked plan outline
+        val = fnName + '_moveSquares(context, id, ' + shapeMove.userVar + ', ' + shapeMove.ownQ + ', ' + shapeMove.planVar + ', ' + shapeMove.frontPick + ', ' + shapeMove.ownFaces + ', ' + val + ')';
+        needMove = true;
+        notes.push(f.name + ' / squareEdges: square-up edges move to matching sides when you pick your own plan outline.');
+      }
       if (f.fn === 'cabinetShape' && row.key === 'lineScribes' && typeof val === 'string' && /^\s*\[/.test(val)) {
         var lsParam = P + 'lineScribes';
         var lsDefAmt = 0.5;
@@ -7275,7 +7334,7 @@ function generate(opts) {
       // round 54b: drop values a Feature Studio cannot use (PartStudioData / the Part Studio's "build", or any other name this studio does not define)
       var preNames = [];
       pre.forEach(function (l) { var pm = /\b(?:var|const)\s+([A-Za-z_]\w*)/.exec(l); if (pm) preNames.push(pm[1]); });
-      var bad = unsafeCallValue(val, Object.keys(tables && tables.enums || {}), preNames.concat(['presetSizes', fnName + '_frontFace', fnName + '_autoRef', fnName + '_isKind', fnName + '_moveCorners', fnName + '_moveScribes', fnName + '_note'].concat(shapeMove ? [shapeMove.ownFaces] : [])));
+      var bad = unsafeCallValue(val, Object.keys(tables && tables.enums || {}), preNames.concat(['presetSizes', fnName + '_frontFace', fnName + '_autoRef', fnName + '_isKind', fnName + '_moveCorners', fnName + '_moveSquares', fnName + '_moveScribes', fnName + '_note'].concat(shapeMove ? [shapeMove.ownFaces] : [])));
       if (bad.length) {
         var names = bad.map(function (u) { return u.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', ');
         if (row.key === 'earlierStudio' || isPartStudioBound(val)) {
